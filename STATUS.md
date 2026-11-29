@@ -1,10 +1,10 @@
 # M84 Patch — Project Status
 
-> **Dernière mise à jour** : 2026-11-29 10:26 UTC
-> **Version** : `3.2.0` (Open Source · Licence MIT)
+> **Dernière mise à jour** : 2026-11-29 12:58 UTC
+> **Version** : `3.2.1` (Open Source · Licence MIT)
 > **Auteur** : [Moslih84](https://moslih84.vercel.app)
 > **Site Live** : https://m84patch.vercel.app · **Changelog** : https://m84patch.vercel.app/changelog · **GitHub** : https://github.com/moslihayoub/M84-Patch · **Product Hunt** : https://www.producthunt.com/posts/m84-patch · **Muzli** : https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders
-> **Statut** : `v3.2.0` (*Designer Studio*) auditée (Dual-Track QA + Sécurité), **déployée en production** (`fdb8478` sur `main` → `m84patch.vercel.app`), validée live (0 erreur console) & mise à jour sur Muzli.
+> **Statut** : `v3.2.1` (*Designer Studio UX Polish*) compilée, poussée sur `main` et déployée en production sur https://m84patch.vercel.app.
 
 ## Architecture du projet (`standalone_projects/m84-patch`)
 - `src/` : Code modulaire (`styles.js`, `utils.js`, `state.js`, `export.js`, `panel.js`, `app.js`), interface isolée dans un **Shadow DOM fermé (`mode: 'closed'`)**.
@@ -61,3 +61,10 @@
   - **Sécurité & Nettoyage** : suppression de ~268 lignes de code mort (`-10.4 KB`, bundle final `336.6 KB`), durcissement anti-injection CSS sur `applyBgImage` et `applyDesignMdLive`, redaction complète de `document.title` & WCAG sous `Privacy mode`, fix overflow vertical `.ax-cpop-float` à `1180×720` (`top: 56px`, `.ax-sv` `94px`, `.ax-cpop-float .ax-r`), versions alignées `3.2.0` (`package.json`, `manifest.json`, `README.md`, `sitemap.xml`).
   - **Production Live (`https://m84patch.vercel.app`)** : LP (`#whats-new` `v3.2.0` EN/الدارجة RTL + mobile `390px` 0 overflow), `/changelog` (3 nouvelles cartes + captures), `/demo` (`v3.2.0` live) tous vérifiés **PASS · 0 erreur console**.
   - **Distribution & Social** : visuel LinkedIn généré (`docs/assets/linkedin-v3-2-release.jpg`), fiche **Muzli** (*Nominated for Muzli Picks*) mise à jour avec notes `v3.2.0` + visuel (`HTTP 200`), preview **Product Hunt** (`commentBody` + lien `/changelog`) prête en attente de confirmation utilisateur explicite.
+- **2026-11-29** : **Pass Polish UX `v3.2.1` (11 retours PJ 1–9 · 100 % PASS E2E local · 0 erreur console)** :
+  - **WCAG lisible + sous-accordéon repliable** (PJ 1) : liste des correctifs masquée par défaut derrière `Show issues to fix (N)` pour garder uniquement la carte score + `Fix All` sticky au scroll, lignes aérées sur 2 lignes lisibles.
+  - **Color Studio aéré** (PJ 2) : canvas SV agrandi (`128px`), `gap: 9px`, `padding: 12px`.
+  - **Dropdowns custom `.ax-dd` à la place des tags** (PJ 6) : catégories `Blocks` (`Hero (6)`, `Navbar (4)`, …) et `Motion Studio` converties en dropdowns.
+  - **Toolbar épurée & états actifs cohérents** (PJ 5, 7, 8, 9) : fusion **Pin + Zone** en outil unique **`Comment`** (clic = pin, drag = zone), icône **Shapes** déplacée dans `Shapes & Masks`, icône unifiée **Light / Dark Theme Studio** (`sunMoon` + bascule `Dark Mode | Light Mode`), toggle direct **Grid** (sans bouton `Visible` redondant), toggle ON/OFF sur **Accessibility**, état actif bleu sur **Toggle Inspector** et toutes les options actives.
+  - **Navbar Floating Pill + Alignement Layout** (PJ 4) : `Floating Pill` & `Glass Dock` passent en `position: fixed; z-index: 900` au premier plan sur le Hero + contrôles d'alignement **`Horizontal` (`Left | Center | Right | Space`)** et **`Vertical` (`Top | Center | Bottom | Stretch`)** dans `Layout`.
+  - **Parseur `DESIGN.md` enrichi** (PJ 3) : support des tokens pointés (`radius.md=6px`, `color.*`, `shadow.*`, `font.*`) avec application live complète (`background`, `surface`, `primary`, `text`, `border-radius`, `shadow`) et `Remove` propre.

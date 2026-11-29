@@ -72,13 +72,18 @@ export function generatePatchPrompt(st, freeNote = '', opts = {}) {
   }
 
   if (st.darkIncludeInPatch || st.darkDiffs?.size) {
-    out.push('## Dark Mode Theme & Overrides (`.dark` / `@media (prefers-color-scheme: dark)`)');
-    out.push('- Implement full Dark Mode support using semantic `:root` tokens (`--bg: #09090b`, `--surface: #141419`, `--text: #f4f4f5`, `--muted: #a1a1aa`, `--border: #27272f`) while preserving brand accents and media.');
+    const isLight = st.themeTarget === 'light';
+    out.push(isLight
+      ? '## Light Mode Theme & Overrides (`.light` / `@media (prefers-color-scheme: light)`)'
+      : '## Dark Mode Theme & Overrides (`.dark` / `@media (prefers-color-scheme: dark)`)');
+    out.push(isLight
+      ? '- Implement full Light Mode support using semantic `:root` tokens (`--bg: #ffffff`, `--surface: #f4f4f5`, `--text: #09090b`, `--muted: #52525b`, `--border: #e4e4e7`) while preserving brand accents and media.'
+      : '- Implement full Dark Mode support using semantic `:root` tokens (`--bg: #09090b`, `--surface: #141419`, `--text: #f4f4f5`, `--muted: #a1a1aa`, `--border: #27272f`) while preserving brand accents and media.');
     if (st.darkDiffs?.size) {
       st.darkDiffs.forEach((ps, el) => {
         const entries = Object.entries(ps);
         if (!entries.length) return;
-        out.push(`- Dark override on \`${targetSel(st, el)}\``);
+        out.push(`- ${isLight ? 'Light' : 'Dark'} override on \`${targetSel(st, el)}\``);
         entries.forEach(([prop, diff]) => {
           const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
           out.push(`  - ${cssProp}: ${sanitizeCssUrls(diff.b)} → ${sanitizeCssUrls(diff.a)}`);

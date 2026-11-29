@@ -90,19 +90,17 @@ export function bootApexUI() {
       `<span class="ax-brand">M84 Patch</span>` +
       ib('data-m="select"', 'Select (V)', LUCIDE.pointer, 'act') +
       ib('data-m="text"', 'Edit Text (T)', LUCIDE.type) +
-      ib('data-m="pin"', 'Pin Note (C)', LUCIDE.pin) +
-      ib('data-m="zone"', 'Zone Selection (Z)', LUCIDE.zone) +
-      ib('data-m="shape"', 'Draw Shapes Guide / Real (S)', LUCIDE.shapes) +
+      ib('data-m="pin"', 'Comment — click element or drag zone (C)', LUCIDE.pin) +
       ib('data-a="preview"', 'Interactive Preview (P / hold Space)', LUCIDE.eye) +
       `<i class="ax-sep"></i>` +
       ib('data-a="grid"', 'Layout Grid 12 / 8 / 4 (G)', LUCIDE.columnsGrid) +
-      ib('data-a="dark"', 'Auto Light / Dark Mode (D)', LUCIDE.moon) +
+      ib('data-a="dark"', 'Light / Dark Theme Studio (D)', LUCIDE.sunMoon) +
       ib('data-a="a11y"', 'WCAG 2.1 Accessibility Check', LUCIDE.shieldCheck) +
       `<i class="ax-sep"></i>` +
       ib('data-a="undo"', 'Undo (Ctrl+Z)', LUCIDE.undo) +
       ib('data-a="redo"', 'Redo (Ctrl+Shift+Z)', LUCIDE.redo) +
       ib('data-a="reset"', 'Reset all edits', LUCIDE.reset) +
-      ib('data-a="panel"', 'Toggle inspector panel', LUCIDE.panelRight) +
+      ib('data-a="panel"', 'Toggle inspector panel', LUCIDE.panelRight, 'act') +
       `<i class="ax-sep"></i><button type="button" class="ax-n" data-a="edits" data-n data-tip="View all edits"><span class="ax-ndot"></span><span data-ntxt>0 edits</span></button>` +
       `<button type="button" class="ax-b pri ic" data-a="export" data-tip="Generate Visual UI Patch">${icon(LUCIDE.download)}<span class="ax-lbl">Patch UI</span></button>` +
       ib('data-a="close"', 'Close (Alt+Shift+M)', LUCIDE.x)
@@ -139,7 +137,7 @@ export function bootApexUI() {
   const pop = mk(
     'div',
     'ax-pop',
-    '<strong style="color:#7dd3fc">Anchored Element Note</strong><textarea class="ax-i" rows="3" placeholder="Add a note… (Ctrl+V to paste an image)"></textarea><div data-th></div><div class="ax-row"><button type="button" class="ax-b" data-pc>Cancel</button><button type="button" class="ax-b pri" data-ps>Add</button></div>'
+    '<strong style="color:#7dd3fc">Comment</strong><textarea class="ax-i" rows="3" placeholder="Add a comment… (Ctrl+V to paste an image)"></textarea><div data-th></div><div class="ax-row"><button type="button" class="ax-b" data-pc>Cancel</button><button type="button" class="ax-b pri" data-ps>Add</button></div>'
   );
 
   const mod = mk(
@@ -361,10 +359,7 @@ export function bootApexUI() {
     gridPop.innerHTML = `
       <div class="ax-row">
         <strong style="font-size:12px;display:inline-flex;align-items:center;gap:6px">${icon(LUCIDE.columnsGrid)}Layout Grid Overlay</strong>
-        <div style="display:flex;align-items:center;gap:5px">
-          <button type="button" class="ax-b ${g.on ? 'pri' : ''}" style="padding:3px 8px;font-size:11px;border-color:#3f3f46" data-gp-toggle>${g.on ? 'Visible' : 'Hidden'}</button>
-          <button type="button" class="ax-b ic" style="padding:3px" data-gp-close>${icon(LUCIDE.x)}</button>
-        </div>
+        <button type="button" class="ax-b ic" style="padding:3px" data-gp-close>${icon(LUCIDE.x)}</button>
       </div>
       <div class="ax-seg">
         ${Object.values(GRID_PRESETS).map(p => `<button type="button" class="ax-b${g.preset === p.id ? ' act' : ''}" data-gp-preset="${esc(p.id)}">${esc(p.label)}</button>`).join('')}
@@ -390,18 +385,24 @@ export function bootApexUI() {
 
   const renderDarkPop = () => {
     const ovCnt = st.darkDiffs.size;
+    const isLight = st.themeTarget === 'light';
+    const lbl = isLight ? 'Light Mode' : 'Dark Mode';
     darkPop.innerHTML = `
       <div class="ax-row">
-        <strong style="font-size:12px;display:inline-flex;align-items:center;gap:6px">${icon(st.darkMode ? LUCIDE.sun : LUCIDE.moon)}Dark Mode Studio</strong>
+        <strong style="font-size:12px;display:inline-flex;align-items:center;gap:6px">${icon(LUCIDE.sunMoon)}Light / Dark Theme Studio</strong>
         <button type="button" class="ax-b ic" style="padding:3px" data-dp-close>${icon(LUCIDE.x)}</button>
       </div>
-      ${toggleSwitch('Live Dark Mode preview', 'data-dp-preview', st.darkMode)}
-      ${toggleSwitch('Include Dark Mode in # Visual UI Patch', 'data-dp-patch', st.darkIncludeInPatch)}
-      <div class="ax-hint">Hide <strong>Live preview</strong> anytime to work in Light Mode — Dark Mode stays in your Patch as long as <strong>Include in Patch</strong> is on.</div>
+      <div class="ax-seg">
+        <button type="button" class="ax-b${!isLight ? ' act' : ''}" data-dp-target="dark">${icon(LUCIDE.moon)}Dark Mode</button>
+        <button type="button" class="ax-b${isLight ? ' act' : ''}" data-dp-target="light">${icon(LUCIDE.sun)}Light Mode</button>
+      </div>
+      ${toggleSwitch(`Live ${lbl} preview`, 'data-dp-preview', st.darkMode)}
+      ${toggleSwitch(`Include ${lbl} in # Visual UI Patch`, 'data-dp-patch', st.darkIncludeInPatch)}
+      <div class="ax-hint">Switch any light site to <strong>Dark</strong> or any dark site to <strong>Light</strong>. Hide Live preview anytime — your theme stays in the Patch while <strong>Include</strong> is ON.</div>
       ${st.darkIncludeInPatch || ovCnt ? `
         <div class="ax-row" style="padding-top:2px;border-top:1px solid #27272a">
-          <span style="font-size:11px;color:#a1a1aa">${ovCnt} dark element override${ovCnt === 1 ? '' : 's'}</span>
-          <button type="button" class="ax-b danger" style="padding:4px 8px;font-size:10.5px" data-dp-clear>${icon(LUCIDE.trash)}Clear Dark</button>
+          <span style="font-size:11px;color:#a1a1aa">${ovCnt} theme override${ovCnt === 1 ? '' : 's'}</span>
+          <button type="button" class="ax-b danger" style="padding:4px 8px;font-size:10.5px" data-dp-clear>${icon(LUCIDE.trash)}Clear Theme</button>
         </div>
       ` : ''}
     `;
@@ -410,7 +411,13 @@ export function bootApexUI() {
   darkPop.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.dpClose !== undefined) { darkPop.classList.remove('show'); return; }
+    if (b.dataset.dpClose !== undefined) { darkPop.classList.remove('show'); updateToolbar(); return; }
+    if (b.dataset.dpTarget) {
+      if (!st.darkMode) api.toggleDarkMode(true);
+      api.setThemeTarget(b.dataset.dpTarget);
+      renderDarkPop();
+      return;
+    }
     if (b.dataset.dpClear !== undefined) {
       api.clearDarkOverrides();
       renderDarkPop();
@@ -434,8 +441,7 @@ export function bootApexUI() {
   gridPop.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.gpClose !== undefined) { gridPop.classList.remove('show'); return; }
-    if (b.dataset.gpToggle !== undefined) { st.grid.on = !st.grid.on; renderGridOverlay(); renderGridPop(); updateToolbar(); return; }
+    if (b.dataset.gpClose !== undefined) { gridPop.classList.remove('show'); updateToolbar(); return; }
     if (b.dataset.gpPreset) {
       const p = GRID_PRESETS[b.dataset.gpPreset];
       if (p) {
@@ -472,18 +478,21 @@ export function bootApexUI() {
     const cnt = api.countChanges();
     const badge = top.querySelector('[data-n]');
     badge.classList.toggle('has', cnt > 0);
+    badge.classList.toggle('open', edpop.classList.contains('show'));
     badge.querySelector('[data-ntxt]').textContent = cnt + (cnt === 1 ? ' edit' : ' edits');
     top.querySelector('[data-a="undo"]').disabled = !st.undoStack.length;
     top.querySelector('[data-a="redo"]').disabled = !st.redoStack.length;
     top.querySelector('[data-a="preview"]').classList.toggle('act', st.preview || spacePreview);
-    top.querySelector('[data-a="grid"]')?.classList.toggle('act', st.grid.on);
+    top.querySelector('[data-a="grid"]')?.classList.toggle('act', st.grid.on || gridPop.classList.contains('show'));
     const dkBtn = top.querySelector('[data-a="dark"]');
     if (dkBtn) {
-      dkBtn.classList.toggle('act', st.darkMode || st.darkIncludeInPatch);
-      dkBtn.innerHTML = icon(st.darkMode ? LUCIDE.sun : LUCIDE.moon);
-      dkBtn.setAttribute('data-tip', st.darkMode ? 'Dark Mode Studio · Live (D)' : st.darkIncludeInPatch ? 'Dark Mode Studio · Hidden (in Patch)' : 'Auto Light / Dark Mode (D)');
+      const isLight = st.themeTarget === 'light';
+      dkBtn.classList.toggle('act', st.darkMode || st.darkIncludeInPatch || darkPop.classList.contains('show'));
+      dkBtn.innerHTML = icon(LUCIDE.sunMoon);
+      dkBtn.setAttribute('data-tip', st.darkMode ? `${isLight ? 'Light' : 'Dark'} Theme · Live (D)` : st.darkIncludeInPatch ? `${isLight ? 'Light' : 'Dark'} Theme · Hidden (in Patch)` : 'Light / Dark Theme Studio (D)');
     }
-    top.querySelector('[data-a="a11y"]')?.classList.toggle('act', !st.shut.has('Accessibility (WCAG)'));
+    top.querySelector('[data-a="a11y"]')?.classList.toggle('act', !st.shut.has('Accessibility (WCAG)') && !pan.classList.contains('hid'));
+    top.querySelector('[data-a="panel"]')?.classList.toggle('act', !pan.classList.contains('hid'));
     subbar.classList.toggle('show', st.on && st.mode === 'shape' && !st.preview);
     renderGridOverlay();
     if (edpop.classList.contains('show')) renderEditsPop();
@@ -593,7 +602,7 @@ export function bootApexUI() {
   tab.onclick = () => toggle(true);
 
   edpop.onclick = e => {
-    if (e.target.closest('[data-ed-close]')) { edpop.classList.remove('show'); return; }
+    if (e.target.closest('[data-ed-close]')) { edpop.classList.remove('show'); updateToolbar(); return; }
     const row = e.target.closest('[data-ed-idx]');
     if (!row) return;
     const it = (st._editItems || [])[+row.dataset.edIdx];
@@ -653,15 +662,19 @@ export function bootApexUI() {
     if (b.dataset.m) { setMode(b.dataset.m); return; }
     const a = b.dataset.a;
     if (a === 'close') toggle(false);
-    if (a === 'panel') pan.classList.toggle('hid');
+    if (a === 'panel') { pan.classList.toggle('hid'); updateToolbar(); }
     if (a === 'grid') {
       edpop.classList.remove('show');
       darkPop.classList.remove('show');
-      const show = !gridPop.classList.contains('show');
-      if (show && !st.grid.on) st.grid.on = true;
+      if (st.grid.on) {
+        st.grid.on = false;
+        gridPop.classList.remove('show');
+      } else {
+        st.grid.on = true;
+        renderGridPop();
+        gridPop.classList.add('show');
+      }
       renderGridOverlay();
-      if (show) renderGridPop();
-      gridPop.classList.toggle('show', show);
       updateToolbar();
     }
     if (a === 'dark') {
@@ -674,13 +687,20 @@ export function bootApexUI() {
       updateToolbar();
     }
     if (a === 'a11y') {
-      pan.classList.remove('hid');
-      st.panelTab = 'design';
-      st.shut.delete('Accessibility (WCAG)');
-      if (!st.sel) st.a11yScope = 'page';
-      api.refreshA11y();
-      updateToolbar();
-      pan.scrollTo({ top: 0, behavior: 'smooth' });
+      const isOpen = !st.shut.has('Accessibility (WCAG)') && !pan.classList.contains('hid') && st.panelTab === 'design';
+      if (isOpen) {
+        st.shut.add('Accessibility (WCAG)');
+        syncPanel();
+        updateToolbar();
+      } else {
+        pan.classList.remove('hid');
+        st.panelTab = 'design';
+        st.shut.delete('Accessibility (WCAG)');
+        if (!st.sel) st.a11yScope = 'page';
+        api.refreshA11y();
+        updateToolbar();
+        pan.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
     if (a === 'edits') {
       gridPop.classList.remove('show');
@@ -688,6 +708,7 @@ export function bootApexUI() {
       const show = !edpop.classList.contains('show');
       if (show) renderEditsPop();
       edpop.classList.toggle('show', show);
+      updateToolbar();
     }
     if (a === 'preview') {
       st.preview = !st.preview;
@@ -1646,11 +1667,14 @@ export function bootApexUI() {
       return;
     }
     const ddPick = e.target.closest('[data-dd-pick]');
-    if (ddPick && st.sel) {
+    if (ddPick) {
       e.stopPropagation();
       const id = ddPick.dataset.ddPick;
       const val = ddPick.dataset.ddVal;
       st.openDropdown = null;
+      if (id === 'blockCat') { st.blockCat = val; renderPanel(pan, api); return; }
+      if (id === 'motionCat') { st.motionCat = val; renderPanel(pan, api); return; }
+      if (!st.sel) { renderPanel(pan, api); return; }
       pulseHideOutline();
       if (id === 'fontFamily' || id === 'fontWeight') {
         api.setStyle(st.sel, id, val);
@@ -1760,6 +1784,7 @@ export function bootApexUI() {
 
     if (b.dataset.a11yScope) { st.a11yScope = b.dataset.a11yScope; api.refreshA11y(); return; }
     if (b.dataset.a11yScan !== undefined) { api.refreshA11y(); return; }
+    if (b.dataset.a11yList !== undefined) { st.a11yListOpen = !st.a11yListOpen; renderPanel(pan, api); return; }
     if (b.dataset.a11yFixall !== undefined) {
       const fixable = (st.a11yReport?.issues || []).filter(i => i.fixColor && i.el && document.contains(i.el));
       if (fixable.length) {
@@ -1773,7 +1798,7 @@ export function bootApexUI() {
     }
     if (b.dataset.motCat) { st.motionCat = b.dataset.motCat; renderPanel(pan, api); return; }
 
-    if (b.dataset.ptab) { st.panelTab = b.dataset.ptab; st.openDropdown = null; if (st.panelTab !== 'design' && st.cpop) { api.setLivePreview(null, ''); st.cpop = null; renderShapesOverlay(); } syncPanel(); return; }
+    if (b.dataset.ptab) { st.panelTab = b.dataset.ptab; st.openDropdown = null; if (st.panelTab !== 'design' && st.cpop) { api.setLivePreview(null, ''); st.cpop = null; renderShapesOverlay(); } syncPanel(); updateToolbar(); return; }
     if (b.dataset.bcat) { st.blockCat = b.dataset.bcat; renderPanel(pan, api); return; }
     if (b.dataset.blockApply && st.sel) {
       const tpl = BLOCK_TEMPLATES.find(t => t.id === b.dataset.blockApply);
@@ -1790,12 +1815,26 @@ export function bootApexUI() {
       setTimeout(syncOverlays, 80);
       return;
     }
-    if (b.dataset.act === 'hidepan') { pan.classList.add('hid'); return; }
+    if (b.dataset.act === 'hidepan') { pan.classList.add('hid'); updateToolbar(); return; }
     if (b.dataset.act === 'toggle-outline') { st.hideOutline = !st.hideOutline; syncOverlays(); renderPanel(pan, api); return; }
     if (b.dataset.acc) {
       const k = b.dataset.acc;
       st.shut.has(k) ? st.shut.delete(k) : st.shut.add(k);
       b.closest('.ax-s').classList.toggle('shut');
+      updateToolbar();
+      return;
+    }
+    if (b.dataset.shapeDraw !== undefined) { setMode(st.mode === 'shape' ? 'select' : 'shape'); renderPanel(pan, api); return; }
+    if (b.dataset.sk) {
+      st.shapeKind = b.dataset.sk;
+      subbar.querySelectorAll('[data-sk]').forEach(x => x.classList.toggle('act', x.dataset.sk === st.shapeKind));
+      renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.sr) {
+      st.shapeRole = b.dataset.sr;
+      subbar.querySelectorAll('[data-sr]').forEach(x => x.classList.toggle('act', x.dataset.sr === st.shapeRole));
+      renderPanel(pan, api);
       return;
     }
     if (b.dataset.shrole) { api.toggleShapeRole(b.dataset.shrole); return; }
@@ -1969,7 +2008,7 @@ export function bootApexUI() {
   });
 
   // Annotations popup
-  const PIN_TITLE = 'Anchored Element Note';
+  const PIN_TITLE = 'Comment';
   const closePop = () => {
     popDraftSeq++;
     zb.style.display = 'none';
@@ -2202,7 +2241,11 @@ export function bootApexUI() {
         renderPanel(pan, api);
         return;
       }
-      if (st.mode === 'zone' && e.button === 0) { e.preventDefault(); zoneDrag = { x: e.clientX, y: e.clientY }; return; }
+      if ((st.mode === 'pin' || st.mode === 'zone') && e.button === 0) {
+        e.preventDefault();
+        zoneDrag = { x: e.clientX, y: e.clientY, target: t, moved: false };
+        return;
+      }
       if (st.mode === 'shape' && e.button === 0) {
         e.preventDefault();
         if (!st.sel && t && !isApexNode(t)) { st.sel = t; renderPanel(pan, api); }
@@ -2357,6 +2400,8 @@ export function bootApexUI() {
     }
 
     if (zoneDrag) {
+      if (!zoneDrag.moved && Math.hypot(e.clientX - zoneDrag.x, e.clientY - zoneDrag.y) < 8) return;
+      zoneDrag.moved = true;
       Object.assign(zb.style, {
         display: 'block',
         left: Math.min(zoneDrag.x, e.clientX) + 'px', top: Math.min(zoneDrag.y, e.clientY) + 'px',
@@ -2456,9 +2501,22 @@ export function bootApexUI() {
     }
 
     if (zoneDrag) {
-      const r = { l: Math.min(zoneDrag.x, e.clientX), t: Math.min(zoneDrag.y, e.clientY), r: Math.max(zoneDrag.x, e.clientX), b: Math.max(zoneDrag.y, e.clientY) };
+      const zd = zoneDrag;
       zoneDrag = null;
-      if (r.r - r.l < 8 && r.b - r.t < 8) { zb.style.display = 'none'; return; }
+      const r = { l: Math.min(zd.x, e.clientX), t: Math.min(zd.y, e.clientY), r: Math.max(zd.x, e.clientX), b: Math.max(zd.y, e.clientY) };
+      if (!zd.moved || (r.r - r.l < 8 && r.b - r.t < 8)) {
+        zb.style.display = 'none';
+        const t = zd.target;
+        if (t && !isApexNode(t)) {
+          const br = t.getBoundingClientRect();
+          pendingPin = { s: api.getTargetSelector(t), el: t, dx: zd.x - br.left, dy: zd.y - br.top };
+          pop.querySelector('strong').textContent = PIN_TITLE;
+          Object.assign(pop.style, { left: Math.min(e.clientX + 10, innerWidth - 270) + 'px', top: Math.min(e.clientY + 10, innerHeight - 160) + 'px' });
+          pop.classList.add('show');
+          pop.querySelector('textarea').focus();
+        }
+        return;
+      }
       const all = [...document.body.querySelectorAll('*')].filter(n => {
         if (isApexNode(n) || /^(SCRIPT|STYLE|LINK|BR)$/.test(n.tagName)) return false;
         const b = n.getBoundingClientRect();
@@ -2474,7 +2532,7 @@ export function bootApexUI() {
       const u = getUnionRect(g);
       Object.assign(zb.style, { display: 'block', left: u.l - 4 + 'px', top: u.t - 4 + 'px', width: u.r - u.l + 8 + 'px', height: u.b - u.t + 8 + 'px' });
       pendingPin = { s: g.map(api.getTargetSelector).join(' + '), group: g };
-      pop.querySelector('strong').textContent = `Zone Note · ${g.length} element${g.length > 1 ? 's' : ''}`;
+      pop.querySelector('strong').textContent = `Comment · Zone (${g.length} element${g.length > 1 ? 's' : ''})`;
       Object.assign(pop.style, { left: Math.min(e.clientX + 10, innerWidth - 270) + 'px', top: Math.min(e.clientY + 10, innerHeight - 190) + 'px' });
       pop.classList.add('show');
       pop.querySelector('textarea').focus();
@@ -2510,16 +2568,7 @@ export function bootApexUI() {
       if (!t || isApexNode(t)) return;
       e.preventDefault();
       e.stopPropagation();
-      if (st.mode === 'zone' || st.mode === 'shape' || st.mode === 'pen') return;
-      if (st.mode === 'pin') {
-        const br = t.getBoundingClientRect();
-        pendingPin = { s: api.getTargetSelector(t), el: t, dx: e.clientX - br.left, dy: e.clientY - br.top };
-        pop.querySelector('strong').textContent = PIN_TITLE;
-        Object.assign(pop.style, { left: Math.min(e.clientX + 10, innerWidth - 270) + 'px', top: Math.min(e.clientY + 10, innerHeight - 160) + 'px' });
-        pop.classList.add('show');
-        pop.querySelector('textarea').focus();
-        return;
-      }
+      if (st.mode === 'pin' || st.mode === 'zone' || st.mode === 'shape' || st.mode === 'pen') return;
       select(t);
       if (st.mode === 'text') editText(t);
     },
@@ -2548,9 +2597,9 @@ export function bootApexUI() {
     if (!st.on) return;
     if (k === 'escape' && st.openDropdown) { st.openDropdown = null; renderPanel(pan, api); return; }
     if (k === 'escape' && mod.classList.contains('show')) { mod.classList.remove('show'); return; }
-    if (k === 'escape' && edpop.classList.contains('show')) { edpop.classList.remove('show'); return; }
-    if (k === 'escape' && gridPop.classList.contains('show')) { gridPop.classList.remove('show'); return; }
-    if (k === 'escape' && darkPop.classList.contains('show')) { darkPop.classList.remove('show'); return; }
+    if (k === 'escape' && edpop.classList.contains('show')) { edpop.classList.remove('show'); updateToolbar(); return; }
+    if (k === 'escape' && gridPop.classList.contains('show')) { gridPop.classList.remove('show'); updateToolbar(); return; }
+    if (k === 'escape' && darkPop.classList.contains('show')) { darkPop.classList.remove('show'); updateToolbar(); return; }
     if (k === 'escape' && st.cpop) { api.setLivePreview(null, ''); st.cpop = null; renderShapesOverlay(); syncPanel(); return; }
     if (st.mode === 'pen' && k === 'enter') { e.preventDefault(); finishPenPolygon(); return; }
     if (st.mode === 'pen' && k === 'escape') { setMode('select'); renderPanel(pan, api); return; }
@@ -2559,8 +2608,7 @@ export function bootApexUI() {
     if (k === ' ' && !spacePreview) { e.preventDefault(); spacePreview = true; hov.style.display = 'none'; updateToolbar(); syncOverlays(); return; }
     if (k === 'v') setMode('select');
     if (k === 't') setMode('text');
-    if (k === 'c') setMode('pin');
-    if (k === 'z') setMode('zone');
+    if (k === 'c' || k === 'z') setMode('pin');
     if (k === 's') setMode('shape');
     if (k === 'g') { st.grid.on = !st.grid.on; renderGridOverlay(); updateToolbar(); }
     if (k === 'd') { api.toggleDarkMode(); }

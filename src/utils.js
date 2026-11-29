@@ -87,10 +87,16 @@ export const LUCIDE = {
   // Lot 2: Layout Grid, Dark Mode & WCAG Accessibility icons
   columnsGrid: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sunMoon: '<path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   shieldCheck: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   alertTri: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
   wand: '<path d="m15 4-1 1 4 4 1-1a2.83 2.83 0 1 0-4-4z"/><path d="m13 6-9 9a2.83 2.83 0 1 0 4 4l9-9"/><path d="M2 22l5-5"/>'
+};
+
+export const THEME_PALETTES = {
+  dark: { label: 'Dark', bg: '#09090b', surface: '#141419', text: '#f4f4f5', muted: '#a1a1aa', border: '#27272f', header: 'rgba(15, 15, 20, 0.92)', scheme: 'dark' },
+  light: { label: 'Light', bg: '#ffffff', surface: '#f4f4f5', text: '#09090b', muted: '#52525b', border: '#e4e4e7', header: 'rgba(255, 255, 255, 0.92)', scheme: 'light' }
 };
 
 export const GRID_PRESETS = {
@@ -250,7 +256,7 @@ export const BLOCK_TEMPLATES = [
     desc: 'Full rounded floating pill navbar with glass blur, border & elevation',
     svg: '<rect x="4" y="6" width="40" height="12" rx="6" fill="currentColor" opacity=".22" stroke="#0d99ff" stroke-width="1"/><rect x="9" y="10" width="8" height="4" rx="1.5" fill="currentColor"/><rect x="20" y="11" width="10" height="2" rx="1" fill="currentColor" opacity=".5"/><rect x="33" y="9.5" width="8" height="5" rx="2.5" fill="#0d99ff"/>',
     layout: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '16px', reverseKids: false },
-    sectionStyle: { maxWidth: '980px', margin: '14px auto', borderRadius: '999px', padding: '6px 22px', border: '1px solid rgba(148,163,184,0.32)', boxShadow: '0 12px 32px rgba(0,0,0,0.16)', backdropFilter: 'blur(14px)' }
+    sectionStyle: { position: 'fixed', top: '14px', left: '0px', right: '0px', zIndex: '900', width: 'calc(100% - 32px)', maxWidth: '980px', margin: '0px auto', borderRadius: '999px', padding: '6px 22px', backgroundColor: 'rgba(255,255,255,0.78)', border: '1px solid rgba(148,163,184,0.32)', boxShadow: '0 12px 32px rgba(0,0,0,0.16)', backdropFilter: 'blur(14px)' }
   },
   {
     id: 'nav-glass',
@@ -259,7 +265,7 @@ export const BLOCK_TEMPLATES = [
     desc: 'Rounded translucent sticky header bar with crisp bottom hairline',
     svg: '<rect x="2" y="6" width="44" height="12" rx="3" fill="currentColor" opacity=".16" stroke="currentColor" stroke-opacity=".35"/><rect x="6" y="10" width="9" height="4" rx="1" fill="currentColor"/><rect x="34" y="9" width="9" height="6" rx="2" fill="#0d99ff"/>',
     layout: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '20px', reverseKids: false },
-    sectionStyle: { maxWidth: '1120px', margin: '10px auto', borderRadius: '16px', padding: '6px 20px', backdropFilter: 'blur(16px)', border: '1px solid rgba(148,163,184,0.22)', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }
+    sectionStyle: { position: 'fixed', top: '10px', left: '0px', right: '0px', zIndex: '900', width: 'calc(100% - 24px)', maxWidth: '1120px', margin: '0px auto', borderRadius: '16px', padding: '6px 20px', backgroundColor: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(16px)', border: '1px solid rgba(148,163,184,0.22)', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }
   },
   // LOADERS & SKELETONS (Live previewable loading UI blocks!)
   {
@@ -637,7 +643,7 @@ export const polygonToRoundedSvgPath = (polyStr, roundPct = 20) => {
   return segs.join(' ');
 };
 
-// Smart DESIGN.md parser — works with CSS --vars, Markdown key: #hex lines, AND raw hex palettes!
+// Smart DESIGN.md parser — works with CSS --vars, dot-tokens (radius.md=6px), Markdown key: #hex lines, AND raw hex palettes!
 export const parseDesignMd = text => {
   const raw = String(text || '');
   const vars = [];
@@ -650,15 +656,29 @@ export const parseDesignMd = text => {
       vars.push({ n: k, v });
     }
   }
+  // Support dot-notation design tokens e.g. `radius.md=6px`, `color.primary=#e11d48`, `space.4=16px`
+  const dotTokens = {};
+  for (const m of raw.matchAll(/`?([a-z][a-z0-9_-]*\.[a-z0-9_.-]+)\s*[:=]\s*([^`,;\n|]+)`?/gi)) {
+    const k = m[1].trim().toLowerCase();
+    const v = m[2].trim().replace(/['"`]+$/g, '');
+    if (v && v.length < 100 && !/[{}<>]/.test(v)) {
+      dotTokens[k] = v;
+      const cssVar = '--' + k.replace(/\./g, '-');
+      if (!seen.has(cssVar)) {
+        seen.add(cssVar);
+        vars.push({ n: cssVar, v });
+      }
+    }
+  }
   const semantic = {};
   const semRules = [
-    ['primary', /(?:primary|brand|accent|cta)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['secondary', /(?:secondary|accent-2|purple|highlight)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['bg', /(?:background|bg-page|canvas|dark\s*bg|fond)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['surface', /(?:surface|card|panel|elevated)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['text', /(?:text|foreground|ink|body\s*color)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['muted', /(?:muted|subtle|caption)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['border', /(?:border|stroke|divider)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i]
+    ['primary', /(?:primary|brand|accent|cta)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['secondary', /(?:secondary|accent-2|purple|highlight)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['bg', /(?:background|bg[.\-_ ]?(?:page|canvas|base|primary)|canvas|dark\s*bg|fond)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['surface', /(?:surface|card|panel|elevated|bg[.\-_ ]?secondary)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['text', /(?:text[.\-_ ]?(?:primary|main)?|foreground|ink|body\s*color)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['muted', /(?:muted|subtle|caption|text[.\-_ ]?secondary)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['border', /(?:border|stroke|divider|line)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i]
   ];
   semRules.forEach(([role, re]) => {
     const m = raw.match(re);
@@ -669,10 +689,10 @@ export const parseDesignMd = text => {
   for (const m of raw.matchAll(/#([0-9a-f]{6})\b/gi)) {
     const h = '#' + m[1].toLowerCase();
     if (!hexes.includes(h)) hexes.push(h);
-    if (hexes.length >= 10) break;
+    if (hexes.length >= 12) break;
   }
 
-  // Fallback smart inference if user pasted hexes or dark/red/cinema/neon keywords without --vars
+  // Smart fallback inference from hex list or theme keywords
   if (!semantic.primary && hexes.length) {
     const vivid = hexes.find(h => hexToHsv(h).s > 0.35);
     if (vivid) semantic.primary = vivid;
@@ -681,6 +701,7 @@ export const parseDesignMd = text => {
     const sortedLum = [...hexes].sort((a, b) => hexToHsv(a).v - hexToHsv(b).v);
     semantic.bg = sortedLum[0];
     if (!semantic.surface && sortedLum[1]) semantic.surface = sortedLum[1];
+    if (!semantic.text) semantic.text = sortedLum[sortedLum.length - 1];
   }
   if (!semantic.primary && !vars.length) {
     if (/dexter|crimson|blood|red|rouge|netflix|cinema|thriller/i.test(raw)) {
@@ -694,14 +715,26 @@ export const parseDesignMd = text => {
     }
   }
 
-  const fontMatch = raw.match(/font(?:-family)?\s*[:=]\s*['"`]?([A-Za-z0-9 ,'-]{3,50})/i);
-  const radiusMatch = raw.match(/(?:border-)?radius\s*[:=]\s*['"`]?(\d+px)/i);
+  const fontMatch =
+    raw.match(/font(?:-family|\.display|\.sans|\.body)?\s*[:=]\s*['"`]?([A-Za-z0-9 ,'-]{3,60})/i) ||
+    raw.match(/(?:typography|typeface|police)[^:\n]{0,20}:\s*['"`]?([A-Za-z0-9 ,'-]{3,50})/i);
+  const radiusVal =
+    dotTokens['radius.md'] ||
+    dotTokens['radius.base'] ||
+    dotTokens['radius.lg'] ||
+    dotTokens['radius.sm'] ||
+    (raw.match(/(?:border-)?radius(?:\.(?:md|sm|lg|base))?\s*[:=]\s*['"`]?(\d+(?:\.\d+)?(?:px|rem))/i)?.[1] || '');
+  const shadowVal =
+    dotTokens['shadow.md'] ||
+    dotTokens['shadow.card'] ||
+    (raw.match(/(?:box-)?shadow(?:\.(?:md|sm|lg|card))?\s*[:=]\s*['"`]?(\d+px\s+\d+px\s+\d+px[^;`\n]{2,60})/i)?.[1] || '');
   return {
-    vars: vars.slice(0, 24),
+    vars: vars.slice(0, 32),
     semantic,
     hexes,
-    font: fontMatch ? fontMatch[1].trim() : '',
-    radius: radiusMatch ? radiusMatch[1].trim() : ''
+    font: fontMatch ? fontMatch[1].trim().replace(/['"`]+$/, '') : '',
+    radius: radiusVal ? radiusVal.trim() : '',
+    shadow: shadowVal ? shadowVal.trim() : ''
   };
 };
 

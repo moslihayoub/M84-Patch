@@ -8,6 +8,7 @@ import {
   polygonToRoundedSvgPath,
   runWcagAudit,
   MOTION_PRESETS,
+  THEME_PALETTES,
   VIDEO_BG_PRESETS
 } from './utils.js';
 
@@ -106,6 +107,8 @@ export function createState() {
     motionEngine: 'css', // css | gsap | framer
     grid: { on: false, preset: 'desktop', cols: 12, gutter: 24, margin: 32, maxWidth: 1200, opacity: 0.14, color: '#0d99ff', includeInPatch: false },
     darkMode: false,
+    themeTarget: 'dark', // dark | light — which theme the Theme Studio simulates
+    a11yListOpen: false,
     darkIncludeInPatch: false,
     darkDiffs: new Map(),
     a11yScope: 'section', // section | page
@@ -316,21 +319,22 @@ export function createState() {
       darkStyleEl.textContent = '';
       return;
     }
+    const P = THEME_PALETTES[st.themeTarget] || THEME_PALETTES.dark;
     const existing = readRootTokens().map(([n]) => n);
     const rootOverrides = [];
     existing.forEach(n => {
-      if (/(bg-page|canvas|^--bg$)/i.test(n)) rootOverrides.push(`${n}: #09090b !important;`);
-      else if (/(surface|card|panel)/i.test(n)) rootOverrides.push(`${n}: #141419 !important;`);
-      else if (/(text-main|ink|foreground|^--text$)/i.test(n)) rootOverrides.push(`${n}: #f4f4f5 !important;`);
-      else if (/(text-muted|muted|subtle)/i.test(n)) rootOverrides.push(`${n}: #a1a1aa !important;`);
-      else if (/(border-soft|border|stroke)/i.test(n)) rootOverrides.push(`${n}: #27272f !important;`);
+      if (/(bg-page|canvas|^--bg$)/i.test(n)) rootOverrides.push(`${n}: ${P.bg} !important;`);
+      else if (/(surface|card|panel)/i.test(n)) rootOverrides.push(`${n}: ${P.surface} !important;`);
+      else if (/(text-main|ink|foreground|^--text$)/i.test(n)) rootOverrides.push(`${n}: ${P.text} !important;`);
+      else if (/(text-muted|muted|subtle)/i.test(n)) rootOverrides.push(`${n}: ${P.muted} !important;`);
+      else if (/(border-soft|border|stroke)/i.test(n)) rootOverrides.push(`${n}: ${P.border} !important;`);
     });
     const baseDark = [
       rootOverrides.length ? `:root { ${rootOverrides.join(' ')} }` : '',
-      `html, body { background-color: #09090b !important; color: #f4f4f5 !important; color-scheme: dark; }`,
-      `header:not(#apexui-host *), nav:not(#apexui-host *), main:not(#apexui-host *), section:not(#apexui-host *), footer:not(#apexui-host *) { border-color: #27272f !important; }`,
-      `header:not(#apexui-host *), .topbar:not(#apexui-host *) { background-color: rgba(15, 15, 20, 0.92) !important; color: #f4f4f5 !important; }`,
-      `.card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { background-color: #141419 !important; border-color: #27272f !important; color: #f4f4f5 !important; }`
+      `html, body { background-color: ${P.bg} !important; color: ${P.text} !important; color-scheme: ${P.scheme}; }`,
+      `header:not(#apexui-host *), nav:not(#apexui-host *), main:not(#apexui-host *), section:not(#apexui-host *), footer:not(#apexui-host *) { border-color: ${P.border} !important; }`,
+      `header:not(#apexui-host *), .topbar:not(#apexui-host *) { background-color: ${P.header} !important; color: ${P.text} !important; }`,
+      `.card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { background-color: ${P.surface} !important; border-color: ${P.border} !important; color: ${P.text} !important; }`
     ];
     st.darkDiffs.forEach((props, el) => {
       const id = ensureApexId(el);
@@ -345,6 +349,13 @@ export function createState() {
   const toggleDarkMode = force => {
     st.darkMode = typeof force === 'boolean' ? force : !st.darkMode;
     if (st.darkMode) st.darkIncludeInPatch = true;
+    syncDarkCss();
+    refreshA11y(false);
+    st.onChange();
+  };
+
+  const setThemeTarget = target => {
+    st.themeTarget = target === 'light' ? 'light' : 'dark';
     syncDarkCss();
     refreshA11y(false);
     st.onChange();
@@ -621,24 +632,35 @@ export function createState() {
     const safeHex = v => (typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v.trim()) ? v.trim() : '');
     const safeFont = typeof parsed.font === 'string' && /^[a-z0-9\s,'"._-]{1,120}$/i.test(parsed.font.trim()) ? parsed.font.trim() : '';
     const safeRadius = typeof parsed.radius === 'string' && /^\d+(\.\d+)?(px|rem|em|%)$/i.test(parsed.radius.trim()) ? parsed.radius.trim() : '';
+    const safeShadow = typeof parsed.shadow === 'string' && /^[a-z0-9\s,().#%_-]{4,100}$/i.test(parsed.shadow.trim()) ? parsed.shadow.trim() : '';
     const sBg = safeHex(sem.bg);
     const sTxt = safeHex(sem.text);
+    const sMuted = safeHex(sem.muted);
     const sSurf = safeHex(sem.surface);
     const sBord = safeHex(sem.border);
     const sPri = safeHex(sem.primary);
     const rules = [];
     if (sBg || sTxt || safeFont) {
-      rules.push(`body { ${sBg ? `background-color: ${sBg} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} ${safeFont ? `font-family: ${safeFont} !important;` : ''} }`);
+      rules.push(`html, body { ${sBg ? `background-color: ${sBg} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} ${safeFont ? `font-family: ${safeFont} !important;` : ''} }`);
     }
-    if (sSurf || sBord) {
-      rules.push(`header:not(#apexui-host *), .card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { ${sSurf ? `background-color: ${sSurf} !important;` : ''} ${sBord ? `border-color: ${sBord} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} }`);
+    if (sBg) {
+      rules.push(`main:not(#apexui-host *), section:not(#apexui-host *):not(.hero), footer:not(#apexui-host *) { background-color: ${sBg} !important; }`);
+    }
+    if (sTxt) {
+      rules.push(`h1:not(#apexui-host *), h2:not(#apexui-host *), h3:not(#apexui-host *), h4:not(#apexui-host *) { color: ${sTxt} !important; ${safeFont ? `font-family: ${safeFont} !important;` : ''} }`);
+    }
+    if (sMuted) {
+      rules.push(`p:not(#apexui-host *):not(.hero p), .muted:not(#apexui-host *), small:not(#apexui-host *) { color: ${sMuted} !important; }`);
+    }
+    if (sSurf || sBord || safeShadow) {
+      rules.push(`header:not(#apexui-host *), .card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { ${sSurf ? `background-color: ${sSurf} !important;` : ''} ${sBord ? `border-color: ${sBord} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} ${safeShadow ? `box-shadow: ${safeShadow} !important;` : ''} }`);
     }
     if (sPri) {
-      rules.push(`.btn-primary:not(#apexui-host *), button.primary:not(#apexui-host *), a.primary:not(#apexui-host *) { background-color: ${sPri} !important; border-color: ${sPri} !important; }`);
+      rules.push(`.btn-primary:not(#apexui-host *), button.primary:not(#apexui-host *), a.primary:not(#apexui-host *), .btn:not(#apexui-host *):not(.btn-secondary) { background-color: ${sPri} !important; border-color: ${sPri} !important; }`);
       rules.push(`.badge:not(#apexui-host *), .pill:not(#apexui-host *), .tag:not(#apexui-host *) { border-color: ${sPri} !important; color: ${sPri} !important; }`);
     }
     if (safeRadius) {
-      rules.push(`.card:not(#apexui-host *), .btn:not(#apexui-host *), button:not(#apexui-host *) { border-radius: ${safeRadius} !important; }`);
+      rules.push(`.card:not(#apexui-host *), .plan:not(#apexui-host *), .btn:not(#apexui-host *), button:not(#apexui-host *), input:not(#apexui-host *), article:not(#apexui-host *) { border-radius: ${safeRadius} !important; }`);
     }
     const cssText = rules.join('\n');
     const appliedCount = varWrites.size + (Object.keys(sem).length && !varWrites.size ? Object.keys(sem).length : 0) + (parsed.font ? 1 : 0) + (parsed.radius ? 1 : 0);
@@ -1145,7 +1167,7 @@ export function createState() {
     });
   };
 
-  const SECTION_STYLE_PROPS = ['maxWidth', 'margin', 'borderRadius', 'padding', 'border', 'boxShadow', 'backdropFilter', 'backgroundImage', 'color'];
+  const SECTION_STYLE_PROPS = ['position', 'top', 'left', 'right', 'zIndex', 'width', 'maxWidth', 'margin', 'borderRadius', 'padding', 'backgroundColor', 'border', 'boxShadow', 'backdropFilter', 'backgroundImage', 'color'];
 
   const applyBlockTemplate = (el, tpl) => {
     if (!el || (!tpl?.layout && !tpl?.loaderHtml)) return;
@@ -1455,6 +1477,7 @@ export function createState() {
     syncLiveCss,
     syncDarkCss,
     toggleDarkMode,
+  setThemeTarget,
     clearDarkOverrides,
     refreshA11y,
     setLivePreview,

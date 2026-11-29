@@ -213,11 +213,12 @@ input[type=number]{-moz-appearance:textfield}
 .ax-cgrid{display:flex;flex-wrap:wrap;gap:6px}
 .ax-cpop{display:flex;flex-direction:column;gap:8px;animation:ax-pop-in .16s cubic-bezier(.22,1,.36,1)}
 /* Floating Figma-style Fill & Gradient Studio OUTSIDE the right panel (Fixes PJ 2 & PJ 3!) */
-.ax-cpop-float{pointer-events:auto;position:fixed;top:56px;right:324px;width:274px;max-height:calc(100vh - 68px);overflow-y:auto;z-index:2147483644;display:none;flex-direction:column;gap:6px;padding:10px;background:rgba(24,24,29,.98);backdrop-filter:blur(14px);border:1px solid #3f3f4a;border-radius:14px;box-shadow:0 20px 56px rgba(0,0,0,.68);color:#f4f4f5}
+.ax-cpop-float{pointer-events:auto;position:fixed;top:60px;right:324px;width:274px;max-height:calc(100vh - 72px);overflow-y:auto;z-index:2147483644;display:none;flex-direction:column;gap:9px;padding:12px;background:rgba(24,24,29,.98);backdrop-filter:blur(14px);border:1px solid #3f3f4a;border-radius:14px;box-shadow:0 20px 56px rgba(0,0,0,.68);color:#f4f4f5}
 .ax-cpop-float.show{display:flex;animation:ax-pop-in .16s cubic-bezier(.22,1,.36,1)}
 .ax-cpop-float .ax-ftabs{cursor:grab}
 .ax-cpop-float .ax-ftabs:active{cursor:grabbing}
-.ax-cpop-float .ax-sv{height:94px}
+.ax-cpop-float .ax-sv{height:128px;flex:none}
+.ax-cpop-float .ax-hue{flex:none;margin:2px 0}
 .ax-cpop .ax-r,.ax-cpop-float .ax-r{display:flex;gap:6px;align-items:center}
 .ax-prev{height:24px;border-radius:7px;border:1px solid #52525b}
 .ax-sv{position:relative;width:100%;height:112px;border-radius:8px;border:1px solid #52525b;cursor:crosshair;overflow:hidden;user-select:none;touch-action:none}
@@ -348,14 +349,25 @@ input[type=number]{-moz-appearance:textfield}
 .ax-a11y-meta{flex:1;min-width:0}
 .ax-a11y-lvl{font:700 11.5px/1.2 'Funnel Display',system-ui;color:#f4f4f5}
 .ax-a11y-counts{font-size:10.5px;color:#a1a1aa;margin-top:3px;display:flex;gap:8px}
-.ax-a11y-list{display:flex;flex-direction:column;gap:5px;max-height:240px;overflow-y:auto;overflow-x:hidden;margin-top:8px;width:100%}
-.ax-a11y-row{display:flex;align-items:center;gap:6px;padding:6px 7px;background:#23232b;border:1px solid #32323c;border-radius:8px;cursor:pointer;transition:border-color .12s;width:100%;min-width:0;max-width:100%;overflow:hidden}
+.ax-a11y-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;overflow-x:hidden;margin-top:6px;width:100%;padding-right:2px}
+.ax-a11y-list[hidden]{display:none}
+.ax-a11y-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:8px;padding:7px 10px;background:#23232b;border:1px solid #3f3f46;border-radius:9px;color:#e4e4e7;font:600 11.5px/1.2 'Funnel Display',system-ui;cursor:pointer}
+.ax-a11y-toggle:hover{border-color:#0d99ff;color:#fff}
+.ax-a11y-toggle .ax-ic{width:14px;height:14px;transition:transform .2s ease}
+.ax-a11y-toggle.open{border-color:#0d99ff;background:rgba(13,153,255,.14);color:#fff}
+.ax-a11y-toggle.open .ax-ic{transform:rotate(180deg)}
+.ax-a11y-row{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;background:#23232b;border:1px solid #32323c;border-radius:9px;cursor:pointer;transition:border-color .12s;width:100%;min-width:0;max-width:100%;overflow:hidden}
 .ax-a11y-row:hover{border-color:#0d99ff}
-.ax-a11y-sev{width:7px;height:7px;border-radius:50%;flex:none;background:#ef4444}
+.ax-a11y-sev{width:8px;height:8px;border-radius:50%;flex:none;background:#ef4444;margin-top:4px}
 .ax-a11y-sev.warn{background:#f59e0b}
 .ax-a11y-info{flex:1;min-width:0;overflow:hidden}
-.ax-a11y-info strong{display:block;font-size:10.5px;color:#f4f4f5;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ax-a11y-info span{display:block;font-size:9.5px;color:#a1a1aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-a11y-info strong{display:block;font-size:11.5px;color:#f4f4f5;line-height:1.3;font-weight:700;white-space:normal;overflow-wrap:anywhere}
+.ax-a11y-info span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:10.5px;color:#a1a1aa;line-height:1.35;margin-top:2px;overflow:hidden;overflow-wrap:anywhere}
+.ax-n.open{box-shadow:0 0 0 1px #0d99ff;background:rgba(13,153,255,.22);color:#7dd3fc}
+.ax-seg-sm{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;background:#18181d;border:1px solid #32323a;border-radius:8px;padding:2px}
+.ax-seg-sm .ax-b{padding:5px 4px;font-size:10.5px;justify-content:center;background:transparent;border-color:transparent}
+.ax-seg-sm .ax-b:hover{background:#27272f}
+.ax-seg-sm .ax-b.act{background:#0d99ff;border-color:#0d99ff;color:#fff}
 .ax-motmeta{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;font-weight:600}
 .ax-mottag{font-size:9.5px;color:#7dd3fc;opacity:.85;font-weight:500}
 
@@ -477,10 +489,15 @@ const LUCIDE = {
   // Lot 2: Layout Grid, Dark Mode & WCAG Accessibility icons
   columnsGrid: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sunMoon: '<path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   shieldCheck: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   alertTri: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
   wand: '<path d="m15 4-1 1 4 4 1-1a2.83 2.83 0 1 0-4-4z"/><path d="m13 6-9 9a2.83 2.83 0 1 0 4 4l9-9"/><path d="M2 22l5-5"/>'
+};
+const THEME_PALETTES = {
+  dark: { label: 'Dark', bg: '#09090b', surface: '#141419', text: '#f4f4f5', muted: '#a1a1aa', border: '#27272f', header: 'rgba(15, 15, 20, 0.92)', scheme: 'dark' },
+  light: { label: 'Light', bg: '#ffffff', surface: '#f4f4f5', text: '#09090b', muted: '#52525b', border: '#e4e4e7', header: 'rgba(255, 255, 255, 0.92)', scheme: 'light' }
 };
 const GRID_PRESETS = {
   desktop: { id: 'desktop', label: 'Desktop 12', cols: 12, gutter: 24, margin: 32, maxWidth: 1200 },
@@ -634,7 +651,7 @@ const BLOCK_TEMPLATES = [
     desc: 'Full rounded floating pill navbar with glass blur, border & elevation',
     svg: '<rect x="4" y="6" width="40" height="12" rx="6" fill="currentColor" opacity=".22" stroke="#0d99ff" stroke-width="1"/><rect x="9" y="10" width="8" height="4" rx="1.5" fill="currentColor"/><rect x="20" y="11" width="10" height="2" rx="1" fill="currentColor" opacity=".5"/><rect x="33" y="9.5" width="8" height="5" rx="2.5" fill="#0d99ff"/>',
     layout: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '16px', reverseKids: false },
-    sectionStyle: { maxWidth: '980px', margin: '14px auto', borderRadius: '999px', padding: '6px 22px', border: '1px solid rgba(148,163,184,0.32)', boxShadow: '0 12px 32px rgba(0,0,0,0.16)', backdropFilter: 'blur(14px)' }
+    sectionStyle: { position: 'fixed', top: '14px', left: '0px', right: '0px', zIndex: '900', width: 'calc(100% - 32px)', maxWidth: '980px', margin: '0px auto', borderRadius: '999px', padding: '6px 22px', backgroundColor: 'rgba(255,255,255,0.78)', border: '1px solid rgba(148,163,184,0.32)', boxShadow: '0 12px 32px rgba(0,0,0,0.16)', backdropFilter: 'blur(14px)' }
   },
   {
     id: 'nav-glass',
@@ -643,7 +660,7 @@ const BLOCK_TEMPLATES = [
     desc: 'Rounded translucent sticky header bar with crisp bottom hairline',
     svg: '<rect x="2" y="6" width="44" height="12" rx="3" fill="currentColor" opacity=".16" stroke="currentColor" stroke-opacity=".35"/><rect x="6" y="10" width="9" height="4" rx="1" fill="currentColor"/><rect x="34" y="9" width="9" height="6" rx="2" fill="#0d99ff"/>',
     layout: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '20px', reverseKids: false },
-    sectionStyle: { maxWidth: '1120px', margin: '10px auto', borderRadius: '16px', padding: '6px 20px', backdropFilter: 'blur(16px)', border: '1px solid rgba(148,163,184,0.22)', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }
+    sectionStyle: { position: 'fixed', top: '10px', left: '0px', right: '0px', zIndex: '900', width: 'calc(100% - 24px)', maxWidth: '1120px', margin: '0px auto', borderRadius: '16px', padding: '6px 20px', backgroundColor: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(16px)', border: '1px solid rgba(148,163,184,0.22)', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }
   },
   // LOADERS & SKELETONS (Live previewable loading UI blocks!)
   {
@@ -1013,7 +1030,7 @@ const polygonToRoundedSvgPath = (polyStr, roundPct = 20) => {
   return segs.join(' ');
 };
 
-// Smart DESIGN.md parser — works with CSS --vars, Markdown key: #hex lines, AND raw hex palettes!
+// Smart DESIGN.md parser — works with CSS --vars, dot-tokens (radius.md=6px), Markdown key: #hex lines, AND raw hex palettes!
 const parseDesignMd = text => {
   const raw = String(text || '');
   const vars = [];
@@ -1026,15 +1043,29 @@ const parseDesignMd = text => {
       vars.push({ n: k, v });
     }
   }
+  // Support dot-notation design tokens e.g. `radius.md=6px`, `color.primary=#e11d48`, `space.4=16px`
+  const dotTokens = {};
+  for (const m of raw.matchAll(/`?([a-z][a-z0-9_-]*\.[a-z0-9_.-]+)\s*[:=]\s*([^`,;\n|]+)`?/gi)) {
+    const k = m[1].trim().toLowerCase();
+    const v = m[2].trim().replace(/['"`]+$/g, '');
+    if (v && v.length < 100 && !/[{}<>]/.test(v)) {
+      dotTokens[k] = v;
+      const cssVar = '--' + k.replace(/\./g, '-');
+      if (!seen.has(cssVar)) {
+        seen.add(cssVar);
+        vars.push({ n: cssVar, v });
+      }
+    }
+  }
   const semantic = {};
   const semRules = [
-    ['primary', /(?:primary|brand|accent|cta)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['secondary', /(?:secondary|accent-2|purple|highlight)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['bg', /(?:background|bg-page|canvas|dark\s*bg|fond)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['surface', /(?:surface|card|panel|elevated)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['text', /(?:text|foreground|ink|body\s*color)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['muted', /(?:muted|subtle|caption)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i],
-    ['border', /(?:border|stroke|divider)[^#\n]{0,36}(#[0-9a-f]{3,6})\b/i]
+    ['primary', /(?:primary|brand|accent|cta)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['secondary', /(?:secondary|accent-2|purple|highlight)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['bg', /(?:background|bg[.\-_ ]?(?:page|canvas|base|primary)|canvas|dark\s*bg|fond)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['surface', /(?:surface|card|panel|elevated|bg[.\-_ ]?secondary)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['text', /(?:text[.\-_ ]?(?:primary|main)?|foreground|ink|body\s*color)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['muted', /(?:muted|subtle|caption|text[.\-_ ]?secondary)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
+    ['border', /(?:border|stroke|divider|line)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i]
   ];
   semRules.forEach(([role, re]) => {
     const m = raw.match(re);
@@ -1045,10 +1076,10 @@ const parseDesignMd = text => {
   for (const m of raw.matchAll(/#([0-9a-f]{6})\b/gi)) {
     const h = '#' + m[1].toLowerCase();
     if (!hexes.includes(h)) hexes.push(h);
-    if (hexes.length >= 10) break;
+    if (hexes.length >= 12) break;
   }
 
-  // Fallback smart inference if user pasted hexes or dark/red/cinema/neon keywords without --vars
+  // Smart fallback inference from hex list or theme keywords
   if (!semantic.primary && hexes.length) {
     const vivid = hexes.find(h => hexToHsv(h).s > 0.35);
     if (vivid) semantic.primary = vivid;
@@ -1057,6 +1088,7 @@ const parseDesignMd = text => {
     const sortedLum = [...hexes].sort((a, b) => hexToHsv(a).v - hexToHsv(b).v);
     semantic.bg = sortedLum[0];
     if (!semantic.surface && sortedLum[1]) semantic.surface = sortedLum[1];
+    if (!semantic.text) semantic.text = sortedLum[sortedLum.length - 1];
   }
   if (!semantic.primary && !vars.length) {
     if (/dexter|crimson|blood|red|rouge|netflix|cinema|thriller/i.test(raw)) {
@@ -1070,14 +1102,26 @@ const parseDesignMd = text => {
     }
   }
 
-  const fontMatch = raw.match(/font(?:-family)?\s*[:=]\s*['"`]?([A-Za-z0-9 ,'-]{3,50})/i);
-  const radiusMatch = raw.match(/(?:border-)?radius\s*[:=]\s*['"`]?(\d+px)/i);
+  const fontMatch =
+    raw.match(/font(?:-family|\.display|\.sans|\.body)?\s*[:=]\s*['"`]?([A-Za-z0-9 ,'-]{3,60})/i) ||
+    raw.match(/(?:typography|typeface|police)[^:\n]{0,20}:\s*['"`]?([A-Za-z0-9 ,'-]{3,50})/i);
+  const radiusVal =
+    dotTokens['radius.md'] ||
+    dotTokens['radius.base'] ||
+    dotTokens['radius.lg'] ||
+    dotTokens['radius.sm'] ||
+    (raw.match(/(?:border-)?radius(?:\.(?:md|sm|lg|base))?\s*[:=]\s*['"`]?(\d+(?:\.\d+)?(?:px|rem))/i)?.[1] || '');
+  const shadowVal =
+    dotTokens['shadow.md'] ||
+    dotTokens['shadow.card'] ||
+    (raw.match(/(?:box-)?shadow(?:\.(?:md|sm|lg|card))?\s*[:=]\s*['"`]?(\d+px\s+\d+px\s+\d+px[^;`\n]{2,60})/i)?.[1] || '');
   return {
-    vars: vars.slice(0, 24),
+    vars: vars.slice(0, 32),
     semantic,
     hexes,
-    font: fontMatch ? fontMatch[1].trim() : '',
-    radius: radiusMatch ? radiusMatch[1].trim() : ''
+    font: fontMatch ? fontMatch[1].trim().replace(/['"`]+$/, '') : '',
+    radius: radiusVal ? radiusVal.trim() : '',
+    shadow: shadowVal ? shadowVal.trim() : ''
   };
 };
 const getFriendlyName = el => {
@@ -1583,6 +1627,8 @@ function createState() {
     motionEngine: 'css', // css | gsap | framer
     grid: { on: false, preset: 'desktop', cols: 12, gutter: 24, margin: 32, maxWidth: 1200, opacity: 0.14, color: '#0d99ff', includeInPatch: false },
     darkMode: false,
+    themeTarget: 'dark', // dark | light — which theme the Theme Studio simulates
+    a11yListOpen: false,
     darkIncludeInPatch: false,
     darkDiffs: new Map(),
     a11yScope: 'section', // section | page
@@ -1793,21 +1839,22 @@ function createState() {
       darkStyleEl.textContent = '';
       return;
     }
+    const P = THEME_PALETTES[st.themeTarget] || THEME_PALETTES.dark;
     const existing = readRootTokens().map(([n]) => n);
     const rootOverrides = [];
     existing.forEach(n => {
-      if (/(bg-page|canvas|^--bg$)/i.test(n)) rootOverrides.push(`${n}: #09090b !important;`);
-      else if (/(surface|card|panel)/i.test(n)) rootOverrides.push(`${n}: #141419 !important;`);
-      else if (/(text-main|ink|foreground|^--text$)/i.test(n)) rootOverrides.push(`${n}: #f4f4f5 !important;`);
-      else if (/(text-muted|muted|subtle)/i.test(n)) rootOverrides.push(`${n}: #a1a1aa !important;`);
-      else if (/(border-soft|border|stroke)/i.test(n)) rootOverrides.push(`${n}: #27272f !important;`);
+      if (/(bg-page|canvas|^--bg$)/i.test(n)) rootOverrides.push(`${n}: ${P.bg} !important;`);
+      else if (/(surface|card|panel)/i.test(n)) rootOverrides.push(`${n}: ${P.surface} !important;`);
+      else if (/(text-main|ink|foreground|^--text$)/i.test(n)) rootOverrides.push(`${n}: ${P.text} !important;`);
+      else if (/(text-muted|muted|subtle)/i.test(n)) rootOverrides.push(`${n}: ${P.muted} !important;`);
+      else if (/(border-soft|border|stroke)/i.test(n)) rootOverrides.push(`${n}: ${P.border} !important;`);
     });
     const baseDark = [
       rootOverrides.length ? `:root { ${rootOverrides.join(' ')} }` : '',
-      `html, body { background-color: #09090b !important; color: #f4f4f5 !important; color-scheme: dark; }`,
-      `header:not(#apexui-host *), nav:not(#apexui-host *), main:not(#apexui-host *), section:not(#apexui-host *), footer:not(#apexui-host *) { border-color: #27272f !important; }`,
-      `header:not(#apexui-host *), .topbar:not(#apexui-host *) { background-color: rgba(15, 15, 20, 0.92) !important; color: #f4f4f5 !important; }`,
-      `.card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { background-color: #141419 !important; border-color: #27272f !important; color: #f4f4f5 !important; }`
+      `html, body { background-color: ${P.bg} !important; color: ${P.text} !important; color-scheme: ${P.scheme}; }`,
+      `header:not(#apexui-host *), nav:not(#apexui-host *), main:not(#apexui-host *), section:not(#apexui-host *), footer:not(#apexui-host *) { border-color: ${P.border} !important; }`,
+      `header:not(#apexui-host *), .topbar:not(#apexui-host *) { background-color: ${P.header} !important; color: ${P.text} !important; }`,
+      `.card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { background-color: ${P.surface} !important; border-color: ${P.border} !important; color: ${P.text} !important; }`
     ];
     st.darkDiffs.forEach((props, el) => {
       const id = ensureApexId(el);
@@ -1822,6 +1869,13 @@ function createState() {
   const toggleDarkMode = force => {
     st.darkMode = typeof force === 'boolean' ? force : !st.darkMode;
     if (st.darkMode) st.darkIncludeInPatch = true;
+    syncDarkCss();
+    refreshA11y(false);
+    st.onChange();
+  };
+
+  const setThemeTarget = target => {
+    st.themeTarget = target === 'light' ? 'light' : 'dark';
     syncDarkCss();
     refreshA11y(false);
     st.onChange();
@@ -2098,24 +2152,35 @@ function createState() {
     const safeHex = v => (typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v.trim()) ? v.trim() : '');
     const safeFont = typeof parsed.font === 'string' && /^[a-z0-9\s,'"._-]{1,120}$/i.test(parsed.font.trim()) ? parsed.font.trim() : '';
     const safeRadius = typeof parsed.radius === 'string' && /^\d+(\.\d+)?(px|rem|em|%)$/i.test(parsed.radius.trim()) ? parsed.radius.trim() : '';
+    const safeShadow = typeof parsed.shadow === 'string' && /^[a-z0-9\s,().#%_-]{4,100}$/i.test(parsed.shadow.trim()) ? parsed.shadow.trim() : '';
     const sBg = safeHex(sem.bg);
     const sTxt = safeHex(sem.text);
+    const sMuted = safeHex(sem.muted);
     const sSurf = safeHex(sem.surface);
     const sBord = safeHex(sem.border);
     const sPri = safeHex(sem.primary);
     const rules = [];
     if (sBg || sTxt || safeFont) {
-      rules.push(`body { ${sBg ? `background-color: ${sBg} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} ${safeFont ? `font-family: ${safeFont} !important;` : ''} }`);
+      rules.push(`html, body { ${sBg ? `background-color: ${sBg} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} ${safeFont ? `font-family: ${safeFont} !important;` : ''} }`);
     }
-    if (sSurf || sBord) {
-      rules.push(`header:not(#apexui-host *), .card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { ${sSurf ? `background-color: ${sSurf} !important;` : ''} ${sBord ? `border-color: ${sBord} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} }`);
+    if (sBg) {
+      rules.push(`main:not(#apexui-host *), section:not(#apexui-host *):not(.hero), footer:not(#apexui-host *) { background-color: ${sBg} !important; }`);
+    }
+    if (sTxt) {
+      rules.push(`h1:not(#apexui-host *), h2:not(#apexui-host *), h3:not(#apexui-host *), h4:not(#apexui-host *) { color: ${sTxt} !important; ${safeFont ? `font-family: ${safeFont} !important;` : ''} }`);
+    }
+    if (sMuted) {
+      rules.push(`p:not(#apexui-host *):not(.hero p), .muted:not(#apexui-host *), small:not(#apexui-host *) { color: ${sMuted} !important; }`);
+    }
+    if (sSurf || sBord || safeShadow) {
+      rules.push(`header:not(#apexui-host *), .card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { ${sSurf ? `background-color: ${sSurf} !important;` : ''} ${sBord ? `border-color: ${sBord} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} ${safeShadow ? `box-shadow: ${safeShadow} !important;` : ''} }`);
     }
     if (sPri) {
-      rules.push(`.btn-primary:not(#apexui-host *), button.primary:not(#apexui-host *), a.primary:not(#apexui-host *) { background-color: ${sPri} !important; border-color: ${sPri} !important; }`);
+      rules.push(`.btn-primary:not(#apexui-host *), button.primary:not(#apexui-host *), a.primary:not(#apexui-host *), .btn:not(#apexui-host *):not(.btn-secondary) { background-color: ${sPri} !important; border-color: ${sPri} !important; }`);
       rules.push(`.badge:not(#apexui-host *), .pill:not(#apexui-host *), .tag:not(#apexui-host *) { border-color: ${sPri} !important; color: ${sPri} !important; }`);
     }
     if (safeRadius) {
-      rules.push(`.card:not(#apexui-host *), .btn:not(#apexui-host *), button:not(#apexui-host *) { border-radius: ${safeRadius} !important; }`);
+      rules.push(`.card:not(#apexui-host *), .plan:not(#apexui-host *), .btn:not(#apexui-host *), button:not(#apexui-host *), input:not(#apexui-host *), article:not(#apexui-host *) { border-radius: ${safeRadius} !important; }`);
     }
     const cssText = rules.join('\n');
     const appliedCount = varWrites.size + (Object.keys(sem).length && !varWrites.size ? Object.keys(sem).length : 0) + (parsed.font ? 1 : 0) + (parsed.radius ? 1 : 0);
@@ -2622,7 +2687,7 @@ function createState() {
     });
   };
 
-  const SECTION_STYLE_PROPS = ['maxWidth', 'margin', 'borderRadius', 'padding', 'border', 'boxShadow', 'backdropFilter', 'backgroundImage', 'color'];
+  const SECTION_STYLE_PROPS = ['position', 'top', 'left', 'right', 'zIndex', 'width', 'maxWidth', 'margin', 'borderRadius', 'padding', 'backgroundColor', 'border', 'boxShadow', 'backdropFilter', 'backgroundImage', 'color'];
 
   const applyBlockTemplate = (el, tpl) => {
     if (!el || (!tpl?.layout && !tpl?.loaderHtml)) return;
@@ -2932,6 +2997,7 @@ function createState() {
     syncLiveCss,
     syncDarkCss,
     toggleDarkMode,
+  setThemeTarget,
     clearDarkOverrides,
     refreshA11y,
     setLivePreview,
@@ -3040,13 +3106,18 @@ function generatePatchPrompt(st, freeNote = '', opts = {}) {
   }
 
   if (st.darkIncludeInPatch || st.darkDiffs?.size) {
-    out.push('## Dark Mode Theme & Overrides (`.dark` / `@media (prefers-color-scheme: dark)`)');
-    out.push('- Implement full Dark Mode support using semantic `:root` tokens (`--bg: #09090b`, `--surface: #141419`, `--text: #f4f4f5`, `--muted: #a1a1aa`, `--border: #27272f`) while preserving brand accents and media.');
+    const isLight = st.themeTarget === 'light';
+    out.push(isLight
+      ? '## Light Mode Theme & Overrides (`.light` / `@media (prefers-color-scheme: light)`)'
+      : '## Dark Mode Theme & Overrides (`.dark` / `@media (prefers-color-scheme: dark)`)');
+    out.push(isLight
+      ? '- Implement full Light Mode support using semantic `:root` tokens (`--bg: #ffffff`, `--surface: #f4f4f5`, `--text: #09090b`, `--muted: #52525b`, `--border: #e4e4e7`) while preserving brand accents and media.'
+      : '- Implement full Dark Mode support using semantic `:root` tokens (`--bg: #09090b`, `--surface: #141419`, `--text: #f4f4f5`, `--muted: #a1a1aa`, `--border: #27272f`) while preserving brand accents and media.');
     if (st.darkDiffs?.size) {
       st.darkDiffs.forEach((ps, el) => {
         const entries = Object.entries(ps);
         if (!entries.length) return;
-        out.push(`- Dark override on \`${targetSel(st, el)}\``);
+        out.push(`- ${isLight ? 'Light' : 'Dark'} override on \`${targetSel(st, el)}\``);
         entries.forEach(([prop, diff]) => {
           const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
           out.push(`  - ${cssProp}: ${sanitizeCssUrls(diff.b)} → ${sanitizeCssUrls(diff.a)}`);
@@ -3568,8 +3639,8 @@ function renderBlocksView(st) {
         ${curSwap ? `<button type="button" class="ax-b danger ax-wide" style="padding:5px 8px;font-size:11px" data-block-clear>${icon(LUCIDE.trash)}Reset Block Layout</button>` : ''}
       </div>
     </div>
-    <div class="ax-bcats">
-      ${BLOCK_CATEGORIES.map(c => `<button type="button" class="ax-bcat${st.blockCat === c ? ' act' : ''}" data-bcat="${esc(c)}">${esc(c)}</button>`).join('')}
+    <div class="ax-bcats" style="padding:8px 10px 4px">
+      ${renderDropdown(st.openDropdown, 'blockCat', st.blockCat, BLOCK_CATEGORIES.map(c => ({ value: c, label: `${c} (${BLOCK_TEMPLATES.filter(t => t.cat === c).length})`, icon: LUCIDE.blocks })))}
     </div>
     <div class="ax-bgrid">
       ${tpls
@@ -3654,7 +3725,10 @@ function renderA11yBody(api) {
     </div>
     ${fixableCount ? `<button type="button" class="ax-b pri ax-wide" style="margin-top:8px;padding:6px 10px;font-size:11.5px" data-a11y-fixall data-tip="Auto-fix all ${fixableCount} contrast errors in 1 undoable step">${icon(LUCIDE.wand)}Fix All Contrast Issues (${fixableCount})</button>` : ''}
     ${rep.issues.length ? `
-      <div class="ax-a11y-list">
+      <button type="button" class="ax-a11y-toggle${st.a11yListOpen ? ' open' : ''}" data-a11y-list aria-expanded="${st.a11yListOpen ? 'true' : 'false'}">
+        <span>${st.a11yListOpen ? 'Hide' : 'Show'} issues to fix (${rep.issues.length})</span>${icon(LUCIDE.chevronDown)}
+      </button>
+      <div class="ax-a11y-list"${st.a11yListOpen ? '' : ' hidden'}>
         ${rep.issues
           .map(
             (iss, idx) => `<div class="ax-a11y-row" data-a11y-jump="${idx}" data-tip="Click to locate element">
@@ -3663,7 +3737,7 @@ function renderA11yBody(api) {
                 <strong>${esc(iss.title)}</strong>
                 <span>${esc(iss.rule)} · ${esc(iss.detail)}</span>
               </div>
-              ${iss.fixColor && iss.el ? `<button type="button" class="ax-b pri" style="padding:3px 7px;font-size:10px;flex:none" data-a11y-fix="${idx}" data-tip="Auto-fix text contrast to ${esc(iss.fixColor)}">${icon(LUCIDE.wand)}Fix</button>` : ''}
+              ${iss.fixColor && iss.el ? `<button type="button" class="ax-b pri" style="padding:3px 7px;font-size:10px;flex:none;align-self:center" data-a11y-fix="${idx}" data-tip="Auto-fix text contrast to ${esc(iss.fixColor)}">${icon(LUCIDE.wand)}Fix</button>` : ''}
             </div>`
           )
           .join('')}
@@ -3751,6 +3825,21 @@ function renderPanel(pan, api) {
       (/grid/.test(parCs.display) && parCs.gridTemplateColumns.split(' ').length > 1));
   const kidCount = [...sel.children].filter(c => !c.closest?.('#apexui-host,[data-apexui]') && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName)).length;
 
+  const isColDir = /flex/.test(cs.display) && /^column/.test(cs.flexDirection);
+  const alignRow = (label, prop, names) => {
+    const norm = v => ({ start: 'flex-start', end: 'flex-end', normal: prop === 'alignItems' ? 'stretch' : 'flex-start', 'flex-start': 'flex-start', 'flex-end': 'flex-end' }[v] || v);
+    const cur = norm(cs[prop]);
+    const opts = [[names[0], 'flex-start'], [names[1], 'center'], [names[2], 'flex-end'], prop === 'justifyContent' ? ['Space', 'space-between'] : ['Stretch', 'stretch']];
+    return `<div class="ax-f"><span>${esc(label)}</span><div class="ax-seg-sm">${opts.map(([n, v]) => `<button type="button" class="ax-b${cur === v ? ' act' : ''}" data-p="${prop}" data-v="${v}">${n}</button>`).join('')}</div></div>`;
+  };
+  const alignHtml = isFlexGrid
+    ? `<div class="ax-mvh" style="margin-top:10px"><span>Align content inside</span><span>${isColDir ? 'column' : 'row'}</span></div>
+       <div style="display:flex;flex-direction:column;gap:8px">
+         ${alignRow('Horizontal', isColDir ? 'alignItems' : 'justifyContent', ['Left', 'Center', 'Right'])}
+         ${alignRow('Vertical', isColDir ? 'justifyContent' : 'alignItems', ['Top', 'Center', 'Bottom'])}
+       </div>`
+    : `<button type="button" class="ax-b ax-wide" style="margin-top:10px" data-p="display" data-v="flex" data-tip="Switch to flex so you can align children left / center / right & top / center / bottom">${icon(LUCIDE.layout)}Enable alignment (flex)</button>`;
+
   const layoutHtml = `
     <div class="ax-g">
       ${field('Width', 'width', Math.round(r.width) + 'px', 'text', true, !!diffs.width)}
@@ -3767,6 +3856,7 @@ function renderPanel(pan, api) {
       <button type="button" class="ax-b" data-mv="1" ${sibIdx >= sibs.length - 1 ? 'disabled' : ''} data-tip="Move after (Alt+${isHoriz ? '→' : '↓'})">After ${isHoriz ? '→' : '↓'}</button>
     </div>
     <button type="button" class="ax-b ax-wide" data-mvf ${kidCount < 2 ? 'disabled' : ''}>${icon(LUCIDE.swap)}Reverse ${kidCount} children</button>
+    ${alignHtml}
   `;
 
   // Typography
@@ -3892,6 +3982,15 @@ function renderPanel(pan, api) {
     ${canRound ? `<div class="ax-f" style="margin-top:8px"><div class="ax-row"><span>Corner Roundness</span><span data-mround-lbl style="color:#7dd3fc;font-weight:600">${curRound}%</span></div><input class="ax-i" type="range" min="0" max="48" value="${curRound}" data-mround></div>` : ''}
     <div class="ax-refbox" style="margin-top:10px">
       <div class="ax-row">
+        <strong style="font-size:11.5px;color:#f4f4f5;display:inline-flex;align-items:center;gap:5px">${icon(LUCIDE.shapes)}Draw Guide / Real shape</strong>
+        <button type="button" class="ax-b ${st.mode === 'shape' ? 'danger' : 'pri'}" style="padding:4px 8px;font-size:11px" data-shape-draw>${st.mode === 'shape' ? `${icon(LUCIDE.x)}Stop` : `${icon(LUCIDE.pointer)}Draw`}</button>
+      </div>
+      <div class="ax-seg-sm">${['rect:Frame', 'arrow:Arrow', 'line:Line', 'ellipse:Ellipse'].map(s => { const [k, n] = s.split(':'); return `<button type="button" class="ax-b${st.shapeKind === k ? ' act' : ''}" data-sk="${k}">${n}</button>`; }).join('')}</div>
+      <div class="ax-seg-sm">${['guide:Guide', 'real:Real'].map(s => { const [k, n] = s.split(':'); return `<button type="button" class="ax-b${st.shapeRole === k ? ' act' : ''}" data-sr="${k}">${n}</button>`; }).join('')}</div>
+      ${st.mode === 'shape' ? '<div class="ax-hint">Drag on the page to draw. Press <kbd>S</kbd> or Stop to exit.</div>' : ''}
+    </div>
+    <div class="ax-refbox" style="margin-top:10px">
+      <div class="ax-row">
         <strong style="font-size:11.5px;color:#f4f4f5;display:inline-flex;align-items:center;gap:5px">${icon(LUCIDE.penTool)}Pen Polygon (%)</strong>
         <button type="button" class="ax-b ${isPenActive ? 'danger' : 'pri'}" style="padding:4px 8px;font-size:11px" data-pen-toggle>${isPenActive ? `${icon(LUCIDE.x)}Stop (${st.penPoints.length})` : `${icon(LUCIDE.penTool)}Draw Shape`}</button>
       </div>
@@ -3954,9 +4053,7 @@ function renderPanel(pan, api) {
       <button type="button" class="ax-b${st.codeTab === 'css' ? ' act' : ''}" data-ctab="css">Custom CSS</button>
     </div>
     ${st.codeTab === 'presets' ? `
-      <div class="ax-css-chips" style="margin-bottom:4px">
-        ${MOTION_CATEGORIES.map(c => `<button type="button" class="ax-bcat${st.motionCat === c ? ' act' : ''}" data-mot-cat="${esc(c)}" style="padding:3px 7px;font-size:10px">${esc(c)}</button>`).join('')}
-      </div>
+      <div class="ax-f" style="margin-bottom:8px">${renderDropdown(st.openDropdown, 'motionCat', st.motionCat, MOTION_CATEGORIES.map(c => ({ value: c, label: c, icon: LUCIDE.activity })))}</div>
       <div class="ax-motgrid">
         ${filteredMotions.map(m => `<button type="button" class="ax-motcard${curMotion?.preset === m.id ? ' act' : ''}" data-mot="${esc(m.id)}" data-tip="${esc(m.spec)}">
           <div class="ax-motstage"><div class="ax-motpill ax-mp-${esc(m.id)}"></div></div>
@@ -4059,7 +4156,7 @@ function renderPanel(pan, api) {
   const stateHint = st.activeState !== 'default'
     ? `<div class="ax-state-pill">Editing <strong>:${esc(st.activeState)}</strong> live — edits preview &amp; apply only to this state.</div>`
     : st.darkMode
-      ? `<div class="ax-state-pill"><strong>Dark Mode</strong> active — style edits save as Dark Mode overrides!</div>`
+      ? `<div class="ax-state-pill"><strong>${st.themeTarget === 'light' ? 'Light' : 'Dark'} theme</strong> preview active — style edits save as theme overrides!</div>`
       : '';
 
   pan.innerHTML =
@@ -4160,19 +4257,17 @@ function bootApexUI() {
       `<span class="ax-brand">M84 Patch</span>` +
       ib('data-m="select"', 'Select (V)', LUCIDE.pointer, 'act') +
       ib('data-m="text"', 'Edit Text (T)', LUCIDE.type) +
-      ib('data-m="pin"', 'Pin Note (C)', LUCIDE.pin) +
-      ib('data-m="zone"', 'Zone Selection (Z)', LUCIDE.zone) +
-      ib('data-m="shape"', 'Draw Shapes Guide / Real (S)', LUCIDE.shapes) +
+      ib('data-m="pin"', 'Comment — click element or drag zone (C)', LUCIDE.pin) +
       ib('data-a="preview"', 'Interactive Preview (P / hold Space)', LUCIDE.eye) +
       `<i class="ax-sep"></i>` +
       ib('data-a="grid"', 'Layout Grid 12 / 8 / 4 (G)', LUCIDE.columnsGrid) +
-      ib('data-a="dark"', 'Auto Light / Dark Mode (D)', LUCIDE.moon) +
+      ib('data-a="dark"', 'Light / Dark Theme Studio (D)', LUCIDE.sunMoon) +
       ib('data-a="a11y"', 'WCAG 2.1 Accessibility Check', LUCIDE.shieldCheck) +
       `<i class="ax-sep"></i>` +
       ib('data-a="undo"', 'Undo (Ctrl+Z)', LUCIDE.undo) +
       ib('data-a="redo"', 'Redo (Ctrl+Shift+Z)', LUCIDE.redo) +
       ib('data-a="reset"', 'Reset all edits', LUCIDE.reset) +
-      ib('data-a="panel"', 'Toggle inspector panel', LUCIDE.panelRight) +
+      ib('data-a="panel"', 'Toggle inspector panel', LUCIDE.panelRight, 'act') +
       `<i class="ax-sep"></i><button type="button" class="ax-n" data-a="edits" data-n data-tip="View all edits"><span class="ax-ndot"></span><span data-ntxt>0 edits</span></button>` +
       `<button type="button" class="ax-b pri ic" data-a="export" data-tip="Generate Visual UI Patch">${icon(LUCIDE.download)}<span class="ax-lbl">Patch UI</span></button>` +
       ib('data-a="close"', 'Close (Alt+Shift+M)', LUCIDE.x)
@@ -4209,7 +4304,7 @@ function bootApexUI() {
   const pop = mk(
     'div',
     'ax-pop',
-    '<strong style="color:#7dd3fc">Anchored Element Note</strong><textarea class="ax-i" rows="3" placeholder="Add a note… (Ctrl+V to paste an image)"></textarea><div data-th></div><div class="ax-row"><button type="button" class="ax-b" data-pc>Cancel</button><button type="button" class="ax-b pri" data-ps>Add</button></div>'
+    '<strong style="color:#7dd3fc">Comment</strong><textarea class="ax-i" rows="3" placeholder="Add a comment… (Ctrl+V to paste an image)"></textarea><div data-th></div><div class="ax-row"><button type="button" class="ax-b" data-pc>Cancel</button><button type="button" class="ax-b pri" data-ps>Add</button></div>'
   );
 
   const mod = mk(
@@ -4431,10 +4526,7 @@ function bootApexUI() {
     gridPop.innerHTML = `
       <div class="ax-row">
         <strong style="font-size:12px;display:inline-flex;align-items:center;gap:6px">${icon(LUCIDE.columnsGrid)}Layout Grid Overlay</strong>
-        <div style="display:flex;align-items:center;gap:5px">
-          <button type="button" class="ax-b ${g.on ? 'pri' : ''}" style="padding:3px 8px;font-size:11px;border-color:#3f3f46" data-gp-toggle>${g.on ? 'Visible' : 'Hidden'}</button>
-          <button type="button" class="ax-b ic" style="padding:3px" data-gp-close>${icon(LUCIDE.x)}</button>
-        </div>
+        <button type="button" class="ax-b ic" style="padding:3px" data-gp-close>${icon(LUCIDE.x)}</button>
       </div>
       <div class="ax-seg">
         ${Object.values(GRID_PRESETS).map(p => `<button type="button" class="ax-b${g.preset === p.id ? ' act' : ''}" data-gp-preset="${esc(p.id)}">${esc(p.label)}</button>`).join('')}
@@ -4460,18 +4552,24 @@ function bootApexUI() {
 
   const renderDarkPop = () => {
     const ovCnt = st.darkDiffs.size;
+    const isLight = st.themeTarget === 'light';
+    const lbl = isLight ? 'Light Mode' : 'Dark Mode';
     darkPop.innerHTML = `
       <div class="ax-row">
-        <strong style="font-size:12px;display:inline-flex;align-items:center;gap:6px">${icon(st.darkMode ? LUCIDE.sun : LUCIDE.moon)}Dark Mode Studio</strong>
+        <strong style="font-size:12px;display:inline-flex;align-items:center;gap:6px">${icon(LUCIDE.sunMoon)}Light / Dark Theme Studio</strong>
         <button type="button" class="ax-b ic" style="padding:3px" data-dp-close>${icon(LUCIDE.x)}</button>
       </div>
-      ${toggleSwitch('Live Dark Mode preview', 'data-dp-preview', st.darkMode)}
-      ${toggleSwitch('Include Dark Mode in # Visual UI Patch', 'data-dp-patch', st.darkIncludeInPatch)}
-      <div class="ax-hint">Hide <strong>Live preview</strong> anytime to work in Light Mode — Dark Mode stays in your Patch as long as <strong>Include in Patch</strong> is on.</div>
+      <div class="ax-seg">
+        <button type="button" class="ax-b${!isLight ? ' act' : ''}" data-dp-target="dark">${icon(LUCIDE.moon)}Dark Mode</button>
+        <button type="button" class="ax-b${isLight ? ' act' : ''}" data-dp-target="light">${icon(LUCIDE.sun)}Light Mode</button>
+      </div>
+      ${toggleSwitch(`Live ${lbl} preview`, 'data-dp-preview', st.darkMode)}
+      ${toggleSwitch(`Include ${lbl} in # Visual UI Patch`, 'data-dp-patch', st.darkIncludeInPatch)}
+      <div class="ax-hint">Switch any light site to <strong>Dark</strong> or any dark site to <strong>Light</strong>. Hide Live preview anytime — your theme stays in the Patch while <strong>Include</strong> is ON.</div>
       ${st.darkIncludeInPatch || ovCnt ? `
         <div class="ax-row" style="padding-top:2px;border-top:1px solid #27272a">
-          <span style="font-size:11px;color:#a1a1aa">${ovCnt} dark element override${ovCnt === 1 ? '' : 's'}</span>
-          <button type="button" class="ax-b danger" style="padding:4px 8px;font-size:10.5px" data-dp-clear>${icon(LUCIDE.trash)}Clear Dark</button>
+          <span style="font-size:11px;color:#a1a1aa">${ovCnt} theme override${ovCnt === 1 ? '' : 's'}</span>
+          <button type="button" class="ax-b danger" style="padding:4px 8px;font-size:10.5px" data-dp-clear>${icon(LUCIDE.trash)}Clear Theme</button>
         </div>
       ` : ''}
     `;
@@ -4480,7 +4578,13 @@ function bootApexUI() {
   darkPop.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.dpClose !== undefined) { darkPop.classList.remove('show'); return; }
+    if (b.dataset.dpClose !== undefined) { darkPop.classList.remove('show'); updateToolbar(); return; }
+    if (b.dataset.dpTarget) {
+      if (!st.darkMode) api.toggleDarkMode(true);
+      api.setThemeTarget(b.dataset.dpTarget);
+      renderDarkPop();
+      return;
+    }
     if (b.dataset.dpClear !== undefined) {
       api.clearDarkOverrides();
       renderDarkPop();
@@ -4504,8 +4608,7 @@ function bootApexUI() {
   gridPop.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.gpClose !== undefined) { gridPop.classList.remove('show'); return; }
-    if (b.dataset.gpToggle !== undefined) { st.grid.on = !st.grid.on; renderGridOverlay(); renderGridPop(); updateToolbar(); return; }
+    if (b.dataset.gpClose !== undefined) { gridPop.classList.remove('show'); updateToolbar(); return; }
     if (b.dataset.gpPreset) {
       const p = GRID_PRESETS[b.dataset.gpPreset];
       if (p) {
@@ -4542,18 +4645,21 @@ function bootApexUI() {
     const cnt = api.countChanges();
     const badge = top.querySelector('[data-n]');
     badge.classList.toggle('has', cnt > 0);
+    badge.classList.toggle('open', edpop.classList.contains('show'));
     badge.querySelector('[data-ntxt]').textContent = cnt + (cnt === 1 ? ' edit' : ' edits');
     top.querySelector('[data-a="undo"]').disabled = !st.undoStack.length;
     top.querySelector('[data-a="redo"]').disabled = !st.redoStack.length;
     top.querySelector('[data-a="preview"]').classList.toggle('act', st.preview || spacePreview);
-    top.querySelector('[data-a="grid"]')?.classList.toggle('act', st.grid.on);
+    top.querySelector('[data-a="grid"]')?.classList.toggle('act', st.grid.on || gridPop.classList.contains('show'));
     const dkBtn = top.querySelector('[data-a="dark"]');
     if (dkBtn) {
-      dkBtn.classList.toggle('act', st.darkMode || st.darkIncludeInPatch);
-      dkBtn.innerHTML = icon(st.darkMode ? LUCIDE.sun : LUCIDE.moon);
-      dkBtn.setAttribute('data-tip', st.darkMode ? 'Dark Mode Studio · Live (D)' : st.darkIncludeInPatch ? 'Dark Mode Studio · Hidden (in Patch)' : 'Auto Light / Dark Mode (D)');
+      const isLight = st.themeTarget === 'light';
+      dkBtn.classList.toggle('act', st.darkMode || st.darkIncludeInPatch || darkPop.classList.contains('show'));
+      dkBtn.innerHTML = icon(LUCIDE.sunMoon);
+      dkBtn.setAttribute('data-tip', st.darkMode ? `${isLight ? 'Light' : 'Dark'} Theme · Live (D)` : st.darkIncludeInPatch ? `${isLight ? 'Light' : 'Dark'} Theme · Hidden (in Patch)` : 'Light / Dark Theme Studio (D)');
     }
-    top.querySelector('[data-a="a11y"]')?.classList.toggle('act', !st.shut.has('Accessibility (WCAG)'));
+    top.querySelector('[data-a="a11y"]')?.classList.toggle('act', !st.shut.has('Accessibility (WCAG)') && !pan.classList.contains('hid'));
+    top.querySelector('[data-a="panel"]')?.classList.toggle('act', !pan.classList.contains('hid'));
     subbar.classList.toggle('show', st.on && st.mode === 'shape' && !st.preview);
     renderGridOverlay();
     if (edpop.classList.contains('show')) renderEditsPop();
@@ -4663,7 +4769,7 @@ function bootApexUI() {
   tab.onclick = () => toggle(true);
 
   edpop.onclick = e => {
-    if (e.target.closest('[data-ed-close]')) { edpop.classList.remove('show'); return; }
+    if (e.target.closest('[data-ed-close]')) { edpop.classList.remove('show'); updateToolbar(); return; }
     const row = e.target.closest('[data-ed-idx]');
     if (!row) return;
     const it = (st._editItems || [])[+row.dataset.edIdx];
@@ -4723,15 +4829,19 @@ function bootApexUI() {
     if (b.dataset.m) { setMode(b.dataset.m); return; }
     const a = b.dataset.a;
     if (a === 'close') toggle(false);
-    if (a === 'panel') pan.classList.toggle('hid');
+    if (a === 'panel') { pan.classList.toggle('hid'); updateToolbar(); }
     if (a === 'grid') {
       edpop.classList.remove('show');
       darkPop.classList.remove('show');
-      const show = !gridPop.classList.contains('show');
-      if (show && !st.grid.on) st.grid.on = true;
+      if (st.grid.on) {
+        st.grid.on = false;
+        gridPop.classList.remove('show');
+      } else {
+        st.grid.on = true;
+        renderGridPop();
+        gridPop.classList.add('show');
+      }
       renderGridOverlay();
-      if (show) renderGridPop();
-      gridPop.classList.toggle('show', show);
       updateToolbar();
     }
     if (a === 'dark') {
@@ -4744,13 +4854,20 @@ function bootApexUI() {
       updateToolbar();
     }
     if (a === 'a11y') {
-      pan.classList.remove('hid');
-      st.panelTab = 'design';
-      st.shut.delete('Accessibility (WCAG)');
-      if (!st.sel) st.a11yScope = 'page';
-      api.refreshA11y();
-      updateToolbar();
-      pan.scrollTo({ top: 0, behavior: 'smooth' });
+      const isOpen = !st.shut.has('Accessibility (WCAG)') && !pan.classList.contains('hid') && st.panelTab === 'design';
+      if (isOpen) {
+        st.shut.add('Accessibility (WCAG)');
+        syncPanel();
+        updateToolbar();
+      } else {
+        pan.classList.remove('hid');
+        st.panelTab = 'design';
+        st.shut.delete('Accessibility (WCAG)');
+        if (!st.sel) st.a11yScope = 'page';
+        api.refreshA11y();
+        updateToolbar();
+        pan.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
     if (a === 'edits') {
       gridPop.classList.remove('show');
@@ -4758,6 +4875,7 @@ function bootApexUI() {
       const show = !edpop.classList.contains('show');
       if (show) renderEditsPop();
       edpop.classList.toggle('show', show);
+      updateToolbar();
     }
     if (a === 'preview') {
       st.preview = !st.preview;
@@ -5716,11 +5834,14 @@ function bootApexUI() {
       return;
     }
     const ddPick = e.target.closest('[data-dd-pick]');
-    if (ddPick && st.sel) {
+    if (ddPick) {
       e.stopPropagation();
       const id = ddPick.dataset.ddPick;
       const val = ddPick.dataset.ddVal;
       st.openDropdown = null;
+      if (id === 'blockCat') { st.blockCat = val; renderPanel(pan, api); return; }
+      if (id === 'motionCat') { st.motionCat = val; renderPanel(pan, api); return; }
+      if (!st.sel) { renderPanel(pan, api); return; }
       pulseHideOutline();
       if (id === 'fontFamily' || id === 'fontWeight') {
         api.setStyle(st.sel, id, val);
@@ -5830,6 +5951,7 @@ function bootApexUI() {
 
     if (b.dataset.a11yScope) { st.a11yScope = b.dataset.a11yScope; api.refreshA11y(); return; }
     if (b.dataset.a11yScan !== undefined) { api.refreshA11y(); return; }
+    if (b.dataset.a11yList !== undefined) { st.a11yListOpen = !st.a11yListOpen; renderPanel(pan, api); return; }
     if (b.dataset.a11yFixall !== undefined) {
       const fixable = (st.a11yReport?.issues || []).filter(i => i.fixColor && i.el && document.contains(i.el));
       if (fixable.length) {
@@ -5843,7 +5965,7 @@ function bootApexUI() {
     }
     if (b.dataset.motCat) { st.motionCat = b.dataset.motCat; renderPanel(pan, api); return; }
 
-    if (b.dataset.ptab) { st.panelTab = b.dataset.ptab; st.openDropdown = null; if (st.panelTab !== 'design' && st.cpop) { api.setLivePreview(null, ''); st.cpop = null; renderShapesOverlay(); } syncPanel(); return; }
+    if (b.dataset.ptab) { st.panelTab = b.dataset.ptab; st.openDropdown = null; if (st.panelTab !== 'design' && st.cpop) { api.setLivePreview(null, ''); st.cpop = null; renderShapesOverlay(); } syncPanel(); updateToolbar(); return; }
     if (b.dataset.bcat) { st.blockCat = b.dataset.bcat; renderPanel(pan, api); return; }
     if (b.dataset.blockApply && st.sel) {
       const tpl = BLOCK_TEMPLATES.find(t => t.id === b.dataset.blockApply);
@@ -5860,12 +5982,26 @@ function bootApexUI() {
       setTimeout(syncOverlays, 80);
       return;
     }
-    if (b.dataset.act === 'hidepan') { pan.classList.add('hid'); return; }
+    if (b.dataset.act === 'hidepan') { pan.classList.add('hid'); updateToolbar(); return; }
     if (b.dataset.act === 'toggle-outline') { st.hideOutline = !st.hideOutline; syncOverlays(); renderPanel(pan, api); return; }
     if (b.dataset.acc) {
       const k = b.dataset.acc;
       st.shut.has(k) ? st.shut.delete(k) : st.shut.add(k);
       b.closest('.ax-s').classList.toggle('shut');
+      updateToolbar();
+      return;
+    }
+    if (b.dataset.shapeDraw !== undefined) { setMode(st.mode === 'shape' ? 'select' : 'shape'); renderPanel(pan, api); return; }
+    if (b.dataset.sk) {
+      st.shapeKind = b.dataset.sk;
+      subbar.querySelectorAll('[data-sk]').forEach(x => x.classList.toggle('act', x.dataset.sk === st.shapeKind));
+      renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.sr) {
+      st.shapeRole = b.dataset.sr;
+      subbar.querySelectorAll('[data-sr]').forEach(x => x.classList.toggle('act', x.dataset.sr === st.shapeRole));
+      renderPanel(pan, api);
       return;
     }
     if (b.dataset.shrole) { api.toggleShapeRole(b.dataset.shrole); return; }
@@ -6039,7 +6175,7 @@ function bootApexUI() {
   });
 
   // Annotations popup
-  const PIN_TITLE = 'Anchored Element Note';
+  const PIN_TITLE = 'Comment';
   const closePop = () => {
     popDraftSeq++;
     zb.style.display = 'none';
@@ -6272,7 +6408,11 @@ function bootApexUI() {
         renderPanel(pan, api);
         return;
       }
-      if (st.mode === 'zone' && e.button === 0) { e.preventDefault(); zoneDrag = { x: e.clientX, y: e.clientY }; return; }
+      if ((st.mode === 'pin' || st.mode === 'zone') && e.button === 0) {
+        e.preventDefault();
+        zoneDrag = { x: e.clientX, y: e.clientY, target: t, moved: false };
+        return;
+      }
       if (st.mode === 'shape' && e.button === 0) {
         e.preventDefault();
         if (!st.sel && t && !isApexNode(t)) { st.sel = t; renderPanel(pan, api); }
@@ -6427,6 +6567,8 @@ function bootApexUI() {
     }
 
     if (zoneDrag) {
+      if (!zoneDrag.moved && Math.hypot(e.clientX - zoneDrag.x, e.clientY - zoneDrag.y) < 8) return;
+      zoneDrag.moved = true;
       Object.assign(zb.style, {
         display: 'block',
         left: Math.min(zoneDrag.x, e.clientX) + 'px', top: Math.min(zoneDrag.y, e.clientY) + 'px',
@@ -6526,9 +6668,22 @@ function bootApexUI() {
     }
 
     if (zoneDrag) {
-      const r = { l: Math.min(zoneDrag.x, e.clientX), t: Math.min(zoneDrag.y, e.clientY), r: Math.max(zoneDrag.x, e.clientX), b: Math.max(zoneDrag.y, e.clientY) };
+      const zd = zoneDrag;
       zoneDrag = null;
-      if (r.r - r.l < 8 && r.b - r.t < 8) { zb.style.display = 'none'; return; }
+      const r = { l: Math.min(zd.x, e.clientX), t: Math.min(zd.y, e.clientY), r: Math.max(zd.x, e.clientX), b: Math.max(zd.y, e.clientY) };
+      if (!zd.moved || (r.r - r.l < 8 && r.b - r.t < 8)) {
+        zb.style.display = 'none';
+        const t = zd.target;
+        if (t && !isApexNode(t)) {
+          const br = t.getBoundingClientRect();
+          pendingPin = { s: api.getTargetSelector(t), el: t, dx: zd.x - br.left, dy: zd.y - br.top };
+          pop.querySelector('strong').textContent = PIN_TITLE;
+          Object.assign(pop.style, { left: Math.min(e.clientX + 10, innerWidth - 270) + 'px', top: Math.min(e.clientY + 10, innerHeight - 160) + 'px' });
+          pop.classList.add('show');
+          pop.querySelector('textarea').focus();
+        }
+        return;
+      }
       const all = [...document.body.querySelectorAll('*')].filter(n => {
         if (isApexNode(n) || /^(SCRIPT|STYLE|LINK|BR)$/.test(n.tagName)) return false;
         const b = n.getBoundingClientRect();
@@ -6544,7 +6699,7 @@ function bootApexUI() {
       const u = getUnionRect(g);
       Object.assign(zb.style, { display: 'block', left: u.l - 4 + 'px', top: u.t - 4 + 'px', width: u.r - u.l + 8 + 'px', height: u.b - u.t + 8 + 'px' });
       pendingPin = { s: g.map(api.getTargetSelector).join(' + '), group: g };
-      pop.querySelector('strong').textContent = `Zone Note · ${g.length} element${g.length > 1 ? 's' : ''}`;
+      pop.querySelector('strong').textContent = `Comment · Zone (${g.length} element${g.length > 1 ? 's' : ''})`;
       Object.assign(pop.style, { left: Math.min(e.clientX + 10, innerWidth - 270) + 'px', top: Math.min(e.clientY + 10, innerHeight - 190) + 'px' });
       pop.classList.add('show');
       pop.querySelector('textarea').focus();
@@ -6580,16 +6735,7 @@ function bootApexUI() {
       if (!t || isApexNode(t)) return;
       e.preventDefault();
       e.stopPropagation();
-      if (st.mode === 'zone' || st.mode === 'shape' || st.mode === 'pen') return;
-      if (st.mode === 'pin') {
-        const br = t.getBoundingClientRect();
-        pendingPin = { s: api.getTargetSelector(t), el: t, dx: e.clientX - br.left, dy: e.clientY - br.top };
-        pop.querySelector('strong').textContent = PIN_TITLE;
-        Object.assign(pop.style, { left: Math.min(e.clientX + 10, innerWidth - 270) + 'px', top: Math.min(e.clientY + 10, innerHeight - 160) + 'px' });
-        pop.classList.add('show');
-        pop.querySelector('textarea').focus();
-        return;
-      }
+      if (st.mode === 'pin' || st.mode === 'zone' || st.mode === 'shape' || st.mode === 'pen') return;
       select(t);
       if (st.mode === 'text') editText(t);
     },
@@ -6618,9 +6764,9 @@ function bootApexUI() {
     if (!st.on) return;
     if (k === 'escape' && st.openDropdown) { st.openDropdown = null; renderPanel(pan, api); return; }
     if (k === 'escape' && mod.classList.contains('show')) { mod.classList.remove('show'); return; }
-    if (k === 'escape' && edpop.classList.contains('show')) { edpop.classList.remove('show'); return; }
-    if (k === 'escape' && gridPop.classList.contains('show')) { gridPop.classList.remove('show'); return; }
-    if (k === 'escape' && darkPop.classList.contains('show')) { darkPop.classList.remove('show'); return; }
+    if (k === 'escape' && edpop.classList.contains('show')) { edpop.classList.remove('show'); updateToolbar(); return; }
+    if (k === 'escape' && gridPop.classList.contains('show')) { gridPop.classList.remove('show'); updateToolbar(); return; }
+    if (k === 'escape' && darkPop.classList.contains('show')) { darkPop.classList.remove('show'); updateToolbar(); return; }
     if (k === 'escape' && st.cpop) { api.setLivePreview(null, ''); st.cpop = null; renderShapesOverlay(); syncPanel(); return; }
     if (st.mode === 'pen' && k === 'enter') { e.preventDefault(); finishPenPolygon(); return; }
     if (st.mode === 'pen' && k === 'escape') { setMode('select'); renderPanel(pan, api); return; }
@@ -6629,8 +6775,7 @@ function bootApexUI() {
     if (k === ' ' && !spacePreview) { e.preventDefault(); spacePreview = true; hov.style.display = 'none'; updateToolbar(); syncOverlays(); return; }
     if (k === 'v') setMode('select');
     if (k === 't') setMode('text');
-    if (k === 'c') setMode('pin');
-    if (k === 'z') setMode('zone');
+    if (k === 'c' || k === 'z') setMode('pin');
     if (k === 's') setMode('shape');
     if (k === 'g') { st.grid.on = !st.grid.on; renderGridOverlay(); updateToolbar(); }
     if (k === 'd') { api.toggleDarkMode(); }

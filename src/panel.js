@@ -395,8 +395,8 @@ function renderBlocksView(st) {
         ${curSwap ? `<button type="button" class="ax-b danger ax-wide" style="padding:5px 8px;font-size:11px" data-block-clear>${icon(LUCIDE.trash)}Reset Block Layout</button>` : ''}
       </div>
     </div>
-    <div class="ax-bcats">
-      ${BLOCK_CATEGORIES.map(c => `<button type="button" class="ax-bcat${st.blockCat === c ? ' act' : ''}" data-bcat="${esc(c)}">${esc(c)}</button>`).join('')}
+    <div class="ax-bcats" style="padding:8px 10px 4px">
+      ${renderDropdown(st.openDropdown, 'blockCat', st.blockCat, BLOCK_CATEGORIES.map(c => ({ value: c, label: `${c} (${BLOCK_TEMPLATES.filter(t => t.cat === c).length})`, icon: LUCIDE.blocks })))}
     </div>
     <div class="ax-bgrid">
       ${tpls
@@ -481,7 +481,10 @@ function renderA11yBody(api) {
     </div>
     ${fixableCount ? `<button type="button" class="ax-b pri ax-wide" style="margin-top:8px;padding:6px 10px;font-size:11.5px" data-a11y-fixall data-tip="Auto-fix all ${fixableCount} contrast errors in 1 undoable step">${icon(LUCIDE.wand)}Fix All Contrast Issues (${fixableCount})</button>` : ''}
     ${rep.issues.length ? `
-      <div class="ax-a11y-list">
+      <button type="button" class="ax-a11y-toggle${st.a11yListOpen ? ' open' : ''}" data-a11y-list aria-expanded="${st.a11yListOpen ? 'true' : 'false'}">
+        <span>${st.a11yListOpen ? 'Hide' : 'Show'} issues to fix (${rep.issues.length})</span>${icon(LUCIDE.chevronDown)}
+      </button>
+      <div class="ax-a11y-list"${st.a11yListOpen ? '' : ' hidden'}>
         ${rep.issues
           .map(
             (iss, idx) => `<div class="ax-a11y-row" data-a11y-jump="${idx}" data-tip="Click to locate element">
@@ -490,7 +493,7 @@ function renderA11yBody(api) {
                 <strong>${esc(iss.title)}</strong>
                 <span>${esc(iss.rule)} · ${esc(iss.detail)}</span>
               </div>
-              ${iss.fixColor && iss.el ? `<button type="button" class="ax-b pri" style="padding:3px 7px;font-size:10px;flex:none" data-a11y-fix="${idx}" data-tip="Auto-fix text contrast to ${esc(iss.fixColor)}">${icon(LUCIDE.wand)}Fix</button>` : ''}
+              ${iss.fixColor && iss.el ? `<button type="button" class="ax-b pri" style="padding:3px 7px;font-size:10px;flex:none;align-self:center" data-a11y-fix="${idx}" data-tip="Auto-fix text contrast to ${esc(iss.fixColor)}">${icon(LUCIDE.wand)}Fix</button>` : ''}
             </div>`
           )
           .join('')}
@@ -579,6 +582,21 @@ export function renderPanel(pan, api) {
       (/grid/.test(parCs.display) && parCs.gridTemplateColumns.split(' ').length > 1));
   const kidCount = [...sel.children].filter(c => !c.closest?.('#apexui-host,[data-apexui]') && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName)).length;
 
+  const isColDir = /flex/.test(cs.display) && /^column/.test(cs.flexDirection);
+  const alignRow = (label, prop, names) => {
+    const norm = v => ({ start: 'flex-start', end: 'flex-end', normal: prop === 'alignItems' ? 'stretch' : 'flex-start', 'flex-start': 'flex-start', 'flex-end': 'flex-end' }[v] || v);
+    const cur = norm(cs[prop]);
+    const opts = [[names[0], 'flex-start'], [names[1], 'center'], [names[2], 'flex-end'], prop === 'justifyContent' ? ['Space', 'space-between'] : ['Stretch', 'stretch']];
+    return `<div class="ax-f"><span>${esc(label)}</span><div class="ax-seg-sm">${opts.map(([n, v]) => `<button type="button" class="ax-b${cur === v ? ' act' : ''}" data-p="${prop}" data-v="${v}">${n}</button>`).join('')}</div></div>`;
+  };
+  const alignHtml = isFlexGrid
+    ? `<div class="ax-mvh" style="margin-top:10px"><span>Align content inside</span><span>${isColDir ? 'column' : 'row'}</span></div>
+       <div style="display:flex;flex-direction:column;gap:8px">
+         ${alignRow('Horizontal', isColDir ? 'alignItems' : 'justifyContent', ['Left', 'Center', 'Right'])}
+         ${alignRow('Vertical', isColDir ? 'justifyContent' : 'alignItems', ['Top', 'Center', 'Bottom'])}
+       </div>`
+    : `<button type="button" class="ax-b ax-wide" style="margin-top:10px" data-p="display" data-v="flex" data-tip="Switch to flex so you can align children left / center / right & top / center / bottom">${icon(LUCIDE.layout)}Enable alignment (flex)</button>`;
+
   const layoutHtml = `
     <div class="ax-g">
       ${field('Width', 'width', Math.round(r.width) + 'px', 'text', true, !!diffs.width)}
@@ -595,6 +613,7 @@ export function renderPanel(pan, api) {
       <button type="button" class="ax-b" data-mv="1" ${sibIdx >= sibs.length - 1 ? 'disabled' : ''} data-tip="Move after (Alt+${isHoriz ? '→' : '↓'})">After ${isHoriz ? '→' : '↓'}</button>
     </div>
     <button type="button" class="ax-b ax-wide" data-mvf ${kidCount < 2 ? 'disabled' : ''}>${icon(LUCIDE.swap)}Reverse ${kidCount} children</button>
+    ${alignHtml}
   `;
 
   // Typography
@@ -720,6 +739,15 @@ export function renderPanel(pan, api) {
     ${canRound ? `<div class="ax-f" style="margin-top:8px"><div class="ax-row"><span>Corner Roundness</span><span data-mround-lbl style="color:#7dd3fc;font-weight:600">${curRound}%</span></div><input class="ax-i" type="range" min="0" max="48" value="${curRound}" data-mround></div>` : ''}
     <div class="ax-refbox" style="margin-top:10px">
       <div class="ax-row">
+        <strong style="font-size:11.5px;color:#f4f4f5;display:inline-flex;align-items:center;gap:5px">${icon(LUCIDE.shapes)}Draw Guide / Real shape</strong>
+        <button type="button" class="ax-b ${st.mode === 'shape' ? 'danger' : 'pri'}" style="padding:4px 8px;font-size:11px" data-shape-draw>${st.mode === 'shape' ? `${icon(LUCIDE.x)}Stop` : `${icon(LUCIDE.pointer)}Draw`}</button>
+      </div>
+      <div class="ax-seg-sm">${['rect:Frame', 'arrow:Arrow', 'line:Line', 'ellipse:Ellipse'].map(s => { const [k, n] = s.split(':'); return `<button type="button" class="ax-b${st.shapeKind === k ? ' act' : ''}" data-sk="${k}">${n}</button>`; }).join('')}</div>
+      <div class="ax-seg-sm">${['guide:Guide', 'real:Real'].map(s => { const [k, n] = s.split(':'); return `<button type="button" class="ax-b${st.shapeRole === k ? ' act' : ''}" data-sr="${k}">${n}</button>`; }).join('')}</div>
+      ${st.mode === 'shape' ? '<div class="ax-hint">Drag on the page to draw. Press <kbd>S</kbd> or Stop to exit.</div>' : ''}
+    </div>
+    <div class="ax-refbox" style="margin-top:10px">
+      <div class="ax-row">
         <strong style="font-size:11.5px;color:#f4f4f5;display:inline-flex;align-items:center;gap:5px">${icon(LUCIDE.penTool)}Pen Polygon (%)</strong>
         <button type="button" class="ax-b ${isPenActive ? 'danger' : 'pri'}" style="padding:4px 8px;font-size:11px" data-pen-toggle>${isPenActive ? `${icon(LUCIDE.x)}Stop (${st.penPoints.length})` : `${icon(LUCIDE.penTool)}Draw Shape`}</button>
       </div>
@@ -782,9 +810,7 @@ export function renderPanel(pan, api) {
       <button type="button" class="ax-b${st.codeTab === 'css' ? ' act' : ''}" data-ctab="css">Custom CSS</button>
     </div>
     ${st.codeTab === 'presets' ? `
-      <div class="ax-css-chips" style="margin-bottom:4px">
-        ${MOTION_CATEGORIES.map(c => `<button type="button" class="ax-bcat${st.motionCat === c ? ' act' : ''}" data-mot-cat="${esc(c)}" style="padding:3px 7px;font-size:10px">${esc(c)}</button>`).join('')}
-      </div>
+      <div class="ax-f" style="margin-bottom:8px">${renderDropdown(st.openDropdown, 'motionCat', st.motionCat, MOTION_CATEGORIES.map(c => ({ value: c, label: c, icon: LUCIDE.activity })))}</div>
       <div class="ax-motgrid">
         ${filteredMotions.map(m => `<button type="button" class="ax-motcard${curMotion?.preset === m.id ? ' act' : ''}" data-mot="${esc(m.id)}" data-tip="${esc(m.spec)}">
           <div class="ax-motstage"><div class="ax-motpill ax-mp-${esc(m.id)}"></div></div>
@@ -887,7 +913,7 @@ export function renderPanel(pan, api) {
   const stateHint = st.activeState !== 'default'
     ? `<div class="ax-state-pill">Editing <strong>:${esc(st.activeState)}</strong> live — edits preview &amp; apply only to this state.</div>`
     : st.darkMode
-      ? `<div class="ax-state-pill"><strong>Dark Mode</strong> active — style edits save as Dark Mode overrides!</div>`
+      ? `<div class="ax-state-pill"><strong>${st.themeTarget === 'light' ? 'Light' : 'Dark'} theme</strong> preview active — style edits save as theme overrides!</div>`
       : '';
 
   pan.innerHTML =
