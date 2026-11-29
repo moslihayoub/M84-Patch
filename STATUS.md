@@ -1,10 +1,10 @@
 # M84 Patch — Project Status
 
-> **Dernière mise à jour** : 2026-11-29 03:07 UTC
+> **Dernière mise à jour** : 2026-11-29 10:26 UTC
 > **Version** : `3.2.0` (Open Source · Licence MIT)
 > **Auteur** : [Moslih84](https://moslih84.vercel.app)
-> **Site Live** : https://m84patch.vercel.app · **GitHub** : https://github.com/moslihayoub/M84-Patch · **Product Hunt** : https://www.producthunt.com/posts/m84-patch
-> **Statut** : `v3.2.0` (*Designer Studio + Polish QA*) compilée & validée E2E en local sur `http://localhost:4173` (en attente de validation utilisateur avant déploiement)
+> **Site Live** : https://m84patch.vercel.app · **Changelog** : https://m84patch.vercel.app/changelog · **GitHub** : https://github.com/moslihayoub/M84-Patch · **Product Hunt** : https://www.producthunt.com/posts/m84-patch · **Muzli** : https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders
+> **Statut** : `v3.2.0` (*Designer Studio*) auditée (Dual-Track QA + Sécurité), **déployée en production** (`fdb8478` sur `main` → `m84patch.vercel.app`), validée live (0 erreur console) & mise à jour sur Muzli.
 
 ## Architecture du projet (`standalone_projects/m84-patch`)
 - `src/` : Code modulaire (`styles.js`, `utils.js`, `state.js`, `export.js`, `panel.js`, `app.js`), interface isolée dans un **Shadow DOM fermé (`mode: 'closed'`)**.
@@ -57,3 +57,7 @@
   - **WCAG 2.1 AA corrigé & épinglé en tête** : 1er accordéon sticky (`.ax-a11y-sticky`), calcul de contraste corrigé sur les dégradés sombres (`sampleGradientBg` + `blendOver` — `Explore Blocks` & `#hero-subtitle` ne basculent plus en noir), zéro overflow horizontal en `Full Page`, et bouton batch **`Fix All Contrast Issues (N)`** en 1 transaction annulable.
   - **Motion & `Custom CSS` épurés** : suppression du sélecteur GSAP / Framer Motion ; bouton rouge `Clear` masqué quand `Custom CSS` est vide.
   - **Bibliothèque `Blocks` étendue (10 catégories + `Loaders`)** : ajout de `Loaders` (5 previews animées réversibles : `Card Skeleton`, `List Skeleton`, `Spinner Ring`, `Pulse Dots`, `Shimmer Bar`), `Testimonials`, `Stats`, `FAQ`, et variantes visuelles stylées dont **`Navbar → Floating Pill`**, `Hero Spotlight Glow` et `CTA Gradient Glow`.
+- **2026-11-29** : **Audit Dual-Track (`release-audit`), Déploiement Production `v3.2.0` (`fdb8478`) & Mise à jour Muzli** :
+  - **Sécurité & Nettoyage** : suppression de ~268 lignes de code mort (`-10.4 KB`, bundle final `336.6 KB`), durcissement anti-injection CSS sur `applyBgImage` et `applyDesignMdLive`, redaction complète de `document.title` & WCAG sous `Privacy mode`, fix overflow vertical `.ax-cpop-float` à `1180×720` (`top: 56px`, `.ax-sv` `94px`, `.ax-cpop-float .ax-r`), versions alignées `3.2.0` (`package.json`, `manifest.json`, `README.md`, `sitemap.xml`).
+  - **Production Live (`https://m84patch.vercel.app`)** : LP (`#whats-new` `v3.2.0` EN/الدارجة RTL + mobile `390px` 0 overflow), `/changelog` (3 nouvelles cartes + captures), `/demo` (`v3.2.0` live) tous vérifiés **PASS · 0 erreur console**.
+  - **Distribution & Social** : visuel LinkedIn généré (`docs/assets/linkedin-v3-2-release.jpg`), fiche **Muzli** (*Nominated for Muzli Picks*) mise à jour avec notes `v3.2.0` + visuel (`HTTP 200`), preview **Product Hunt** (`commentBody` + lien `/changelog`) prête en attente de confirmation utilisateur explicite.
