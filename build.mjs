@@ -60,15 +60,32 @@ function pngChunk(type, data) {
   return Buffer.concat([len, t, data, crcBuf]);
 }
 
+function pointInPoly(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1];
+    const xj = poly[j][0], yj = poly[j][1];
+    const intersect = ((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / ((yj - yi) || 1e-9) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
 function createIconPng(size) {
   const raw = Buffer.alloc((size * 4 + 1) * size);
-  const r = size * 0.22;
+  const r = size * 0.24;
+  // Crisp white cursor pointer polygon matching docs/favicon.svg (M19 15 L47 28 L35 33 L30 48 Z on 64x64)
+  const cursorPoly = [
+    [19 / 64, 15 / 64],
+    [47 / 64, 28 / 64],
+    [35 / 64, 33 / 64],
+    [30 / 64, 48 / 64]
+  ];
   for (let y = 0; y < size; y++) {
     const rowStart = y * (size * 4 + 1);
     raw[rowStart] = 0;
     for (let x = 0; x < size; x++) {
       const idx = rowStart + 1 + x * 4;
-      // Rounded square mask
       const dx = Math.max(r - x, 0, x - (size - 1 - r));
       const dy = Math.max(r - y, 0, y - (size - 1 - r));
       const inside = dx * dx + dy * dy <= r * r;
@@ -76,26 +93,25 @@ function createIconPng(size) {
         raw[idx] = raw[idx + 1] = raw[idx + 2] = raw[idx + 3] = 0;
         continue;
       }
-      // Draw geometric white "M" glyph inside blue gradient rounded square (#0d99ff -> #38bdf8)
+      // 2x2 supersampled anti-aliasing for silky-smooth cursor edges
+      let hits = 0;
+      for (const oy of [0.25, 0.75]) {
+        for (const ox of [0.25, 0.75]) {
+          if (pointInPoly((x + ox) / size, (y + oy) / size, cursorPoly)) hits++;
+        }
+      }
       const nx = x / size;
       const ny = y / size;
-      const inY = ny >= 0.23 && ny <= 0.77;
-      const leftBar = inY && Math.abs(nx - 0.25) < 0.068;
-      const rightBar = inY && Math.abs(nx - 0.75) < 0.068;
-      const leftDiag = ny >= 0.23 && ny <= 0.58 && Math.abs(nx - (0.25 + (ny - 0.23) * (0.25 / 0.35))) < 0.064;
-      const rightDiag = ny >= 0.23 && ny <= 0.58 && Math.abs(nx - (0.75 - (ny - 0.23) * (0.25 / 0.35))) < 0.064;
-      if (leftBar || rightBar || leftDiag || rightDiag) {
-        raw[idx] = 255;
-        raw[idx + 1] = 255;
-        raw[idx + 2] = 255;
-        raw[idx + 3] = 255;
-      } else {
-        const t = (nx + ny) * 0.5;
-        raw[idx] = Math.round(13 + (56 - 13) * t);
-        raw[idx + 1] = Math.round(153 + (189 - 153) * t);
-        raw[idx + 2] = Math.round(255 + (248 - 255) * t);
-        raw[idx + 3] = 255;
-      }
+      const t = (nx + ny) * 0.5;
+      const bgR = 13 + (56 - 13) * t;
+      const bgG = 153 + (189 - 153) * t;
+      const bgB = 255 + (248 - 255) * t;
+      const a = hits / 4;
+      raw[idx] = Math.round(bgR * (1 - a) + 255 * a);
+      raw[idx] = Math.min(255, raw[idx]);
+      raw[idx + 1] = Math.min(255, Math.round(bgG * (1 - a) + 255 * a));
+      raw[idx + 2] = Math.min(255, Math.round(bgB * (1 - a) + 255 * a));
+      raw[idx + 3] = 255;
     }
   }
   const ihdr = Buffer.alloc(13);
@@ -137,6 +153,9 @@ function buildDemoHtml(scriptBlock) {
   <meta name="twitter:title" content="M84 Patch — Interactive Visual Playground">
   <meta name="twitter:description" content="Test M84 Patch live: :root tokens, clip-path masks, DOM reordering, and clean # Visual UI Patch export.">
   <meta name="twitter:image" content="https://m84patch.vercel.app/assets/linkedin-launch.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-page: #f8fafc;
@@ -153,7 +172,8 @@ function buildDemoHtml(scriptBlock) {
       --border-soft: #e2e8f0;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg-page); color: var(--text-main); line-height: 1.55; }
+    body { margin: 0; font-family: 'Funnel Display', Inter, system-ui, -apple-system, sans-serif; background: var(--bg-page); color: var(--text-main); line-height: 1.55; }
+    button, input, textarea, select { font-family: inherit; }
     a { color: inherit; text-decoration: none; }
     .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
     .topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-soft); }
@@ -272,7 +292,7 @@ function buildDemoHtml(scriptBlock) {
   <header class="topbar" id="demo-header">
     <div class="container topbar-inner">
       <a class="logo" href="../docs/index.html">
-        <span class="logo-mark">M</span>
+        <span class="logo-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4l14 6.5-6 2.5-2.5 7z"/></svg></span>
         <span>M84 Patch Playground</span>
       </a>
       <nav>
@@ -368,7 +388,7 @@ function buildDemoHtml(scriptBlock) {
 
   <footer>
     <div class="container foot-row">
-      <span><strong>M84 Patch</strong> — Interactive Visual Playground (v2.1.0)</span>
+      <span><strong>M84 Patch</strong> — Interactive Visual Playground (v3.0.0)</span>
       <span>Created by <a href="https://moslih84.vercel.app" target="_blank" rel="noopener noreferrer" style="color:var(--brand-600);font-weight:600">Moslih84</a> · MIT License</span>
     </div>
   </footer>

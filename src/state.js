@@ -1,9 +1,22 @@
-import { getUniqueSelector, readRootTokens, normalizeColor, isApexNode } from './utils.js';
+import {
+  getUniqueSelector,
+  getFriendlyName,
+  readRootTokens,
+  normalizeColor,
+  isApexNode,
+  parseDesignMd,
+  polygonToRoundedSvgPath,
+  runWcagAudit,
+  MOTION_PRESETS,
+  VIDEO_BG_PRESETS
+} from './utils.js';
 
 const SKIP_TAGS = /^(SCRIPT|STYLE|LINK)$/;
 
 const SAFE_COLOR_NAME = /^--[a-z0-9-]+$/i;
-const SAFE_COLOR_VAL = /^(#[0-9a-f]{3,8}|rgba?\([^;{}<>]+\)|hsla?\([^;{}<>]+\)|linear-gradient\([^;{}<>]+\))$/i;
+const SAFE_COLOR_VAL = /^(#[0-9a-f]{3,8}|rgba?\([^;{}<>]+\)|hsla?\([^;{}<>]+\)|(linear|radial|conic)-gradient\([^;{}<>]+\))$/i;
+const SAFE_CLIP_POLY = /^polygon\(\s*[0-9.% ,-]+\s*\)$/i;
+const SAFE_MEDIA_URL = /^(https?:\/\/[^\s"'<>`]+|blob:[^\s"'<>`]+|data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+)$/i;
 
 export function createState() {
   const customColors = [];
@@ -18,42 +31,122 @@ export function createState() {
     }
   } catch (_) {}
 
+  const customShapes = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem('m84-patch-shapes') || '[]');
+    if (Array.isArray(saved)) {
+      saved.slice(0, 24).forEach(s => {
+        if (s && typeof s.id === 'string' && typeof s.name === 'string' && typeof s.clipPath === 'string' && SAFE_CLIP_POLY.test(s.clipPath)) {
+          customShapes.push({ id: s.id.slice(0, 40), name: s.name.slice(0, 24), clipPath: s.clipPath, svg: typeof s.svg === 'string' ? s.svg.slice(0, 400) : '' });
+        }
+      });
+    }
+  } catch (_) {}
+
+  const favMasks = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem('m84-patch-fav-masks') || '[]');
+    if (Array.isArray(saved)) {
+      saved.slice(0, 5).forEach(id => {
+        if (typeof id === 'string' && id.length < 48 && !favMasks.includes(id)) favMasks.push(id);
+      });
+    }
+  } catch (_) {}
+
   const liveStyleEl = document.createElement('style');
   liveStyleEl.setAttribute('data-apexui-live', '');
   document.head.appendChild(liveStyleEl);
 
+  const designMdStyleEl = document.createElement('style');
+  designMdStyleEl.setAttribute('data-apexui-designmd', '');
+  document.head.appendChild(designMdStyleEl);
+
+  const darkStyleEl = document.createElement('style');
+  darkStyleEl.setAttribute('data-apexui-dark', '');
+  document.head.appendChild(darkStyleEl);
+
+  const clipsSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  clipsSvg.setAttribute('data-apexui', '');
+  clipsSvg.setAttribute('data-apexui-clips', '');
+  clipsSvg.setAttribute('aria-hidden', 'true');
+  clipsSvg.setAttribute('width', '0');
+  clipsSvg.setAttribute('height', '0');
+  clipsSvg.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:0;height:0;pointer-events:none;overflow:hidden';
+  const clipsDefs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  clipsSvg.appendChild(clipsDefs);
+  document.body.appendChild(clipsSvg);
+
   let codeIdSeq = 1;
   let shapeIdSeq = 1;
+  let refIdSeq = 1;
 
   const st = {
     on: false,
     preview: false,
-    mode: 'select', // select | text | pin | zone | shape
-    shapeKind: 'rect', // rect | arrow | line | ellipse
-    shapeRole: 'guide', // guide | real
+    mode: 'select', // select | text | pin | zone | shape | pen
+    shapeKind: 'rect',
+    shapeRole: 'guide',
     sel: null,
     lock: false,
-    shut: new Set(['Effects', 'Code { }', 'Layer']),
+    hideOutline: false,
+    panelTab: 'design', // design | blocks | layers
+    blockCat: 'Hero',
+    libView: 'grid', // grid | list
+    layerFilter: '',
+    collapsedLayers: new WeakSet(),
+    activeState: 'default', // default | hover | focus
+    shut: new Set(['Effects', 'Motion & Code', 'Style Reference', 'Accessibility (WCAG)', 'Layer']),
     cgx: new Set(),
-    cgadd: null,
-    gmode: 'solid',
+    cpop: null, // { prop, tab:'custom'|'libraries', mode:'solid'|'grad'|'image'|'video', ... }
+    shPop: false,
+    openDropdown: null,
+    livePreviewCss: '',
+    codeTab: 'presets',
+    motionCat: 'All',
+    motionEngine: 'css', // css | gsap | framer
+    grid: { on: false, preset: 'desktop', cols: 12, gutter: 24, margin: 32, maxWidth: 1200, opacity: 0.14, color: '#0d99ff', includeInPatch: false },
+    darkMode: false,
+    darkIncludeInPatch: false,
+    darkDiffs: new Map(),
+    a11yScope: 'section', // section | page
+    a11yIncludeInPatch: false,
+    a11yReport: null,
+    refScope: 'section',
+    refTab: 'image',
+    refDraft: { url: '', note: '', img: '', extractedColors: [], designMd: '' },
+    designMdApplied: null,
     maskDepth: 12,
+    radiusUnit: 'px',
+    borderPos: new WeakMap(),
     gradMeta: new WeakMap(),
+    exportPreset: 'auto',
 
-    styleDiffs: new Map(), // el -> { prop: { b, a } }
-    textDiffs: new Map(),  // el -> { b, a }
-    domMoves: [],          // [{ desc, active }]
-    pins: [],              // [{ id, s, el, dx, dy, group, frame, n, imgs, node, active }]
-    shapes: [],            // [{ id, kind, role, label, el, sel, rx, ry, rw, rh, active, prevClip }]
-    masks: new Map(),      // el -> { preset, name, depth, clipPath }
-    codeBlocks: new Map(), // el -> { id, css, js }
+    penPoints: [],
+    penTarget: null,
+    penCursor: null,
+
+    styleDiffs: new Map(),
+    stateDiffs: new Map(),
+    textDiffs: new Map(),
+    domMoves: [],
+    pins: [],
+    shapes: [],
+    masks: new Map(),
+    bgMedia: new Map(),
+    blockSwaps: new Map(),
+    codeBlocks: new Map(),
+    motionBlocks: new Map(),
+    styleRefs: [],
     customColors,
-    sessionColors: new Set(), // token names created or applied in this session
-    origSelectors: new WeakMap(), // el -> original selector captured before DOM moves
+    customShapes,
+    favMasks,
+    sessionColors: new Set(),
+    origSelectors: new WeakMap(),
 
-    undoStack: [], // [{ undo, redo }]
+    undoStack: [],
     redoStack: [],
-    txOps: null,   // active transaction array when grouping multiple ops
+    txOps: null,
+    suppressRender: false,
 
     onChange: () => {}
   };
@@ -66,14 +159,81 @@ export function createState() {
     return st.origSelectors.get(el);
   };
 
-  const persistColors = () => {
-    try {
-      localStorage.setItem('m84-patch-colors', JSON.stringify(st.customColors));
-    } catch (_) {}
+  const ensureApexId = el => {
+    if (!el.dataset.apexId) el.dataset.apexId = 'axc' + codeIdSeq++;
+    return el.dataset.apexId;
   };
 
-  const getPalette = () =>
-    readRootTokens()
+  const setRoundedClipPath = (el, rawPoly, roundPct) => {
+    if (!el || !rawPoly || !rawPoly.startsWith('polygon(') || !roundPct || roundPct <= 0) return rawPoly;
+    const d = polygonToRoundedSvgPath(rawPoly, roundPct);
+    if (!d) return rawPoly;
+    const id = 'ax-clip-' + ensureApexId(el);
+    let cp = clipsDefs.querySelector('#' + id);
+    if (!cp) {
+      cp = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+      cp.setAttribute('id', id);
+      cp.setAttribute('clipPathUnits', 'objectBoundingBox');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      cp.appendChild(path);
+      clipsDefs.appendChild(cp);
+    }
+    cp.firstChild.setAttribute('d', d);
+    return `url(#${id})`;
+  };
+
+  const persistColors = () => {
+    try { localStorage.setItem('m84-patch-colors', JSON.stringify(st.customColors)); } catch (_) {}
+  };
+  const persistShapes = () => {
+    try { localStorage.setItem('m84-patch-shapes', JSON.stringify(st.customShapes)); } catch (_) {}
+  };
+  const persistFavs = () => {
+    try { localStorage.setItem('m84-patch-fav-masks', JSON.stringify(st.favMasks)); } catch (_) {}
+  };
+
+  const toggleFavMask = id => {
+    const idx = st.favMasks.indexOf(id);
+    if (idx >= 0) st.favMasks.splice(idx, 1);
+    else {
+      if (st.favMasks.length >= 5) return false;
+      st.favMasks.push(id);
+    }
+    persistFavs();
+    st.onChange();
+    return true;
+  };
+
+  const saveCustomShape = (name, clipPath, svg) => {
+    if (!SAFE_CLIP_POLY.test(clipPath)) return null;
+    const id = 'custom-' + Date.now().toString(36);
+    const cleanName = (name || 'Custom').trim().slice(0, 22) || 'Custom';
+    const item = { id, name: cleanName, clipPath, svg };
+    st.customShapes.unshift(item);
+    if (st.customShapes.length > 24) st.customShapes.pop();
+    persistShapes();
+    st.onChange();
+    return item;
+  };
+
+  const deleteCustomShape = id => {
+    const i = st.customShapes.findIndex(s => s.id === id);
+    if (i >= 0) {
+      st.customShapes.splice(i, 1);
+      const fi = st.favMasks.indexOf(id);
+      if (fi >= 0) st.favMasks.splice(fi, 1);
+      persistShapes();
+      persistFavs();
+      st.onChange();
+    }
+  };
+
+  let _paletteCache = null;
+  let _paletteTs = 0;
+  const getPalette = (force = false) => {
+    const now = Date.now();
+    if (!force && _paletteCache && now - _paletteTs < 1200) return _paletteCache;
+    _paletteCache = readRootTokens()
       .map(([n, v]) => ({ n, v, h: normalizeColor(v), c: 0, g: 0 }))
       .concat(
         st.customColors.map(c => ({
@@ -84,30 +244,142 @@ export function createState() {
           g: c.g ? 1 : 0
         }))
       );
+    _paletteTs = now;
+    return _paletteCache;
+  };
+
+  const syncStatePreviewAttr = () => {
+    document.querySelectorAll('[data-apex-state-preview]').forEach(n => n.removeAttribute('data-apex-state-preview'));
+    if (st.on && st.sel && st.activeState !== 'default' && document.contains(st.sel)) {
+      ensureApexId(st.sel);
+      st.sel.setAttribute('data-apex-state-preview', st.activeState);
+    }
+  };
 
   const syncLiveCss = () => {
+    syncStatePreviewAttr();
     const chunks = [];
+
+    // 1. Interactive states (:hover / :focus) — works live while editing AND on real mouse hover!
+    st.stateDiffs.forEach((statesObj, el) => {
+      const id = ensureApexId(el);
+      ['hover', 'focus'].forEach(stateName => {
+        const props = statesObj[stateName];
+        if (!props) return;
+        const decls = Object.entries(props)
+          .map(([prop, d]) => {
+            const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+            return `${cssProp}: ${d.raw ?? d.a} !important;`;
+          })
+          .join(' ');
+        if (decls) {
+          chunks.push(`[data-apex-id="${id}"]:${stateName}, [data-apex-id="${id}"][data-apex-state-preview="${stateName}"] { ${decls} }`);
+        }
+      });
+    });
+
+    // 2. Motion presets
+    const kfAdded = new Set();
+    st.motionBlocks.forEach((m, el) => {
+      const id = ensureApexId(el);
+      const kfName = `ax-kf-${m.preset}`;
+      if (m.keyframes && !kfAdded.has(kfName)) {
+        kfAdded.add(kfName);
+        chunks.push(`@keyframes ${kfName} { ${m.keyframes} }`);
+      }
+      if (m.hoverCss) {
+        chunks.push(m.hoverCss.replace(/&/g, `[data-apex-id="${id}"]`));
+      } else if (m.trigger === 'loop') {
+        chunks.push(`[data-apex-id="${id}"] { animation: ${kfName} ${m.duration}ms ${m.easing} infinite; }`);
+      }
+      chunks.push(`[data-apex-id="${id}"][data-apex-replay="1"] { animation: ${kfName} ${m.duration}ms ${m.easing} 1 both !important; }`);
+    });
+
+    // 3. Scoped Custom CSS
     st.codeBlocks.forEach((entry, el) => {
       if (!entry.css.trim()) return;
-      if (!el.dataset.apexId) el.dataset.apexId = entry.id;
-      const scoped = entry.css
-        .split('\n')
-        .map(line => line.trim())
-        .filter(Boolean)
-        .join(' ');
-      if (scoped.includes('{')) {
-        chunks.push(scoped.replace(/&/g, `[data-apex-id="${entry.id}"]`));
-      } else {
-        chunks.push(`[data-apex-id="${entry.id}"] { ${scoped} }`);
-      }
+      const id = ensureApexId(el);
+      const scoped = entry.css.split('\n').map(l => l.trim()).filter(Boolean).join(' ');
+      if (scoped.includes('{')) chunks.push(scoped.replace(/&/g, `[data-apex-id="${id}"]`));
+      else chunks.push(`[data-apex-id="${id}"] { ${scoped} }`);
     });
+
+    // 4. Ephemeral live preview CSS (highest priority so Color Studio previews instantly on Default & :hover/:focus!)
+    if (st.livePreviewCss) chunks.push(st.livePreviewCss);
+
     liveStyleEl.textContent = chunks.join('\n');
+    syncDarkCss();
+  };
+
+  const syncDarkCss = () => {
+    if (!st.darkMode) {
+      darkStyleEl.textContent = '';
+      return;
+    }
+    const existing = readRootTokens().map(([n]) => n);
+    const rootOverrides = [];
+    existing.forEach(n => {
+      if (/(bg-page|canvas|^--bg$)/i.test(n)) rootOverrides.push(`${n}: #09090b !important;`);
+      else if (/(surface|card|panel)/i.test(n)) rootOverrides.push(`${n}: #141419 !important;`);
+      else if (/(text-main|ink|foreground|^--text$)/i.test(n)) rootOverrides.push(`${n}: #f4f4f5 !important;`);
+      else if (/(text-muted|muted|subtle)/i.test(n)) rootOverrides.push(`${n}: #a1a1aa !important;`);
+      else if (/(border-soft|border|stroke)/i.test(n)) rootOverrides.push(`${n}: #27272f !important;`);
+    });
+    const baseDark = [
+      rootOverrides.length ? `:root { ${rootOverrides.join(' ')} }` : '',
+      `html, body { background-color: #09090b !important; color: #f4f4f5 !important; color-scheme: dark; }`,
+      `header:not(#apexui-host *), nav:not(#apexui-host *), main:not(#apexui-host *), section:not(#apexui-host *), footer:not(#apexui-host *) { border-color: #27272f !important; }`,
+      `header:not(#apexui-host *), .topbar:not(#apexui-host *) { background-color: rgba(15, 15, 20, 0.92) !important; color: #f4f4f5 !important; }`,
+      `.card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { background-color: #141419 !important; border-color: #27272f !important; color: #f4f4f5 !important; }`
+    ];
+    st.darkDiffs.forEach((props, el) => {
+      const id = ensureApexId(el);
+      const decls = Object.entries(props)
+        .map(([prop, d]) => `${prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}: ${d.raw ?? d.a} !important;`)
+        .join(' ');
+      if (decls) baseDark.push(`[data-apex-id="${id}"] { ${decls} }`);
+    });
+    darkStyleEl.textContent = baseDark.filter(Boolean).join('\n');
+  };
+
+  const toggleDarkMode = force => {
+    st.darkMode = typeof force === 'boolean' ? force : !st.darkMode;
+    if (st.darkMode) st.darkIncludeInPatch = true;
+    syncDarkCss();
+    refreshA11y(false);
+    st.onChange();
+  };
+
+  const clearDarkOverrides = () => {
+    st.darkDiffs.clear();
+    st.darkMode = false;
+    st.darkIncludeInPatch = false;
+    syncDarkCss();
+    refreshA11y(false);
+    st.onChange();
+  };
+
+  const refreshA11y = (triggerChange = true) => {
+    const scope = st.a11yScope === 'section' && st.sel && document.contains(st.sel) ? st.sel : null;
+    st.a11yReport = runWcagAudit(scope);
+    if (triggerChange) st.onChange();
+    return st.a11yReport;
+  };
+
+  const setLivePreview = (el, decls) => {
+    if (!el || !decls) {
+      st.livePreviewCss = '';
+      syncLiveCss();
+      return;
+    }
+    const id = ensureApexId(el);
+    st.livePreviewCss = `[data-apex-id="${id}"][data-apex-id="${id}"] { ${decls} }`;
+    syncLiveCss();
   };
 
   const pushOp = op => {
-    if (st.txOps) {
-      st.txOps.push(op);
-    } else {
+    if (st.txOps) st.txOps.push(op);
+    else {
       st.undoStack.push(op);
       st.redoStack.length = 0;
     }
@@ -117,13 +389,10 @@ export function createState() {
     const prevTx = st.txOps;
     const ops = [];
     st.txOps = ops;
-    try {
-      fn();
-    } finally {
+    try { fn(); } finally {
       st.txOps = prevTx;
-      if (ops.length === 1) {
-        pushOp(ops[0]);
-      } else if (ops.length > 1) {
+      if (ops.length === 1) pushOp(ops[0]);
+      else if (ops.length > 1) {
         pushOp({
           undo: () => { for (let i = ops.length - 1; i >= 0; i--) ops[i].undo(); },
           redo: () => { for (let i = 0; i < ops.length; i++) ops[i].redo(); }
@@ -136,9 +405,28 @@ export function createState() {
   const isValidStyleVal = (prop, val) => {
     if (val === '') return true;
     if (typeof val !== 'string' || /\bNaN\b/i.test(val)) return false;
+    if (prop === 'clipPath' && /^url\(#ax-clip-[a-z0-9_-]+\)$/i.test(val)) return true;
     const probe = document.createElement('i');
     probe.style[prop] = val;
     return probe.style[prop] !== '';
+  };
+
+  const applyStateStyleRaw = (el, stateName, prop, val, label) => {
+    if (!isValidStyleVal(prop, val)) return false;
+    getTargetSelector(el);
+    if (label && st.customColors.some(c => c.n === label)) st.sessionColors.add(label);
+    if (!st.stateDiffs.has(el)) st.stateDiffs.set(el, {});
+    const stObj = st.stateDiffs.get(el);
+    if (!stObj[stateName]) stObj[stateName] = {};
+    const rec = stObj[stateName];
+    if (!rec[prop]) rec[prop] = { b: getComputedStyle(el)[prop] };
+    const displayVal = label ? `var(${label}) (${val})` : val;
+    if (val === '') delete rec[prop];
+    else { rec[prop].a = displayVal; rec[prop].raw = val; }
+    if (!Object.keys(rec).length) delete stObj[stateName];
+    if (!Object.keys(stObj).length) st.stateDiffs.delete(el);
+    syncLiveCss();
+    return true;
   };
 
   const applyStyleRaw = (el, prop, val, label) => {
@@ -160,8 +448,71 @@ export function createState() {
     return true;
   };
 
+  const applyDarkStyleRaw = (el, prop, val, label) => {
+    if (!isValidStyleVal(prop, val)) return false;
+    getTargetSelector(el);
+    if (label && st.customColors.some(c => c.n === label)) st.sessionColors.add(label);
+    if (!st.darkDiffs.has(el)) st.darkDiffs.set(el, {});
+    const rec = st.darkDiffs.get(el);
+    if (!rec[prop]) rec[prop] = { b: getComputedStyle(el)[prop] };
+    const displayVal = label ? `var(${label}) (${val})` : val;
+    if (val === '') delete rec[prop];
+    else { rec[prop].a = displayVal; rec[prop].raw = val; }
+    if (!Object.keys(rec).length) st.darkDiffs.delete(el);
+    syncDarkCss();
+    return true;
+  };
+
   const setStyle = (el, prop, val, label, record = true) => {
     if (!el || !isValidStyleVal(prop, val)) return false;
+
+    if (st.darkMode && st.activeState === 'default') {
+      const prevRec = st.darkDiffs.get(el)?.[prop] ? { ...st.darkDiffs.get(el)[prop] } : null;
+      if (!applyDarkStyleRaw(el, prop, val, label)) return false;
+      if (record) {
+        pushOp({
+          undo: () => {
+            if (prevRec) {
+              if (!st.darkDiffs.has(el)) st.darkDiffs.set(el, {});
+              st.darkDiffs.get(el)[prop] = { ...prevRec };
+            } else if (st.darkDiffs.has(el)) {
+              delete st.darkDiffs.get(el)[prop];
+              if (!Object.keys(st.darkDiffs.get(el)).length) st.darkDiffs.delete(el);
+            }
+            syncDarkCss();
+          },
+          redo: () => applyDarkStyleRaw(el, prop, val, label)
+        });
+      }
+      if (!st.txOps) st.onChange();
+      return true;
+    }
+
+    if (st.activeState !== 'default') {
+      const stateName = st.activeState;
+      const prevRec = st.stateDiffs.get(el)?.[stateName]?.[prop] ? { ...st.stateDiffs.get(el)[stateName][prop] } : null;
+      if (!applyStateStyleRaw(el, stateName, prop, val, label)) return false;
+      if (record) {
+        pushOp({
+          undo: () => {
+            if (prevRec) {
+              if (!st.stateDiffs.has(el)) st.stateDiffs.set(el, {});
+              if (!st.stateDiffs.get(el)[stateName]) st.stateDiffs.get(el)[stateName] = {};
+              st.stateDiffs.get(el)[stateName][prop] = { ...prevRec };
+            } else if (st.stateDiffs.get(el)?.[stateName]) {
+              delete st.stateDiffs.get(el)[stateName][prop];
+              if (!Object.keys(st.stateDiffs.get(el)[stateName]).length) delete st.stateDiffs.get(el)[stateName];
+              if (!Object.keys(st.stateDiffs.get(el)).length) st.stateDiffs.delete(el);
+            }
+            syncLiveCss();
+          },
+          redo: () => applyStateStyleRaw(el, stateName, prop, val, label)
+        });
+      }
+      if (!st.txOps) st.onChange();
+      return true;
+    }
+
     const needBorderStyle =
       (prop === 'borderWidth' || prop === 'borderColor') &&
       getComputedStyle(el).borderTopStyle === 'none';
@@ -201,8 +552,157 @@ export function createState() {
     return true;
   };
 
-  const cloneChildNodes = nodes => nodes.map(n => n.cloneNode(true));
+  // Border position: Inside | Center | Outside (PJ 3)
+  const applyBorderPosition = (el, pos) => {
+    if (!el) return;
+    const prevPos = st.borderPos.get(el) || 'center';
+    const cs = getComputedStyle(el);
+    const curW = parseInt(cs.borderTopWidth, 10) || parseInt(cs.outlineWidth, 10) || 2;
+    const curStyle = cs.borderTopStyle !== 'none' ? cs.borderTopStyle : (cs.outlineStyle !== 'none' ? cs.outlineStyle : 'solid');
+    const curColor = cs.borderTopStyle !== 'none' ? cs.borderTopColor : (cs.outlineStyle !== 'none' ? cs.outlineColor : '#0d99ff');
 
+    withTx(() => {
+      if (pos === 'outside') {
+        setStyle(el, 'borderWidth', '0px');
+        setStyle(el, 'borderStyle', 'none');
+        setStyle(el, 'outline', `${curW}px ${curStyle} ${curColor}`);
+        setStyle(el, 'outlineOffset', '0px');
+      } else if (pos === 'inside') {
+        setStyle(el, 'outline', 'none');
+        setStyle(el, 'outlineOffset', '0px');
+        setStyle(el, 'boxSizing', 'border-box');
+        setStyle(el, 'borderWidth', `${curW}px`);
+        setStyle(el, 'borderStyle', curStyle);
+        setStyle(el, 'borderColor', curColor);
+      } else {
+        setStyle(el, 'outline', 'none');
+        setStyle(el, 'outlineOffset', '0px');
+        setStyle(el, 'borderWidth', `${curW}px`);
+        setStyle(el, 'borderStyle', curStyle);
+        setStyle(el, 'borderColor', curColor);
+      }
+      st.borderPos.set(el, pos);
+      pushOp({
+        undo: () => st.borderPos.set(el, prevPos),
+        redo: () => st.borderPos.set(el, pos)
+      });
+    });
+  };
+
+  // Upgraded DESIGN.md live theme applicator — maps both --vars AND semantic colors/themes visibly live! (PJ 2)
+  const applyDesignMdLive = rawText => {
+    const parsed = parseDesignMd(rawText);
+    const rootEl = document.documentElement;
+    const prevApplied = st.designMdApplied;
+    const prevVars = new Map();
+    const prevFont = document.body.style.fontFamily;
+    const prevCss = designMdStyleEl.textContent;
+
+    const varWrites = new Map();
+    parsed.vars.forEach(({ n, v }) => varWrites.set(n, v));
+
+    // Map semantic roles to matching existing :root CSS variables on the page
+    const existingVars = readRootTokens().map(([n]) => n);
+    const sem = parsed.semantic || {};
+    existingVars.forEach(varName => {
+      if (varWrites.has(varName)) return;
+      if (sem.primary && /(brand|primary|accent|cta)/i.test(varName) && !/soft|bg|light|dark/i.test(varName)) varWrites.set(varName, sem.primary);
+      else if (sem.secondary && /(secondary|purple|violet|accent-2)/i.test(varName)) varWrites.set(varName, sem.secondary);
+      else if (sem.bg && /(bg-page|bg-dark|canvas|^--bg$)/i.test(varName)) varWrites.set(varName, sem.bg);
+      else if (sem.surface && /(surface|card|panel)/i.test(varName)) varWrites.set(varName, sem.surface);
+      else if (sem.text && /(ink|text-main|foreground|^--text$)/i.test(varName)) varWrites.set(varName, sem.text);
+      else if (sem.muted && /(muted|subtle)/i.test(varName)) varWrites.set(varName, sem.muted);
+      else if (sem.border && /(border|stroke|line)/i.test(varName)) varWrites.set(varName, sem.border);
+    });
+
+    varWrites.forEach((_, n) => prevVars.set(n, rootEl.style.getPropertyValue(n)));
+
+    // Build visible live preview CSS with strict sanitization against CSS injection
+    const safeHex = v => (typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v.trim()) ? v.trim() : '');
+    const safeFont = typeof parsed.font === 'string' && /^[a-z0-9\s,'"._-]{1,120}$/i.test(parsed.font.trim()) ? parsed.font.trim() : '';
+    const safeRadius = typeof parsed.radius === 'string' && /^\d+(\.\d+)?(px|rem|em|%)$/i.test(parsed.radius.trim()) ? parsed.radius.trim() : '';
+    const sBg = safeHex(sem.bg);
+    const sTxt = safeHex(sem.text);
+    const sSurf = safeHex(sem.surface);
+    const sBord = safeHex(sem.border);
+    const sPri = safeHex(sem.primary);
+    const rules = [];
+    if (sBg || sTxt || safeFont) {
+      rules.push(`body { ${sBg ? `background-color: ${sBg} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} ${safeFont ? `font-family: ${safeFont} !important;` : ''} }`);
+    }
+    if (sSurf || sBord) {
+      rules.push(`header:not(#apexui-host *), .card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { ${sSurf ? `background-color: ${sSurf} !important;` : ''} ${sBord ? `border-color: ${sBord} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} }`);
+    }
+    if (sPri) {
+      rules.push(`.btn-primary:not(#apexui-host *), button.primary:not(#apexui-host *), a.primary:not(#apexui-host *) { background-color: ${sPri} !important; border-color: ${sPri} !important; }`);
+      rules.push(`.badge:not(#apexui-host *), .pill:not(#apexui-host *), .tag:not(#apexui-host *) { border-color: ${sPri} !important; color: ${sPri} !important; }`);
+    }
+    if (safeRadius) {
+      rules.push(`.card:not(#apexui-host *), .btn:not(#apexui-host *), button:not(#apexui-host *) { border-radius: ${safeRadius} !important; }`);
+    }
+    const cssText = rules.join('\n');
+    const appliedCount = varWrites.size + (Object.keys(sem).length && !varWrites.size ? Object.keys(sem).length : 0) + (parsed.font ? 1 : 0) + (parsed.radius ? 1 : 0);
+
+    const applyFn = () => {
+      varWrites.forEach((v, n) => { try { rootEl.style.setProperty(n, v); } catch (_) {} });
+      if (parsed.font) document.body.style.fontFamily = parsed.font;
+      designMdStyleEl.textContent = cssText;
+      st.designMdApplied = {
+        raw: rawText.trim().slice(0, 3000),
+        parsed,
+        varWrites,
+        prevVars,
+        prevFont,
+        prevCss,
+        cssText,
+        appliedCount: Math.max(appliedCount, Object.keys(sem).length)
+      };
+      getPalette(true);
+    };
+    const revertFn = () => {
+      prevVars.forEach((v, k) => {
+        if (v) rootEl.style.setProperty(k, v);
+        else rootEl.style.removeProperty(k);
+      });
+      document.body.style.fontFamily = prevFont;
+      designMdStyleEl.textContent = prevCss;
+      st.designMdApplied = prevApplied;
+      getPalette(true);
+    };
+
+    applyFn();
+    pushOp({ undo: revertFn, redo: applyFn });
+    st.onChange();
+    return st.designMdApplied;
+  };
+
+  const clearDesignMd = () => {
+    if (!st.designMdApplied) return;
+    const cur = st.designMdApplied;
+    const rootEl = document.documentElement;
+    const doClear = () => {
+      cur.prevVars.forEach((v, k) => {
+        if (v) rootEl.style.setProperty(k, v);
+        else rootEl.style.removeProperty(k);
+      });
+      document.body.style.fontFamily = cur.prevFont;
+      designMdStyleEl.textContent = '';
+      st.designMdApplied = null;
+      getPalette(true);
+    };
+    const doRestore = () => {
+      cur.varWrites.forEach((v, n) => { try { rootEl.style.setProperty(n, v); } catch (_) {} });
+      if (cur.parsed.font) document.body.style.fontFamily = cur.parsed.font;
+      designMdStyleEl.textContent = cur.cssText;
+      st.designMdApplied = cur;
+      getPalette(true);
+    };
+    doClear();
+    pushOp({ undo: doRestore, redo: doClear });
+    st.onChange();
+  };
+
+  const cloneChildNodes = nodes => nodes.map(n => n.cloneNode(true));
   const setText = (el, before, after, beforeNodes = null, afterNodes = null) => {
     if (before === after) return;
     getTargetSelector(el);
@@ -238,15 +738,11 @@ export function createState() {
     const list = siblings(el);
     const other = list[list.indexOf(el) + delta];
     if (!other) return;
-    // Capture original selectors for all siblings BEFORE mutating DOM order
     list.forEach(getTargetSelector);
     const elSel = getTargetSelector(el);
     const otherSel = getTargetSelector(other);
     const nextRef = el.nextSibling;
-    const entry = {
-      desc: `\`${elSel}\` moved ${delta < 0 ? 'before' : 'after'} \`${otherSel}\``,
-      active: true
-    };
+    const entry = { el, desc: `\`${elSel}\` moved ${delta < 0 ? 'before' : 'after'} \`${otherSel}\``, active: true };
     const redoFn = () => {
       if (!par.isConnected || !el.isConnected || !other.isConnected) return false;
       delta < 0 ? par.insertBefore(el, other) : par.insertBefore(el, other.nextSibling);
@@ -273,10 +769,7 @@ export function createState() {
     const parentSel = getTargetSelector(el);
     kids.forEach(getTargetSelector);
     const anchor = kids[kids.length - 1].nextSibling;
-    const entry = {
-      desc: `order of ${kids.length} children inside \`${parentSel}\` reversed`,
-      active: true
-    };
+    const entry = { el, desc: `order of ${kids.length} children inside \`${parentSel}\` reversed`, active: true };
     const redoFn = () => {
       if (!el.isConnected) return false;
       const safeAnchor = anchor && anchor.parentNode === el ? anchor : null;
@@ -301,38 +794,56 @@ export function createState() {
     pin.active = true;
     st.pins.push(pin);
     pushOp({
-      undo: () => {
-        pin.active = false;
-        pin.node.style.display = 'none';
-        if (pin.frame) pin.frame.style.display = 'none';
-      },
-      redo: () => {
-        pin.active = true;
-      }
+      undo: () => { pin.active = false; pin.node.style.display = 'none'; if (pin.frame) pin.frame.style.display = 'none'; },
+      redo: () => { pin.active = true; }
     });
     st.onChange();
   };
 
-  const applyMask = (el, preset, depth) => {
+  const applyMask = (el, preset, depth, customClip = null, roundPct = null) => {
     if (!el) return;
+    const prevState = st.activeState;
+    st.activeState = 'default';
     const prevMask = st.masks.get(el) ? { ...st.masks.get(el) } : null;
-    const clip = preset ? preset.build(depth) : '';
+    const rawClip = customClip || (preset ? preset.build(depth) : '');
+    const round = roundPct !== null
+      ? Math.max(0, Math.min(48, Math.round(roundPct)))
+      : (preset?.defaultRound ?? (prevMask && preset && prevMask.preset === preset.id ? (prevMask.round || 0) : 0));
+
+    const appliedClip = rawClip && round > 0 && rawClip.startsWith('polygon(')
+      ? setRoundedClipPath(el, rawClip, round)
+      : rawClip;
+
+    const maskObj = preset
+      ? { preset: preset.id, name: preset.name, depth, round, rawClip, clipPath: appliedClip }
+      : customClip
+        ? { preset: 'custom-pen', name: 'Custom Pen', depth, round, rawClip, clipPath: appliedClip }
+        : null;
+
     withTx(() => {
-      setStyle(el, 'clipPath', clip);
-      const nextMask = preset ? { preset: preset.id, name: preset.name, depth, clipPath: clip } : null;
-      if (nextMask) st.masks.set(el, nextMask);
+      setStyle(el, 'clipPath', appliedClip);
+      if (maskObj) st.masks.set(el, maskObj);
       else st.masks.delete(el);
       pushOp({
         undo: () => {
-          if (prevMask) st.masks.set(el, { ...prevMask });
-          else st.masks.delete(el);
+          if (prevMask) {
+            if (prevMask.round > 0 && prevMask.rawClip?.startsWith('polygon(')) setRoundedClipPath(el, prevMask.rawClip, prevMask.round);
+            st.masks.set(el, { ...prevMask });
+          } else {
+            st.masks.delete(el);
+          }
         },
         redo: () => {
-          if (nextMask) st.masks.set(el, { ...nextMask });
-          else st.masks.delete(el);
+          if (maskObj) {
+            if (maskObj.round > 0 && maskObj.rawClip?.startsWith('polygon(')) setRoundedClipPath(el, maskObj.rawClip, maskObj.round);
+            st.masks.set(el, { ...maskObj });
+          } else {
+            st.masks.delete(el);
+          }
         }
       });
     });
+    st.activeState = prevState;
   };
 
   const addShape = shape => {
@@ -342,28 +853,17 @@ export function createState() {
     const applyRole = () => {
       if (shape.role === 'real' && shape.el) {
         shape.prevClip = shape.el.style.clipPath;
-        if (shape.kind === 'ellipse') {
-          shape.el.style.clipPath = 'ellipse(48% 48% at 50% 50%)';
-        } else if (shape.kind === 'rect') {
-          shape.el.style.clipPath = 'inset(4% round 12px)';
-        }
+        if (shape.kind === 'ellipse') shape.el.style.clipPath = 'ellipse(48% 48% at 50% 50%)';
+        else if (shape.kind === 'rect') shape.el.style.clipPath = 'inset(4% round 12px)';
       }
     };
     const revertRole = () => {
-      if (shape.role === 'real' && shape.el) {
-        shape.el.style.clipPath = shape.prevClip || '';
-      }
+      if (shape.role === 'real' && shape.el) shape.el.style.clipPath = shape.prevClip || '';
     };
     applyRole();
     pushOp({
-      undo: () => {
-        shape.active = false;
-        revertRole();
-      },
-      redo: () => {
-        shape.active = true;
-        applyRole();
-      }
+      undo: () => { shape.active = false; revertRole(); },
+      redo: () => { shape.active = true; applyRole(); }
     });
     st.onChange();
   };
@@ -374,15 +874,11 @@ export function createState() {
     const prevRole = sh.role;
     const nextRole = prevRole === 'guide' ? 'real' : 'guide';
     const setRole = r => {
-      if (sh.role === 'real' && sh.el && r === 'guide') {
-        sh.el.style.clipPath = sh.prevClip || '';
-      }
+      if (sh.role === 'real' && sh.el && r === 'guide') sh.el.style.clipPath = sh.prevClip || '';
       sh.role = r;
       if (r === 'real' && sh.el) {
         sh.prevClip = sh.el.style.clipPath;
-        sh.el.style.clipPath = sh.kind === 'ellipse'
-          ? 'ellipse(48% 48% at 50% 50%)'
-          : 'inset(4% round 12px)';
+        sh.el.style.clipPath = sh.kind === 'ellipse' ? 'ellipse(48% 48% at 50% 50%)' : 'inset(4% round 12px)';
       }
     };
     setRole(nextRole);
@@ -394,50 +890,398 @@ export function createState() {
     const sh = st.shapes.find(s => s.id === id && s.active);
     if (!sh) return;
     const prevClip = sh.el ? sh.el.style.clipPath : '';
-    const deactivate = () => {
-      sh.active = false;
-      if (sh.role === 'real' && sh.el) sh.el.style.clipPath = sh.prevClip || '';
-    };
-    const reactivate = () => {
-      sh.active = true;
-      if (sh.role === 'real' && sh.el) sh.el.style.clipPath = prevClip;
-    };
+    const deactivate = () => { sh.active = false; if (sh.role === 'real' && sh.el) sh.el.style.clipPath = sh.prevClip || ''; };
+    const reactivate = () => { sh.active = true; if (sh.role === 'real' && sh.el) sh.el.style.clipPath = prevClip; };
     deactivate();
     pushOp({ undo: reactivate, redo: deactivate });
     st.onChange();
   };
 
-  const setCodeBlock = (el, css, js) => {
+  const replayMotion = el => {
+    if (!el || !st.motionBlocks.has(el)) return;
+    ensureApexId(el);
+    el.removeAttribute('data-apex-replay');
+    void el.offsetWidth;
+    el.setAttribute('data-apex-replay', '1');
+    const dur = st.motionBlocks.get(el)?.duration || 600;
+    setTimeout(() => {
+      if (el.getAttribute('data-apex-replay') === '1') el.removeAttribute('data-apex-replay');
+    }, Math.min(dur + 120, 3200));
+  };
+
+  const setMotion = (el, presetId, customDuration = null) => {
     if (!el) return;
+    getTargetSelector(el);
+    const prev = st.motionBlocks.get(el) ? { ...st.motionBlocks.get(el) } : null;
+    const def = presetId ? MOTION_PRESETS.find(m => m.id === presetId) : null;
+    const next = def
+      ? {
+          id: ensureApexId(el),
+          preset: def.id,
+          cat: def.cat || 'Entrance',
+          name: def.name,
+          duration: customDuration || def.duration,
+          easing: def.easing,
+          trigger: def.trigger,
+          parallax: def.parallax || 0,
+          gsap: def.gsap || '',
+          keyframes: def.keyframes,
+          hoverCss: def.hoverCss || '',
+          spec: def.spec
+        }
+      : null;
+    const applyM = val => {
+      if (val) st.motionBlocks.set(el, { ...val });
+      else { st.motionBlocks.delete(el); el.removeAttribute('data-apex-replay'); }
+      syncLiveCss();
+      if (val) replayMotion(el);
+    };
+    applyM(next);
+    pushOp({ undo: () => applyM(prev), redo: () => applyM(next) });
+    st.onChange();
+  };
+
+  const setCodeBlock = (el, css, js = '') => {
+    if (!el) return;
+    getTargetSelector(el);
     const prev = st.codeBlocks.get(el) ? { ...st.codeBlocks.get(el) } : null;
-    const id = prev?.id || 'axc' + codeIdSeq++;
+    const id = prev?.id || ensureApexId(el);
     const next = css.trim() || js.trim() ? { id, css, js } : null;
     const applyCode = val => {
-      if (val) {
-        el.dataset.apexId = val.id;
-        st.codeBlocks.set(el, { ...val });
-      } else {
-        delete el.dataset.apexId;
-        st.codeBlocks.delete(el);
-      }
+      if (val) { el.dataset.apexId = val.id; st.codeBlocks.set(el, { ...val }); }
+      else st.codeBlocks.delete(el);
       syncLiveCss();
     };
     applyCode(next);
-    pushOp({
-      undo: () => applyCode(prev),
-      redo: () => applyCode(next)
-    });
+    pushOp({ undo: () => applyCode(prev), redo: () => applyCode(next) });
     st.onChange();
+  };
+
+  const addStyleRef = ref => {
+    const item = {
+      id: 'ref-' + refIdSeq++,
+      scope: ref.scope === 'global' ? 'global' : 'section',
+      el: ref.scope === 'global' ? null : ref.el || null,
+      sel: ref.scope === 'global' ? 'Full Page' : (ref.el ? getTargetSelector(ref.el) : ''),
+      url: (ref.url || '').trim(),
+      note: (ref.note || '').trim(),
+      img: ref.img || '',
+      extractedColors: Array.isArray(ref.extractedColors) ? ref.extractedColors.slice(0, 5) : [],
+      active: true
+    };
+    st.styleRefs.push(item);
+    pushOp({ undo: () => { item.active = false; }, redo: () => { item.active = true; } });
+    st.onChange();
+    return item;
+  };
+
+  const removeStyleRef = id => {
+    const item = st.styleRefs.find(r => r.id === id && r.active);
+    if (!item) return;
+    item.active = false;
+    pushOp({ undo: () => { item.active = true; }, redo: () => { item.active = false; } });
+    st.onChange();
+  };
+
+  // Component-Scoped Background Image & Video engine (Figma Fill Tabs #3 & #4)
+  const removeBgVidNode = el => {
+    if (!el) return;
+    el.querySelectorAll(':scope > [data-apexui-bgvid]').forEach(n => n.remove());
+  };
+
+  const applyBgImage = (el, cfg) => {
+    if (!el || !cfg?.url || !SAFE_MEDIA_URL.test(cfg.url.trim())) return false;
+    const rawUrl = cfg.url.trim();
+    const url = rawUrl.startsWith('data:') ? rawUrl : rawUrl.replace(/["'\\()\r\n;{}<>]/g, encodeURIComponent);
+    const size = cfg.size || 'cover';
+    const pos = cfg.pos || 'center';
+    const overlay = Math.max(0, Math.min(0.85, Number(cfg.overlay ?? 0)));
+    const exportMode = cfg.exportMode === 'placeholder' ? 'placeholder' : 'url';
+    const prevRec = st.bgMedia.get(el) ? { ...st.bgMedia.get(el) } : null;
+    const bgCss = overlay > 0.01
+      ? `linear-gradient(rgba(0,0,0,${overlay.toFixed(2)}), rgba(0,0,0,${overlay.toFixed(2)})), url("${url}")`
+      : `url("${url}")`;
+
+    withTx(() => {
+      removeBgVidNode(el);
+      setStyle(el, 'backgroundImage', bgCss);
+      setStyle(el, 'backgroundSize', size);
+      setStyle(el, 'backgroundPosition', pos);
+      setStyle(el, 'backgroundRepeat', 'no-repeat');
+      const nextRec = { kind: 'image', url, size, pos, overlay, exportMode };
+      st.bgMedia.set(el, nextRec);
+      pushOp({
+        undo: () => { if (prevRec) st.bgMedia.set(el, { ...prevRec }); else st.bgMedia.delete(el); },
+        redo: () => { removeBgVidNode(el); st.bgMedia.set(el, { ...nextRec }); }
+      });
+    });
+    return true;
+  };
+
+  const mountBgVideoNode = (el, cfg) => {
+    removeBgVidNode(el);
+    const wrap = document.createElement('div');
+    wrap.setAttribute('data-apexui', '');
+    wrap.setAttribute('data-apexui-bgvid', '');
+    const blurPx = Math.max(0, Math.min(20, Number(cfg.blur ?? 0)));
+    const ov = Math.max(0, Math.min(0.85, Number(cfg.overlay ?? 0.35)));
+    if (cfg.url && SAFE_MEDIA_URL.test(cfg.url.trim())) {
+      const vid = document.createElement('video');
+      vid.src = cfg.url.trim();
+      vid.autoplay = true;
+      vid.muted = cfg.muted !== false;
+      vid.loop = cfg.loop !== false;
+      vid.playsInline = true;
+      if (blurPx) vid.style.filter = `blur(${blurPx}px) scale(1.06)`;
+      wrap.appendChild(vid);
+      vid.play?.().catch(() => {});
+    } else {
+      const preset = VIDEO_BG_PRESETS.find(p => p.id === cfg.preset) || VIDEO_BG_PRESETS[0];
+      const anim = document.createElement('div');
+      anim.className = 'ax-bgvid-anim';
+      anim.style.background = preset.cssBg;
+      if (blurPx) anim.style.filter = `blur(${blurPx}px)`;
+      wrap.appendChild(anim);
+    }
+    if (ov > 0.01) {
+      const shade = document.createElement('div');
+      shade.className = 'ax-bgvid-ov';
+      shade.style.background = `rgba(0,0,0,${ov.toFixed(2)})`;
+      wrap.appendChild(shade);
+    }
+    el.insertBefore(wrap, el.firstChild);
+  };
+
+  const applyBgVideo = (el, cfg) => {
+    if (!el) return false;
+    const url = (cfg.url || '').trim();
+    if (url && !SAFE_MEDIA_URL.test(url)) return false;
+    const preset = cfg.preset || 'aurora';
+    const overlay = Math.max(0, Math.min(0.85, Number(cfg.overlay ?? 0.35)));
+    const blur = Math.max(0, Math.min(20, Number(cfg.blur ?? 0)));
+    const loop = cfg.loop !== false;
+    const muted = cfg.muted !== false;
+    const exportMode = cfg.exportMode === 'placeholder' ? 'placeholder' : 'url';
+    const prevRec = st.bgMedia.get(el) ? { ...st.bgMedia.get(el) } : null;
+    const nextRec = { kind: 'video', url, preset, overlay, blur, loop, muted, exportMode };
+
+    const cs = getComputedStyle(el);
+    const needPos = cs.position === 'static';
+    const prevOverflow = el.style.overflow;
+    const kids = [...el.children].filter(c => !isApexNode(c) && !SKIP_TAGS.test(c.tagName));
+    const prevKidsPos = kids.map(k => ({ k, pos: k.style.position, z: k.style.zIndex }));
+
+    const doMount = () => {
+      if (needPos) el.style.position = 'relative';
+      el.style.overflow = 'hidden';
+      kids.forEach(k => {
+        if (getComputedStyle(k).position === 'static') k.style.position = 'relative';
+        if (!k.style.zIndex) k.style.zIndex = '1';
+      });
+      mountBgVideoNode(el, nextRec);
+      st.bgMedia.set(el, { ...nextRec });
+    };
+    const doUnmount = () => {
+      removeBgVidNode(el);
+      if (needPos) el.style.position = '';
+      el.style.overflow = prevOverflow;
+      prevKidsPos.forEach(({ k, pos, z }) => { k.style.position = pos; k.style.zIndex = z; });
+      if (prevRec) {
+        st.bgMedia.set(el, { ...prevRec });
+        if (prevRec.kind === 'video') mountBgVideoNode(el, prevRec);
+      } else {
+        st.bgMedia.delete(el);
+      }
+    };
+
+    getTargetSelector(el);
+    doMount();
+    pushOp({ undo: doUnmount, redo: doMount });
+    st.onChange();
+    return true;
+  };
+
+  const clearBgMedia = el => {
+    if (!el || !st.bgMedia.has(el)) return;
+    const prev = { ...st.bgMedia.get(el) };
+    withTx(() => {
+      removeBgVidNode(el);
+      if (prev.kind === 'image') {
+        setStyle(el, 'backgroundImage', '');
+        setStyle(el, 'backgroundSize', '');
+        setStyle(el, 'backgroundPosition', '');
+        setStyle(el, 'backgroundRepeat', '');
+      }
+      st.bgMedia.delete(el);
+      pushOp({
+        undo: () => {
+          st.bgMedia.set(el, { ...prev });
+          if (prev.kind === 'video') mountBgVideoNode(el, prev);
+        },
+        redo: () => { removeBgVidNode(el); st.bgMedia.delete(el); }
+      });
+    });
+  };
+
+  // Visual Structural Block Swapper (shadcnblocks.com-inspired, keeps real content & Design System!)
+  const resolveBlockContainer = el => {
+    if (!el) return el;
+    const kids = [...el.children].filter(c => !isApexNode(c) && !SKIP_TAGS.test(c.tagName));
+    if (kids.length === 1) {
+      const innerKids = [...kids[0].children].filter(c => !isApexNode(c) && !SKIP_TAGS.test(c.tagName));
+      if (innerKids.length >= 2) return kids[0];
+    }
+    return el;
+  };
+
+  const removeLoaderNode = el => {
+    if (!el) return;
+    el.querySelectorAll(':scope > [data-apexui-loader]').forEach(n => n.remove());
+    [...el.children].forEach(c => {
+      if (c.dataset?.apexOrigDisplay !== undefined) {
+        c.style.display = c.dataset.apexOrigDisplay;
+        delete c.dataset.apexOrigDisplay;
+      }
+    });
+  };
+
+  const SECTION_STYLE_PROPS = ['maxWidth', 'margin', 'borderRadius', 'padding', 'border', 'boxShadow', 'backdropFilter', 'backgroundImage', 'color'];
+
+  const applyBlockTemplate = (el, tpl) => {
+    if (!el || (!tpl?.layout && !tpl?.loaderHtml)) return;
+    const prevState = st.activeState;
+    const prevDark = st.darkMode;
+    st.activeState = 'default';
+    st.darkMode = false;
+
+    // Case 1: Live Animated Loader / Skeleton Block
+    if (tpl.loaderHtml) {
+      const prevSwap = st.blockSwaps.get(el) ? { ...st.blockSwaps.get(el) } : null;
+      const mountLoader = () => {
+        removeLoaderNode(el);
+        const kids = [...el.children].filter(c => !isApexNode(c) && !SKIP_TAGS.test(c.tagName));
+        kids.forEach(c => {
+          c.dataset.apexOrigDisplay = c.style.display;
+          c.style.display = 'none';
+        });
+        const wrap = document.createElement('div');
+        wrap.setAttribute('data-apexui', '');
+        wrap.setAttribute('data-apexui-loader', tpl.id);
+        wrap.innerHTML = tpl.loaderHtml;
+        el.appendChild(wrap);
+        st.blockSwaps.set(el, { id: tpl.id, cat: tpl.cat, name: tpl.name, desc: tpl.desc, targetEl: el, isLoader: true });
+      };
+      const unmountLoader = () => {
+        removeLoaderNode(el);
+        if (prevSwap) st.blockSwaps.set(el, { ...prevSwap });
+        else st.blockSwaps.delete(el);
+      };
+      getTargetSelector(el);
+      mountLoader();
+      pushOp({ undo: unmountLoader, redo: mountLoader });
+      st.activeState = prevState;
+      st.darkMode = prevDark;
+      st.onChange();
+      return;
+    }
+
+    // Case 2: Structural & Visual Styled Block (Hero, Floating Pill Navbar, Features, Pricing, etc.)
+    const container = resolveBlockContainer(el);
+    const prevSwap = st.blockSwaps.get(el) ? { ...st.blockSwaps.get(el) } : null;
+    const lay = tpl.layout;
+
+    withTx(() => {
+      removeLoaderNode(el);
+      const props = ['display', 'gridTemplateColumns', 'flexDirection', 'alignItems', 'justifyContent', 'gap', 'textAlign', 'padding', 'borderRadius'];
+      props.forEach(p => {
+        if (lay[p] !== undefined) setStyle(container, p, lay[p]);
+        else if (p === 'gridTemplateColumns' && lay.display === 'flex') setStyle(container, p, '');
+        else if (p === 'flexDirection' && lay.display === 'grid') setStyle(container, p, '');
+      });
+
+      // Apply optional rich visual styling directly to the section/navbar wrapper (e.g. Floating Pill Navbar!)
+      SECTION_STYLE_PROPS.forEach(p => {
+        if (tpl.sectionStyle && tpl.sectionStyle[p] !== undefined) {
+          setStyle(el, p, tpl.sectionStyle[p]);
+        } else if (prevSwap?.hadSectionStyle && el.style[p]) {
+          setStyle(el, p, '');
+        }
+      });
+
+      const wantRev = !!lay.reverseKids;
+      const wasRev = !!prevSwap?.reversed;
+      if (wantRev !== wasRev) {
+        const kids = [...container.children].filter(c => !isApexNode(c) && !SKIP_TAGS.test(c.tagName));
+        if (kids.length >= 2) {
+          const anchor = kids[kids.length - 1].nextSibling;
+          const doFlip = list => {
+            const safeAnchor = anchor && anchor.parentNode === container ? anchor : null;
+            list.forEach(n => { if (n.isConnected) container.insertBefore(n, safeAnchor); });
+          };
+          const rev = [...kids].reverse();
+          doFlip(rev);
+          pushOp({ undo: () => doFlip(kids), redo: () => doFlip(rev) });
+        }
+      }
+
+      const nextSwap = { id: tpl.id, cat: tpl.cat, name: tpl.name, desc: tpl.desc, targetEl: container, reversed: wantRev, hadSectionStyle: !!tpl.sectionStyle };
+      st.blockSwaps.set(el, nextSwap);
+      pushOp({
+        undo: () => { if (prevSwap) st.blockSwaps.set(el, { ...prevSwap }); else st.blockSwaps.delete(el); },
+        redo: () => { st.blockSwaps.set(el, { ...nextSwap }); }
+      });
+    });
+
+    st.activeState = prevState;
+    st.darkMode = prevDark;
+  };
+
+  const clearBlockSwap = el => {
+    if (!el || !st.blockSwaps.has(el)) return;
+    const cur = st.blockSwaps.get(el);
+    const container = cur.targetEl || resolveBlockContainer(el);
+    const prevState = st.activeState;
+    const prevDark = st.darkMode;
+    st.activeState = 'default';
+    st.darkMode = false;
+    withTx(() => {
+      if (cur.isLoader) {
+        removeLoaderNode(el);
+      } else {
+        ['display', 'gridTemplateColumns', 'flexDirection', 'alignItems', 'justifyContent', 'gap', 'textAlign', 'padding', 'borderRadius'].forEach(p => {
+          if (container.style[p]) setStyle(container, p, '');
+        });
+        if (cur.hadSectionStyle) {
+          SECTION_STYLE_PROPS.forEach(p => { if (el.style[p]) setStyle(el, p, ''); });
+        }
+        if (cur.reversed) {
+          const kids = [...container.children].filter(c => !isApexNode(c) && !SKIP_TAGS.test(c.tagName));
+          if (kids.length >= 2) {
+            const anchor = kids[kids.length - 1].nextSibling;
+            const rev = [...kids].reverse();
+            const doFlip = list => {
+              const safeAnchor = anchor && anchor.parentNode === container ? anchor : null;
+              list.forEach(n => { if (n.isConnected) container.insertBefore(n, safeAnchor); });
+            };
+            doFlip(rev);
+            pushOp({ undo: () => doFlip(kids), redo: () => doFlip(rev) });
+          }
+        }
+      }
+      st.blockSwaps.delete(el);
+      pushOp({
+        undo: () => st.blockSwaps.set(el, { ...cur }),
+        redo: () => st.blockSwaps.delete(el)
+      });
+    });
+    st.activeState = prevState;
+    st.darkMode = prevDark;
   };
 
   const undo = () => {
     const op = st.undoStack[st.undoStack.length - 1];
     if (!op) return;
-    try {
-      if (op.undo() === false) return;
-    } catch (_) {
-      return;
-    }
+    try { if (op.undo() === false) return; } catch (_) { return; }
     st.undoStack.pop();
     st.redoStack.push(op);
     st.onChange();
@@ -446,35 +1290,55 @@ export function createState() {
   const redo = () => {
     const op = st.redoStack[st.redoStack.length - 1];
     if (!op) return;
-    try {
-      if (op.redo() === false) return;
-    } catch (_) {
-      return;
-    }
+    try { if (op.redo() === false) return; } catch (_) { return; }
     st.redoStack.pop();
     st.undoStack.push(op);
     st.onChange();
   };
 
   const resetAll = () => {
+    st.livePreviewCss = '';
     while (st.undoStack.length) {
       const op = st.undoStack.pop();
       try { op.undo(); } catch (_) {}
     }
     st.redoStack.length = 0;
-    st.pins.forEach(p => {
-      p.node.remove();
-      p.frame?.remove();
-    });
+    st.pins.forEach(p => { p.node.remove(); p.frame?.remove(); });
     st.pins.length = 0;
     st.shapes.length = 0;
     st.domMoves.length = 0;
+    st.styleRefs.length = 0;
     st.styleDiffs.clear();
+    st.stateDiffs.clear();
+    st.darkDiffs.clear();
+    st.darkMode = false;
+    st.darkIncludeInPatch = false;
+    darkStyleEl.textContent = '';
+    st.blockSwaps.forEach((_, el) => removeLoaderNode(el));
+    st.a11yIncludeInPatch = false;
+    st.a11yReport = null;
+    st.grid.on = false;
+    st.grid.includeInPatch = false;
     st.textDiffs.clear();
     st.masks.clear();
+    st.bgMedia.forEach((_, el) => removeBgVidNode(el));
+    st.bgMedia.clear();
+    st.blockSwaps.clear();
+    st.motionBlocks.clear();
     st.sessionColors.clear();
     st.codeBlocks.forEach((_, el) => delete el.dataset.apexId);
     st.codeBlocks.clear();
+    st.designMdApplied = null;
+    designMdStyleEl.textContent = '';
+    clipsDefs.innerHTML = '';
+    st.activeState = 'default';
+    st.penPoints.length = 0;
+    st.penTarget = null;
+    st.penCursor = null;
+    st.cpop = null;
+    st.shPop = false;
+    st.openDropdown = null;
+    st.refDraft = { url: '', note: '', img: '', extractedColors: [], designMd: '' };
     syncLiveCss();
     st.onChange();
   };
@@ -482,20 +1346,121 @@ export function createState() {
   const countChanges = () => {
     let n = 0;
     st.styleDiffs.forEach(ps => (n += Object.keys(ps).length));
+    st.stateDiffs.forEach(obj => { Object.values(obj).forEach(ps => (n += Object.keys(ps).length)); });
+    st.darkDiffs.forEach(ps => (n += Object.keys(ps).length));
+    if (st.darkIncludeInPatch && !st.darkDiffs.size) n += 1;
+    if (st.grid.includeInPatch) n += 1;
+    if (st.a11yIncludeInPatch && st.a11yReport?.issues?.length) n += 1;
     n += st.textDiffs.size;
     n += st.pins.filter(p => p.active).length;
     n += st.domMoves.filter(m => m.active).length;
     n += st.shapes.filter(s => s.active).length;
+    n += st.motionBlocks.size;
+    n += st.bgMedia.size;
+    n += st.blockSwaps.size;
     n += st.codeBlocks.size;
+    n += st.styleRefs.filter(r => r.active).length;
+    if (st.designMdApplied) n += 1;
     return n;
+  };
+
+  const getAutoGlobalNote = () => {
+    const parts = [];
+    if (st.styleDiffs.size) parts.push(`${st.styleDiffs.size} styled element${st.styleDiffs.size > 1 ? 's' : ''}`);
+    if (st.stateDiffs.size) parts.push(':hover/:focus interactive states');
+    if (st.darkIncludeInPatch || st.darkDiffs.size) parts.push('dark mode theme & contrast overrides');
+    if (st.grid.includeInPatch) parts.push(`${st.grid.cols}-column layout grid alignment`);
+    if (st.a11yIncludeInPatch && st.a11yReport?.issues?.length) parts.push('WCAG 2.1 AA accessibility fixes');
+    if (st.textDiffs.size) parts.push('copy updates');
+    if (st.masks.size || st.shapes.some(s => s.active)) parts.push('responsive shapes/masks');
+    if (st.bgMedia.size) parts.push('background image/video media');
+    if (st.blockSwaps.size) parts.push('structural layout block swaps');
+    if (st.motionBlocks.size) parts.push('accessible motion presets');
+    if (st.codeBlocks.size) parts.push('scoped custom CSS');
+    if (st.designMdApplied) parts.push('DESIGN.md theme tokens');
+    if (st.styleRefs.some(r => r.active)) parts.push('visual style references');
+    if (st.domMoves.some(m => m.active)) parts.push('DOM reordering');
+    if (st.pins.some(p => p.active)) parts.push('anchored notes');
+    if (!parts.length) return 'Apply these UI refinements cleanly using existing :root design tokens, responsive CSS, and reusable classes.';
+    return `Apply ${parts.join(', ')} cleanly in source stylesheets and :root tokens while keeping the design system consistent and responsive.`;
+  };
+
+  const getEditsList = () => {
+    const list = [];
+    st.styleDiffs.forEach((ps, el) => {
+      const keys = Object.keys(ps);
+      if (keys.length) list.push({ cat: 'Style', label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
+    });
+    st.stateDiffs.forEach((obj, el) => {
+      Object.entries(obj).forEach(([sn, ps]) => {
+        const keys = Object.keys(ps);
+        if (keys.length) list.push({ cat: `:${sn}`, label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
+      });
+    });
+    st.darkDiffs.forEach((ps, el) => {
+      const keys = Object.keys(ps);
+      if (keys.length) list.push({ cat: 'Dark', label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
+    });
+    if (st.darkIncludeInPatch && !st.darkDiffs.size) list.push({ cat: 'Dark', label: 'Dark Mode theme included in patch', el: null });
+    if (st.grid.includeInPatch) list.push({ cat: 'Grid', label: `${st.grid.cols} cols · ${st.grid.gutter}px gutter (${st.grid.maxWidth}px)`, el: null });
+    if (st.a11yIncludeInPatch && st.a11yReport?.issues?.length) list.push({ cat: 'WCAG', label: `${st.a11yReport.issues.length} A11y issues included`, el: null });
+    st.textDiffs.forEach((d, el) => {
+      list.push({ cat: 'Copy', label: `${getFriendlyName(el)} → "${d.a.slice(0, 28)}"`, el });
+    });
+    st.domMoves.filter(m => m.active).forEach(m => {
+      list.push({ cat: 'Order', label: m.desc.replace(/`/g, ''), el: m.el || null });
+    });
+    st.masks.forEach((m, el) => {
+      list.push({ cat: 'Mask', label: `${m.name}${m.round ? ` (${m.round}% round)` : ''} on ${getFriendlyName(el)}`, el });
+    });
+    st.bgMedia.forEach((m, el) => {
+      list.push({ cat: m.kind === 'video' ? 'BG Video' : 'BG Image', label: `${m.kind === 'video' ? (m.url ? 'Video URL' : m.preset) : 'Image BG'} on ${getFriendlyName(el)}`, el });
+    });
+    st.blockSwaps.forEach((b, el) => {
+      list.push({ cat: 'Block', label: `${b.cat} → ${b.name} on ${getFriendlyName(el)}`, el });
+    });
+    st.shapes.filter(s => s.active).forEach(s => {
+      list.push({ cat: 'Shape', label: `${s.role} ${s.kind}${s.label ? ' · ' + s.label : ''}`, el: s.el || null });
+    });
+    st.motionBlocks.forEach((m, el) => {
+      list.push({ cat: 'Motion', label: `${m.name} (${m.duration}ms) on ${getFriendlyName(el)}`, el });
+    });
+    st.codeBlocks.forEach((_, el) => {
+      list.push({ cat: 'CSS', label: `Custom CSS on ${getFriendlyName(el)}`, el });
+    });
+    st.styleRefs.filter(r => r.active).forEach(r => {
+      list.push({ cat: r.scope === 'global' ? 'Theme' : 'Layout', label: r.note || r.url || 'Visual Reference', el: r.el || null });
+    });
+    if (st.designMdApplied) {
+      list.push({ cat: 'DESIGN.md', label: `${st.designMdApplied.appliedCount} tokens active live`, el: null });
+    }
+    st.pins.filter(p => p.active).forEach(p => {
+      list.push({ cat: 'Note', label: p.n.slice(0, 40), el: p.el || null });
+    });
+    return list;
   };
 
   return {
     st,
     getTargetSelector,
     isValidStyleVal,
+    setRoundedClipPath,
     persistColors,
+    persistShapes,
+    persistFavs,
+    toggleFavMask,
+    saveCustomShape,
+    deleteCustomShape,
     getPalette,
+    syncLiveCss,
+    syncDarkCss,
+    toggleDarkMode,
+    clearDarkOverrides,
+    refreshA11y,
+    setLivePreview,
+    applyBorderPosition,
+    applyDesignMdLive,
+    clearDesignMd,
     withTx,
     setStyle,
     setText,
@@ -507,10 +1472,21 @@ export function createState() {
     addShape,
     toggleShapeRole,
     removeShape,
+    setMotion,
+    replayMotion,
     setCodeBlock,
+    addStyleRef,
+    removeStyleRef,
+    applyBgImage,
+    applyBgVideo,
+    clearBgMedia,
+    applyBlockTemplate,
+    clearBlockSwap,
     undo,
     redo,
     resetAll,
-    countChanges
+    countChanges,
+    getAutoGlobalNote,
+    getEditsList
   };
 }

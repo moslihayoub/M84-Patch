@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="theme-color" content="#09090b">
+  <title>M84 Patch Changelog — What’s New in v3.2 Designer Studio | Moslih84</title>
+  <meta name="description" content="Explore every M84 Patch release: v3.2 Designer Studio (Floating Figma Fill & Radial Studio, 10 Visual Blocks & Loaders, Layout Grid 12/8/4, Dark Mode Studio & WCAG 2.1 AA Validator), v3.0, v2.1, and v2.0.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://m84patch.vercel.app/changelog">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="M84 Patch">
+  <meta property="og:url" content="https://m84patch.vercel.app/changelog">
+  <meta property="og:title" content="M84 Patch Changelog — What’s New in v3.2 Designer Studio">
+  <meta property="og:description" content="Full release notes, pain points solved, and live screenshots for M84 Patch v3.2, v3.0, v2.1, and v2.0.">
+  <meta property="og:image" content="https://m84patch.vercel.app/assets/linkedin-v3-2-release.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="M84 Patch Changelog — What’s New in v3.2">
+  <meta name="twitter:description" content="Floating Figma Fill Studio, 10 Visual Blocks & Loaders, Layout Grid 12/8/4, Dark Mode Studio & WCAG 2.1 AA Fix All.">
+  <meta name="twitter:image" content="https://m84patch.vercel.app/assets/linkedin-v3-2-release.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121216;
+      --surface-2: #18181d;
+      --border: #27272f;
+      --border-strong: #3f3f4a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --brand: #0d99ff;
+      --brand-soft: rgba(13, 153, 255, .14);
+      --emerald: #10b981;
+      --purple: #8b5cf6;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      margin: 0; overflow-x: clip;
+      font-family: 'Funnel Display', Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font-family: inherit; }
+    html[dir="rtl"] body { font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif; line-height: 1.8; }
+    a { color: inherit; text-decoration: none; }
+    code {
+      direction: ltr; unicode-bidi: isolate;
+      background: rgba(255,255,255,.07); padding: 2px 6px; border-radius: 5px;
+      font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: #7dd3fc;
+      overflow-wrap: anywhere;
+    }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(9, 9, 11, .86); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 14px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; letter-spacing: -.02em; }
+    .brand-badge {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, #0d99ff, #38bdf8);
+      color: #ffffff; display: grid; place-items: center; font-weight: 900; font-size: 16px; line-height: 1;
+    }
+    .nav-cta { display: flex; align-items: center; gap: 8px; }
+    .lang-sw {
+      display: inline-flex; background: var(--surface-2); border: 1px solid var(--border-strong);
+      border-radius: 9px; padding: 2px; gap: 2px;
+    }
+    .lang-sw button {
+      background: transparent; border: 0; color: var(--muted); font: 600 12px/1 system-ui, 'Noto Sans Arabic', sans-serif;
+      padding: 6px 10px; border-radius: 7px; cursor: pointer;
+    }
+    .lang-sw button.act { background: var(--brand); color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 8px 14px; border-radius: 10px; font-weight: 600; font-size: 13px;
+      border: 1px solid transparent; cursor: pointer; transition: background .15s, transform .15s;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: #2aa6ff; transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+    .btn-secondary:hover { background: #23232b; }
+
+    /* Hero */
+    .cl-hero {
+      padding: 64px 0 42px;
+      background: radial-gradient(65% 55% at 50% 0%, rgba(13, 153, 255, .18), transparent 72%);
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+      background: var(--brand-soft); border: 1px solid rgba(13, 153, 255, .35);
+      color: #7dd3fc; font-size: 12px; font-weight: 700; margin-bottom: 16px;
+    }
+    .cl-hero h1 { font-size: clamp(30px, 4.8vw, 46px); line-height: 1.15; letter-spacing: -.03em; margin: 0 0 12px; }
+    html[dir="rtl"] .cl-hero h1 { letter-spacing: 0; }
+    .cl-hero p { margin: 0; color: var(--muted); font-size: 16.5px; max-width: 680px; }
+
+    /* Release Timeline */
+    .timeline { padding: 48px 0 72px; display: flex; flex-direction: column; gap: 56px; }
+    .release {
+      display: grid; grid-template-columns: 200px 1fr; gap: 32px; align-items: start;
+      padding-bottom: 48px; border-bottom: 1px solid var(--border);
+    }
+    .release:last-child { border-bottom: 0; padding-bottom: 0; }
+    .rel-meta { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 8px; }
+    .ver-badge {
+      display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+      padding: 5px 11px; border-radius: 999px; font: 800 12.5px/1 ui-monospace, monospace;
+      background: var(--brand-soft); border: 1px solid rgba(13, 153, 255, .45); color: #7dd3fc;
+    }
+    .ver-badge.latest { background: rgba(16, 185, 129, .16); border-color: rgba(16, 185, 129, .45); color: #6ee7b7; }
+    .rel-date { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .rel-body { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+    .rel-body h2 { margin: 0; font-size: clamp(22px, 3vw, 30px); letter-spacing: -.02em; line-height: 1.2; }
+    html[dir="rtl"] .rel-body h2 { letter-spacing: 0; }
+    .rel-lead { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+    /* Feature Step Cards with Screenshots */
+    .cl-steps { display: flex; flex-direction: column; gap: 24px; }
+    .cl-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .cl-card-head { padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .cl-pill {
+      display: inline-block; width: fit-content; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; background: rgba(139, 92, 246, .16); color: #ddd6fe;
+    }
+    .cl-pill.blue { background: var(--brand-soft); color: #7dd3fc; }
+    .cl-pill.green { background: rgba(16, 185, 129, .15); color: #6ee7b7; }
+    .cl-card-head h3 { margin: 0; font-size: 18px; }
+    .cl-card-head p { margin: 0; color: var(--muted); font-size: 14px; }
+    .cl-shot { border-top: 1px solid var(--border); background: #0c0c10; }
+    .cl-shot img { width: 100%; display: block; cursor: zoom-in; }
+
+    /* Compact bullet list */
+    .cl-list {
+      margin: 0; padding: 18px 22px; list-style: none;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--muted);
+    }
+    .cl-list li strong { color: var(--text); }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 13px; }
+    .foot-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    /* Lightbox */
+    .lb {
+      position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, .88);
+      display: none; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out;
+    }
+    .lb.show { display: flex; }
+    .lb img { max-width: min(1280px, 100%); max-height: 90vh; border-radius: 12px; border: 1px solid var(--border-strong); }
+
+    @media (max-width: 820px) {
+      .release { grid-template-columns: 1fr; gap: 16px; }
+      .rel-meta { position: static; flex-direction: row; align-items: center; gap: 12px; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 0 16px; }
+      .cl-hero { padding: 40px 0 32px; }
+      .nav-home-lbl { display: none; }
+      .cl-card-head { padding: 14px 16px 12px; }
+      .cl-list { padding: 14px 16px; }
+      .foot-inner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4l14 6.5-6 2.5-2.5 7z"/></svg></span>
+        <span class="ltr">M84 Patch</span>
+      </a>
+      <div class="nav-cta">
+        <div class="lang-sw" role="group" aria-label="Language switcher">
+          <button type="button" data-lang="en" class="act">EN</button>
+          <button type="button" data-lang="ar-MA">الدارجة</button>
+        </div>
+        <a class="btn btn-secondary" href="./index.html" data-i18n="nav_back">← <span class="nav-home-lbl">Home</span></a>
+        <a class="btn btn-primary" href="./demo.html" data-i18n="nav_play">Try v3.2</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="cl-hero">
+    <div class="container">
+      <span class="eyebrow" data-i18n="cl_eyebrow">Changelog &amp; Release Notes</span>
+      <h1 data-i18n="cl_title">What’s New in M84 Patch</h1>
+      <p data-i18n="cl_sub">Every feature upgrade, UX polish, security fix, and live screenshot — documented transparently as M84 Patch evolves with the Product &amp; UX/UI community.</p>
+    </div>
+  </section>
+
+  <main class="container timeline">
+    <!-- v3.2.0 -->
+    <article class="release" id="v3-2-0">
+      <div class="rel-meta">
+        <span class="ver-badge latest">v3.2.0 · Latest</span>
+        <span class="rel-date">2026-11-29</span>
+      </div>
+      <div class="rel-body">
+        <h2 data-i18n="v32_title">Designer Studio v3.2 — Floating Figma Fill Studio, Visual Blocks &amp; Loaders, Grid 12/8/4, Dark Mode &amp; WCAG 2.1 AA</h2>
+        <p class="rel-lead" data-i18n="v32_lead">v3.2 elevates M84 Patch into a complete browser design workstation: a floating Figma-grade Fill &amp; Radial Gradient Studio outside the right panel, 10 Visual Block categories with live Skeleton/Spinner Loaders and Floating Pill Navbar, interactive 12/8/4 Layout Grid, hide-but-keep Dark Mode Studio, and a sticky WCAG 2.1 AA Accessibility Validator with 1-click Fix All.</p>
+
+        <div class="cl-steps">
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill blue" data-i18n="v32_s1_pill">01 · Floating Figma Fill &amp; Radial Gradient Studio</span>
+              <h3 data-i18n="v32_s1_t">Design Solid, Gradient, BG Image &amp; BG Video freely outside the panel</h3>
+              <p data-i18n="v32_s1_d">Moved the Color Studio into a draggable floating window (<code>×</code> close) to the left of the panel so it never cramps or resets. Includes <code>Custom | Libraries</code> (Grid/List), 3-stop interactive bar, movable radial center (<code>cx/cy</code>) &amp; unlimited spread (<code>12%–250%</code>) right on the canvas, plus component-scoped BG Image &amp; Video presets.</p>
+            </div>
+            <div class="cl-shot">
+              <img src="assets/linkedin-v3-2-release.jpg" alt="M84 Patch v3.2 Designer Studio overview with Floating Color Studio, WCAG 2.1 AA and Visual Blocks" loading="lazy" data-zoom>
+            </div>
+          </div>
+
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill" data-i18n="v32_s2_pill">02 · 10 Visual Blocks &amp; Live Animated Loaders</span>
+              <h3 data-i18n="v32_s2_t">Restructure Hero, Floating Pill Navbar, Features &amp; live Skeleton/Spinner Loaders</h3>
+              <p data-i18n="v32_s2_d">Expanded the <strong>Blocks</strong> tab to 10 categories (<code>Hero</code>, <code>Navbar</code>, <code>Features</code>, <code>Pricing</code>, <code>Loaders</code>, <code>Testimonials</code>, <code>Stats</code>, <code>FAQ</code>, <code>CTA</code>, <code>Footer</code>). Transform headers into a glass <strong>Floating Pill Navbar</strong> or preview 5 live animated loaders (<em>Card Skeleton, List Skeleton, Spinner Ring, Pulse Dots, Shimmer Bar</em>) with 1-click Undo/Reset.</p>
+            </div>
+            <div class="cl-shot">
+              <img src="assets/v32-blocks-loaders.png" alt="M84 Patch v3.2 Floating Pill Navbar and 10 Visual Blocks with Loaders" loading="lazy" data-zoom>
+            </div>
+          </div>
+
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill green" data-i18n="v32_s3_pill">03 · Layout Grid 12/8/4, Dark Mode Studio &amp; Sticky WCAG 2.1 AA</span>
+              <h3 data-i18n="v32_s3_t">Audit contrast accurately on gradients, batch Fix All &amp; simulate Dark Mode cleanly</h3>
+              <p data-i18n="v32_s3_d">Added an interactive <strong>Layout Grid</strong> (<code>G</code> — Desktop 12, Tablet 8, Mobile 4) with vertical drag scrubbing, a <strong>Dark Mode Studio</strong> popover (<code>D</code>) where hiding live preview still keeps Dark Mode in your Patch, and a sticky top <strong>WCAG 2.1 AA</strong> mini-dashboard with gradient-aware contrast math, zero overflow, batch <strong>Fix All</strong>, and styled Toggle Switches across the entire UI.</p>
+            </div>
+            <div class="cl-shot">
+              <img src="assets/v32-studio-wcag.png" alt="M84 Patch v3.2 Studio interface with gradient-aware WCAG 2.1 AA contrast validation" loading="lazy" data-zoom>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- v3.0.0 -->
+    <article class="release" id="v3-0-0">
+      <div class="rel-meta">
+        <span class="ver-badge">v3.0.0</span>
+        <span class="rel-date">2026-11-28</span>
+      </div>
+      <div class="rel-body">
+        <h2 data-i18n="v3_title">The Designer Studio Update — Figma Layers, States, 60fps Studio &amp; Motion Library</h2>
+        <p class="rel-lead" data-i18n="v3_lead">M84 Patch v3.0 turns our visual patcher into a true browser-native Figma companion: pick deep elements via a searchable Layers tree, edit live <code>:hover</code> / <code>:focus</code> states, drag colors onto gradient stops, draw custom Pen polygons, preview CSS animations live, and attach section or full-site style references.</p>
+
+        <div class="cl-steps">
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill blue" data-i18n="v3_s1_pill">01 · Figma Layers Tree &amp; Readable Target Names</span>
+              <h3 data-i18n="v3_s1_t">Stop guessing raw CSS selectors — navigate &amp; pick any layer cleanly</h3>
+              <p data-i18n="v3_s1_d">Every selected element now displays a human-readable name (e.g. <code>Button · #hero-cta-primary</code>) plus a searchable, collapsible <strong>Layers</strong> tab so you can hover and select deeply nested or overlapping DOM nodes with 1 click.</p>
+            </div>
+            <div class="cl-shot">
+              <img src="assets/v3-layers.png" alt="M84 Patch v3.0 Figma-like Layers Tree panel" loading="lazy" data-zoom>
+            </div>
+          </div>
+
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill" data-i18n="v3_s2_pill">02 · Interactive States (:hover / :focus), Color Studio &amp; Radius Slider</span>
+              <h3 data-i18n="v3_s2_t">Design button hover states live + Drag &amp; Drop Color &amp; Gradient Studio</h3>
+              <p data-i18n="v3_s2_d">Switch between <code>Default</code>, <code>:hover</code>, and <code>:focus</code> with live preview and automatic <code>## Interactive States</code> export. Open our custom Shadow DOM Color &amp; Gradient Studio (rounded-square stops, drag &amp; drop any <code>:root</code> swatch directly onto Stop 1 or Stop 2), and enjoy the new 60fps <strong>Border Radius</strong> slider with <code>px / %</code> unit toggle + <code>Pill</code> shortcut.</p>
+            </div>
+            <div class="cl-shot">
+              <img src="assets/v3-color-states.png" alt="M84 Patch v3.0 :hover state editor, Color & Gradient Studio, and Border Radius slider" loading="lazy" data-zoom>
+            </div>
+          </div>
+
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill green" data-i18n="v3_s3_pill">03 · New Shapes, Pen Polygon Tool (%) &amp; Favorites (max 5)</span>
+              <h3 data-i18n="v3_s3_t">Top Arc, Double Arc, Wave, Cube, custom Pen polygons &amp; 60fps Depth slider</h3>
+              <p data-i18n="v3_s3_d">Added <strong>Top Arc</strong>, <strong>Double Arc (Top + Bottom)</strong>, <strong>Wave</strong>, and <strong>Cube</strong> presets, fixed the <code>Depth / Curve</code> slider to run at 60fps with auto-hiding selection box (<code>H</code>), introduced a point-by-point <strong>Pen Polygon Tool (%)</strong> (5% snap grid, save with custom name), and added <strong>★ Favorites (up to 5 pinned)</strong>.</p>
+            </div>
+            <div class="cl-shot">
+              <img src="assets/v3-shapes-pen.png" alt="M84 Patch v3.0 Double Arc mask, Favorites, Pen Polygon Tool, and smooth Depth slider" loading="lazy" data-zoom>
+            </div>
+          </div>
+
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill blue" data-i18n="v3_s4_pill">04 · Motion &amp; Code Library, Style Reference &amp; Live Edits Popover</span>
+              <h3 data-i18n="v3_s4_t">Preview CSS animations live, attach layout references &amp; jump to any edit</h3>
+              <p data-i18n="v3_s4_d">Merged <code>Code { }</code> into <strong>Motion &amp; Code</strong> (8 Design System CSS <code>@keyframes</code> presets with <strong>▶ Replay Live</strong> + Custom Scoped CSS). Added <strong>Style Reference</strong> (<em>Section Layout</em> preserving your Design System vs <em>Full-Site Restyle</em> with automatic <code>&lt;canvas&gt;</code> 5-color extraction). Upgraded the toolbar edits badge into a high-visibility clickable changelog popover, and fixed 60fps live Shadow Opacity &amp; Spread scrubbing.</p>
+            </div>
+            <div class="cl-shot">
+              <img src="assets/v3-motion-edits.png" alt="M84 Patch v3.0 Motion Library, Style Reference, and clickable Edits Popover" loading="lazy" data-zoom>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- v2.1.0 -->
+    <article class="release" id="v2-1-0">
+      <div class="rel-meta">
+        <span class="ver-badge">v2.1.0</span>
+        <span class="rel-date">2026-11-26</span>
+      </div>
+      <div class="rel-body">
+        <h2 data-i18n="v21_title">Security &amp; Engineering Hardening + Mobile-First Landing</h2>
+        <p class="rel-lead" data-i18n="v21_lead">Following an external engineering &amp; security audit, v2.1 hardened editor reliability, closed the Shadow DOM, and launched 1-click downloads with a visual Chrome install guide.</p>
+        <ul class="cl-list" data-i18n="v21_list">
+          <li><strong>Closed Shadow DOM &amp; Isolated Copy Buffer</strong> — switched to <code>attachShadow({ mode: 'closed' })</code> and copied patches from trusted extension memory.</li>
+          <li><strong>Original-DOM Target Identity &amp; Nested HTML Preservation</strong> — styling + reordering the same card now emit the exact original selector; editing 1 character preserves <code>&lt;a&gt;</code> &amp; <code>&lt;strong&gt;</code> tags on commit &amp; Undo.</li>
+          <li><strong>Prompt-Injection Boundary &amp; Privacy Mode</strong> — added explicit untrusted-data framing in exports + optional <em>Privacy mode (omit original text)</em>.</li>
+          <li><strong>Distribution Fixes</strong> — Claude skill ZIP packaged under <code>m84-patch/</code>, Chrome manifest ≤ 132 chars, conflict-free shortcut <code>Alt+Shift+M</code>, unified white <strong>M</strong> brand icon.</li>
+          <li><strong>Mobile-First LP &amp; Desktop-Only Guard</strong> — added responsive Burger Drawer (EN LTR / Darija RTL), 4-step visual Chrome install captures, and bilingual Desktop-Only toast/gate for mobile visitors.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- v2.0.0 -->
+    <article class="release" id="v2-0-0">
+      <div class="rel-meta">
+        <span class="ver-badge">v2.0.0</span>
+        <span class="rel-date">2026-11-25</span>
+      </div>
+      <div class="rel-body">
+        <h2 data-i18n="v20_title">Initial Open-Source Release (MIT)</h2>
+        <p class="rel-lead" data-i18n="v20_lead">First public release of M84 Patch as a modular, zero-dependency Chrome MV3 Extension + Standalone HTML AI Skill.</p>
+        <ul class="cl-list" data-i18n="v20_list">
+          <li><strong>Shadow DOM Visual Editor</strong> — zero CSS collision on <code>localhost</code> (Next.js, Vite, React, Tailwind) and live sites.</li>
+          <li><strong><code>:root</code> Token Reader &amp; DOM Reordering</strong> — automatic CSS custom property swatches, drag-scrub inputs, and sibling reordering.</li>
+          <li><strong>LLM-Agnostic <code># Visual UI Patch</code></strong> — structured Markdown diff compatible with ChatGPT (GPT), Claude, Antigravity, Cursor, Windsurf, Copilot, and Gemini.</li>
+        </ul>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <span><strong class="ltr">M84 Patch</strong> v3.2.0 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
+      <span data-i18n="ft_right">Created by <a href="https://moslih84.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#5cb8ff;font-weight:600">Moslih84</a> · <a href="./index.html" style="color:var(--text)">Home</a> · <a href="https://github.com/moslihayoub/M84-Patch" target="_blank" rel="noopener noreferrer" style="color:var(--text)">GitHub</a> · <a href="./demo.html" style="color:var(--text)">Live Playground</a></span>
+    </div>
+  </footer>
+
+  <div class="lb" id="lb"><img src="" alt="Zoomed screenshot"></div>
+  <script>
+    const DARIJA = {
+      nav_back: '← <span class="nav-home-lbl">الرئيسية</span>',
+      nav_play: 'جرب v3.2',
+      cl_eyebrow: 'سجل التحديثات · Changelog',
+      cl_title: 'شنو الجديد فـ M84 Patch',
+      cl_sub: 'كاع التحديثات، المميزات الجديدة، إصلاحات الأمان والصور الحقيقية لكل نسخة باش تبقى ديما عارف شنو تزاد فالأداة.',
+      v32_title: 'تحديث Designer Studio v3.2 — ستوديو ألوان عائم، 10 بلوكات و Loaders، شبكة 12/8/4، Dark Mode و WCAG 2.1 AA',
+      v32_lead: 'النسخة v3.2 كتحول M84 Patch لمحطة تصميم كاملة وسط المتصفح : ستوديو ألوان وتدرجات عائم خارج البانيل بحال Figma، 10 فئات ديال Blocks مع Loaders متحركة و Navbar Floating Pill، شبكة 12/8/4 قابلة للجر، ستوديو Dark Mode (تخبي المعاينة وتخليه فالباتش)، ومدقق WCAG 2.1 AA ثابت الفوق مع Fix All.',
+      v32_s1_pill: '01 · ستوديو الألوان والتدرجات العائم بحال Figma',
+      v32_s1_t: 'تحكم فـ Solid و Gradient و BG Image و BG Video بكل حرية خارج البانيل',
+      v32_s1_d: 'ولّى ستوديو الألوان نافذة عائمة قابلة للتحريك بزر <code>×</code> على يسار البانيل، فيها <code>Custom | Libraries</code> (Grid/List)، شريط stops تفاعلي، مركز وحجم <code>Radial</code> حرين فوق العنصر (<code>12%–250%</code>)، وخلفية صور وفيديو خاصة بالعنصر.',
+      v32_s2_pill: '02 · 10 بلوكات بصرية + Loaders متحركة لايف',
+      v32_s2_t: 'بدل Hero و Floating Pill Navbar و Features وجرب Skeleton و Spinner Loaders',
+      v32_s2_d: 'وسعنا تبويب <strong>Blocks</strong> لـ 10 فئات (<code>Hero</code>، <code>Navbar</code>، <code>Features</code>، <code>Pricing</code>، <code>Loaders</code>، <code>Testimonials</code>، <code>Stats</code>، <code>FAQ</code>، <code>CTA</code>، <code>Footer</code>) مع تحويل الهيدر لـ <strong>Floating Pill Navbar</strong> و 5 Loaders متحركة قابلة للرجوع بكليك واحد.',
+      v32_s3_pill: '03 · شبكة 12/8/4، ستوديو Dark Mode ومدقق WCAG 2.1 AA ثابت',
+      v32_s3_t: 'حساب دقيق للتباين فوق التدرجات المظلمة، Fix All فكليك واحد ومحاكاة Dark Mode',
+      v32_s3_d: 'زدنا شبكة <strong>Layout Grid</strong> (<code>G</code> — 12/8/4) مع جر الأرقام بالماوس، ستوديو <strong>Dark Mode</strong> (<code>D</code>) اللي كيخليك تخبي المعاينة وتحتافظ بيه فالباتش، ولوحة <strong>WCAG 2.1 AA</strong> ثابتة الفوق بـ <strong>Fix All</strong> وتبديل كاع Checkboxes بـ Toggle Switches.',
+      v3_title: 'تحديث Designer Studio — Layers بحال Figma، حالات :hover، ستوديو الألوان ومكتبة الأنيميشن',
+      v3_lead: 'النسخة v3.0 كتحول M84 Patch لرفيق حقيقي بحال Figma وسط المتصفح : شجرة Layers واضحة، تعديل مباشر لحالات <code>:hover</code> و <code>:focus</code>، جر الألوان فوق التدرجات، أداة Pen لرسم أشكال <code>polygon %</code>، مكتبة أنيميشن لايف، ومرجع ستايل بالصور والروابط.',
+      v3_s1_pill: '01 · شجرة Layers بحال Figma وأسماء واضحة',
+      v3_s1_t: 'بلا ما تحير مع CSS selectors طوال — اختار أي عنصر بسهولة',
+      v3_s1_d: 'كل عنصر كيبان بسمية واضحة بحال <code>Button · #hero-cta-primary</code> مع تبويب <strong>Layers</strong> فيه البحث والطي باش تختار حتى العناصر المخبية ولا المتداخلة بكليك واحد.',
+      v3_s2_pill: '02 · حالات :hover / :focus، ستوديو الألوان وسلايدر Radius',
+      v3_s2_t: 'عدل حالة hover ديال الأزرار لايف + ستوديو الألوان بـ Drag & Drop',
+      v3_s2_d: 'بدل بين <code>Default</code> و <code>:hover</code> و <code>:focus</code> مع معاينة مباشرة وتصدير منظم. ستوديو الألوان الجديد فيه ألوان <code>:root</code>، نقاط ديكرادي مربعة مدورة، وتقدر تجر أي لون مباشرة فوق نقطة التدرج، زائد سلايدر <strong>Border Radius</strong> سلس بـ <code>px / %</code> وزر <code>Pill</code>.',
+      v3_s3_pill: '03 · أشكال جديدة، أداة Pen (%) والمفضلة (حد أقصى 5)',
+      v3_s3_t: 'قوس علوي، قوس مزدوج، موجة، مكعب، رسم حر بـ Pen وسلايدر Depth سلس 60fps',
+      v3_s3_d: 'زدنا <strong>Top Arc</strong> و <strong>Double Arc</strong> و <strong>Wave</strong> و <strong>Cube</strong>، صلحنا سلايدر <code>Depth / Curve</code> باش يخدم بسلاسة 60fps مع إخفاء أوتوماتيكي لإطار التحديد (<code>H</code>)، وأضفنا أداة <strong>Pen Polygon (%)</strong> لحفظ أشكالك الخاصة وتثبيت حتى 5 أشكال فالمفضلة ★.',
+      v3_s4_pill: '04 · مكتبة Motion & Code، مرجع Style Reference وقائمة التعديلات',
+      v3_s4_t: 'جرب الأنيميشن لايف، زيد صور إلهام وتبع كاع تعديلاتك بكليك',
+      v3_s4_d: 'دمجنا <code>Code { }</code> فـ <strong>Motion &amp; Code</strong> (8 أنيميشن جاهزة مع زر <strong>▶ Replay Live</strong> + CSS مخصص). زدنا <strong>Style Reference</strong> (وضع <em>Section Layout</em> كيحافظ على الديزاين سيستيم ديالك مقابل <em>Full-Site Restyle</em> مع استخراج أوتوماتيكي لـ 5 ألوان من الصورة). وعداد التعديلات الفوق ولا واضح وقابل للكليك باش تشوف وتوصل لأي تعديل.',
+      v21_title: 'تحصين الأمان والهندسة + صفحة هبوط Mobile-First',
+      v21_lead: 'من بعد تدقيق هندسي وأمني شامل، النسخة v2.1 سدات Shadow DOM، حسّنات دقة التصدير وUndo، وزادت التحميل المباشر بضغطة وحدة.',
+      v21_list: '<li><strong>Shadow DOM مغلق</strong> — حماية الملاحظات والنسخ من سكريبتات الصفحة.</li><li><strong>ثبات الهوية وحفظ HTML</strong> — التعديل على النص كيحافظ على <code>&lt;a&gt;</code> و <code>&lt;strong&gt;</code> حتى فـ Undo.</li><li><strong>وضع الخصوصية (Privacy mode)</strong> — إخفاء النص الأصلي وحماية ضد prompt-injection.</li><li><strong>توافق التوزيع</strong> — ZIP Claude فـ <code>m84-patch/</code>، اختصار <code>Alt+Shift+M</code>، أيقونة <strong>M</strong> البيضاء الموحدة، ورسالة <em>خدام غير فالبيسي</em> فالموبايل.</li>',
+      v20_title: 'الإطلاق الأول Open Source (رخصة MIT)',
+      v20_lead: 'أول نسخة عامة من M84 Patch كإضافة Chrome MV3 و AI Skill بلا اعتماديات خارجية.',
+      v20_list: '<li><strong>محرر بصري وسط Shadow DOM</strong> فوق <code>localhost</code> والمواقع اللايف.</li><li><strong>قراءة أوتوماتيكية لـ <code>:root</code></strong> وترتيب DOM.</li><li><strong>تصدير <code># Visual UI Patch</code></strong> متوافق مع كاع أدوات الذكاء الاصطناعي.</li>',
+      ft_mit: 'مفتوح المصدر (MIT)',
+      ft_right: 'من تطوير <a href="https://moslih84.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#5cb8ff;font-weight:600" class="ltr">Moslih84</a> · <a href="./index.html" style="color:var(--text)">الرئيسية</a> · <a href="https://github.com/moslihayoub/M84-Patch" target="_blank" rel="noopener noreferrer" style="color:var(--text)" class="ltr">GitHub</a> · <a href="./demo.html" style="color:var(--text)">جرب لايف</a>'
+    };
+
+    const EN_CACHE = {};
+    document.querySelectorAll('[data-i18n]').forEach(el => { EN_CACHE[el.dataset.i18n] = el.innerHTML; });
+    function setLang(lang, persist = false) {
+      const isAr = lang === 'ar-MA';
+      document.documentElement.lang = isAr ? 'ar-MA' : 'en';
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        el.innerHTML = isAr && DARIJA[k] ? DARIJA[k] : EN_CACHE[k];
+      });
+      document.querySelectorAll('.lang-sw button').forEach(b => b.classList.toggle('act', b.dataset.lang === (isAr ? 'ar-MA' : 'en')));
+      if (persist) { try { localStorage.setItem('m84-lp-lang', isAr ? 'ar-MA' : 'en'); } catch (_) {} }
+    }
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem('m84-lp-lang'); } catch (_) {}
+      if (saved === 'en' || saved === 'ar-MA') return setLang(saved, false);
+      const langs = (navigator.languages || [navigator.language || 'en']).map(l => String(l).toLowerCase());
+      setLang(langs.some(l => l === 'ar' || l.startsWith('ar-')) ? 'ar-MA' : 'en', false);
+    })();
+    document.querySelectorAll('.lang-sw button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang, true)));
+
+    const lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
+    document.querySelectorAll('[data-zoom]').forEach(img => img.addEventListener('click', () => { lbImg.src = img.src; lb.classList.add('show'); }));
+    lb.addEventListener('click', () => lb.classList.remove('show'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('show'); });
+  </script>
+</body>
+</html>

@@ -8,7 +8,9 @@ const targetSel = (st, el) => {
 
 export function generatePatchPrompt(st, freeNote = '', opts = {}) {
   const { omitOriginalText = false } = opts;
-  const rawTitle = (document.title || location.pathname || 'UI Page').replace(/[\r\n]+/g, ' ').slice(0, 120);
+  const rawTitle = omitOriginalText
+    ? '<redacted>'
+    : (document.title || location.pathname || 'UI Page').replace(/[\r\n]+/g, ' ').slice(0, 120);
   const out = [
     `# Visual UI Patch`,
     '',
@@ -20,7 +22,21 @@ export function generatePatchPrompt(st, freeNote = '', opts = {}) {
 
   const note = freeNote.trim();
   if (note) {
-    out.push('## Design Intent', note, '');
+    out.push('## Global Instructions', note, '');
+  }
+
+  if (st.designMdApplied) {
+    out.push('## DESIGN.md Spec (Applied Live to :root)');
+    const p = st.designMdApplied.parsed;
+    if (p.vars.length) {
+      p.vars.forEach(v => out.push(`- \`${v.n}\`: ${v.v}`));
+    }
+    if (p.semantic && Object.keys(p.semantic).length) {
+      Object.entries(p.semantic).forEach(([k, v]) => out.push(`- Semantic \`${k}\`: ${v}`));
+    }
+    if (p.font) out.push(`- Primary font-family: \`${p.font}\``);
+    if (p.radius) out.push(`- Default radius: \`${p.radius}\``);
+    out.push('', '```markdown', st.designMdApplied.raw.slice(0, 1500), '```', '');
   }
 
   if (st.styleDiffs.size) {
@@ -28,13 +44,56 @@ export function generatePatchPrompt(st, freeNote = '', opts = {}) {
     st.styleDiffs.forEach((ps, el) => {
       const entries = Object.entries(ps);
       if (!entries.length) return;
-      lines.push(`- \`${targetSel(st, el)}\``);
+      const bpos = st.borderPos?.get(el);
+      lines.push(`- \`${targetSel(st, el)}\`${bpos ? ` (border placement: ${bpos})` : ''}`);
       entries.forEach(([prop, diff]) => {
         const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
         lines.push(`  - ${cssProp}: ${sanitizeCssUrls(diff.b)} → ${sanitizeCssUrls(diff.a)}`);
       });
     });
     if (lines.length) out.push('## Styles', ...lines, '');
+  }
+
+  if (st.stateDiffs?.size) {
+    const lines = [];
+    st.stateDiffs.forEach((statesObj, el) => {
+      const sel = targetSel(st, el);
+      ['hover', 'focus'].forEach(sn => {
+        const entries = Object.entries(statesObj[sn] || {});
+        if (!entries.length) return;
+        lines.push(`- \`${sel}:${sn}\``);
+        entries.forEach(([prop, diff]) => {
+          const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+          lines.push(`  - ${cssProp}: ${sanitizeCssUrls(diff.b)} → ${sanitizeCssUrls(diff.a)}`);
+        });
+      });
+    });
+    if (lines.length) out.push('## Interactive States (:hover / :focus)', ...lines, '');
+  }
+
+  if (st.darkIncludeInPatch || st.darkDiffs?.size) {
+    out.push('## Dark Mode Theme & Overrides (`.dark` / `@media (prefers-color-scheme: dark)`)');
+    out.push('- Implement full Dark Mode support using semantic `:root` tokens (`--bg: #09090b`, `--surface: #141419`, `--text: #f4f4f5`, `--muted: #a1a1aa`, `--border: #27272f`) while preserving brand accents and media.');
+    if (st.darkDiffs?.size) {
+      st.darkDiffs.forEach((ps, el) => {
+        const entries = Object.entries(ps);
+        if (!entries.length) return;
+        out.push(`- Dark override on \`${targetSel(st, el)}\``);
+        entries.forEach(([prop, diff]) => {
+          const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+          out.push(`  - ${cssProp}: ${sanitizeCssUrls(diff.b)} → ${sanitizeCssUrls(diff.a)}`);
+        });
+      });
+    }
+    out.push('');
+  }
+
+  if (st.grid?.includeInPatch) {
+    out.push(
+      '## Layout Grid System',
+      `- Align page layout to **${st.grid.cols} columns** (\`preset: ${st.grid.preset}\`, \`gutter: ${st.grid.gutter}px\`, \`margin: ${st.grid.margin}px\`, \`max-width: ${st.grid.maxWidth}px\`).`,
+      ''
+    );
   }
 
   if (st.textDiffs.size) {
@@ -64,7 +123,9 @@ export function generatePatchPrompt(st, freeNote = '', opts = {}) {
   if (st.masks.size || activeShapes.length) {
     out.push('## Shapes & Masks (Guide / Real)');
     st.masks.forEach((m, el) => {
-      out.push(`- [Real · Mask ${m.name}] on \`${targetSel(st, el)}\`: \`clip-path: ${m.clipPath}\` (adapt responsively)`);
+      const raw = m.rawClip || m.clipPath;
+      const roundNote = m.round ? ` with ${m.round}% rounded smooth corners (use responsive SVG \`<clipPath clipPathUnits="objectBoundingBox">\` / smooth bezier curves)` : ' (adapt responsively)';
+      out.push(`- [Real · Mask ${m.name}] on \`${targetSel(st, el)}\`: \`clip-path: ${raw}\`${roundNote}`);
     });
     activeShapes.forEach((sh, idx) => {
       const roleTag = sh.role === 'real' ? 'Real' : 'Guide';
@@ -76,15 +137,79 @@ export function generatePatchPrompt(st, freeNote = '', opts = {}) {
     out.push('');
   }
 
+  if (st.bgMedia?.size) {
+    out.push('## Background Media (Image / Video — Component-Scoped ONLY)');
+    st.bgMedia.forEach((m, el) => {
+      const sel = targetSel(st, el);
+      const ovPct = Math.round((m.overlay || 0) * 100);
+      if (m.kind === 'image') {
+        const srcSpec = m.exportMode === 'placeholder' || m.url.startsWith('data:') || m.url.startsWith('blob:')
+          ? 'use a clean asset placeholder (`TODO: replace with user background image`) on this component ONLY'
+          : `use exact URL \`${m.url}\` on this component ONLY`;
+        out.push(`- [BG Image] on \`${sel}\`: ${srcSpec} · \`background-size: ${m.size}\`, \`background-position: ${m.pos}\`${ovPct ? `, dark readability overlay \`rgba(0,0,0,${m.overlay.toFixed(2)})\` (${ovPct}%)` : ''}.`);
+      } else {
+        const srcSpec = m.url && m.exportMode !== 'placeholder' && !m.url.startsWith('blob:')
+          ? `\`<video autoplay muted loop playsinline src="${m.url}">\``
+          : (m.url ? '`<video autoplay muted loop playsinline>` slot (`TODO: replace with user video asset`)' : `ambient animated CSS/WebGL mesh background (\`${m.preset}\`)`);
+        out.push(`- [BG Video] on \`${sel}\`: render ${srcSpec} strictly behind this component's content (\`position: relative; overflow: hidden;\`, children \`z-index: 1\`), dark overlay ${ovPct}%${m.blur ? `, blur ${m.blur}px` : ''}, with \`@media (prefers-reduced-motion: reduce)\` static poster fallback.`);
+      }
+    });
+    out.push('');
+  }
+
+  if (st.blockSwaps?.size) {
+    out.push('## Structural Block Swaps (Keep Existing Real Content & Design System)');
+    st.blockSwaps.forEach((b, el) => {
+      out.push(`- [${b.cat} → **${b.name}**] on \`${targetSel(st, el)}\`: restructure this section's layout architecture to **${b.name}** (${b.desc}) while strictly preserving all real copy, media, and existing \`:root\` design tokens.`);
+    });
+    out.push('');
+  }
+
+  if (st.motionBlocks?.size) {
+    out.push('## Motion & Animations (respect `@media (prefers-reduced-motion: reduce)`)');
+    st.motionBlocks.forEach((m, el) => {
+      out.push(`- \`${targetSel(st, el)}\`: **${m.name}** (\`${m.preset}\`, category: \`${m.cat || 'Entrance'}\`, trigger: \`${m.trigger}\`, ${m.duration}ms, \`${m.easing}\`) — ${m.spec}`);
+    });
+    out.push('');
+  }
+
+  if (st.a11yIncludeInPatch && st.a11yReport?.issues?.length) {
+    out.push(`## Accessibility Fixes (WCAG 2.1 AA · Score: ${st.a11yReport.score}% · Scope: ${st.a11yScope})`);
+    st.a11yReport.issues.forEach((iss, i) => {
+      const target = iss.el ? ` on \`${targetSel(st, iss.el)}\`` : '';
+      const fixHint = iss.fixColor ? ` (suggested contrast-safe text color: \`${iss.fixColor}\`)` : '';
+      const titleSafe = omitOriginalText ? iss.rule : iss.title;
+      out.push(`- #${i + 1} [${iss.rule} · ${iss.severity.toUpperCase()}]${target}: ${titleSafe} — ${iss.detail}${fixHint}`);
+    });
+    out.push('');
+  }
+
   if (st.codeBlocks.size) {
-    out.push('## Code { } Snippets (use :root tokens & respect prefers-reduced-motion)');
+    out.push('## Custom Scoped CSS (use :root tokens)');
     st.codeBlocks.forEach((entry, el) => {
       out.push(`- \`${targetSel(st, el)}\``);
       if (entry.css.trim()) {
         out.push('  ```css', ...entry.css.trim().split('\n').map(l => '  ' + l), '  ```');
       }
-      if (entry.js.trim()) {
+      if (entry.js?.trim()) {
         out.push('  ```js', ...entry.js.trim().split('\n').map(l => '  ' + l), '  ```');
+      }
+    });
+    out.push('');
+  }
+
+  const activeRefs = (st.styleRefs || []).filter(r => r.active);
+  let imgIdx = 0;
+  if (activeRefs.length) {
+    out.push('## Style References');
+    activeRefs.forEach((r, idx) => {
+      const imgTag = r.img ? ` [reference image #${++imgIdx}]` : '';
+      const urlTag = r.url ? ` · Reference URL: ${r.url}` : '';
+      const palTag = r.extractedColors?.length ? ` · Extracted palette: ${r.extractedColors.join(', ')}` : '';
+      if (r.scope === 'section') {
+        out.push(`- #${idx + 1} [Section Layout Reference — KEEP EXISTING DESIGN SYSTEM] on \`${r.sel}\`: adapt ONLY the section architecture/layout to match the reference while strictly preserving the site's current \`:root\` colors, typography, and tokens.${urlTag}${imgTag}${r.note ? ' — ' + r.note : ''}`);
+      } else {
+        out.push(`- #${idx + 1} [Full-Site Style Direction / Restyle]: re-theme the site's visual system (\`:root\` palette, surfaces, typography, hierarchy) inspired by this reference.${urlTag}${palTag}${imgTag}${r.note ? ' — ' + r.note : ''}`);
       }
     });
     out.push('');
@@ -93,7 +218,6 @@ export function generatePatchPrompt(st, freeNote = '', opts = {}) {
   const activePins = st.pins.filter(p => p.active);
   if (activePins.length) {
     out.push('## Annotations (Element / Zone)');
-    let imgIdx = 0;
     activePins.forEach((p, i) => {
       const imgRefs = p.imgs.map(() => ` [attached image #${++imgIdx}]`).join('');
       const target = p.group ? `zone (${p.group.length} elements) \`${p.s}\`` : `\`${p.s}\``;

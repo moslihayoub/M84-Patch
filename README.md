@@ -2,9 +2,9 @@
 
 > **Open-Source Visual UI Editor & AI Patch Engine for Product Designers, UX/UI Designers & Vibecoders** — *Point. Tweak. Copy `# Visual UI Patch`. Zero inline CSS.*
 >
-> **Live Site**: [m84patch.vercel.app](https://m84patch.vercel.app) · **Live Playground**: [m84patch.vercel.app/demo](https://m84patch.vercel.app/demo) · **License**: MIT · **Created by**: [Moslih84](https://moslih84.vercel.app)
+> **Live Site**: [m84patch.vercel.app](https://m84patch.vercel.app) · **Changelog**: [m84patch.vercel.app/changelog](https://m84patch.vercel.app/changelog) · **Live Playground**: [m84patch.vercel.app/demo](https://m84patch.vercel.app/demo) · **License**: MIT · **Created by**: [Moslih84](https://moslih84.vercel.app)
 
-![M84 Patch Preview](docs/assets/step-2-inspect.png)
+![M84 Patch v3.2 Designer Studio](docs/assets/linkedin-v3-2-release.jpg)
 
 ---
 
@@ -26,17 +26,16 @@ Describing visual UI tweaks in plain text to an LLM (*"nudge this button up, add
 
 ---
 
-## Key Features (v2.0)
+## Key Features (v3.2 — Designer Studio)
 
 | Category | Capabilities |
 | :--- | :--- |
-| **Shadow DOM Isolation** | Editor UI never collides with Tailwind, Next.js, or production stylesheets. |
-| **Inspection & Layout** | Visual picking, DOM navigation (`Parent / Child / ← / →`), aspect-ratio lock, numeric scrub (`Shift = ×10`), DOM reordering (`Before/After`, `Reverse`, `Alt+Arrows`). |
-| **`:root` Tokens & Gradients** | Auto-reads `:root` CSS variables as clickable swatches + custom solid/gradient fills (background & text) saved locally. |
-| **Shapes & Masks (`S`)** | 9 responsive `%` `clip-path` presets (`Bottom Arc`, `Diagonal`, `Chevron`, `Circle`, `Pill`, `Hexagon`, `Diamond`, `Bevel`, `Blob`) + drawn shapes (`Frame`, `Arrow`, `Line`, `Ellipse`) with **`Guide` / `Real`** toggle. |
-| **Code Block `{ }`** | Live element-scoped CSS + JS/Animation spec exported with `prefers-reduced-motion` reminder (zero `eval`, 100% MV3 & CSP compliant). |
-| **Annotations & Zones (`C` / `Z`)** | Element-anchored notes or multi-element lasso `Zone (Z)` notes, with clipboard image paste (`Ctrl+V`). |
-| **Preview & Transactional Undo** | Preview mode (`P` or hold `Space`) to test links/hovers without closing the editor; transactional `Ctrl+Z` / `Ctrl+Shift+Z` across all actions. |
+| **Shadow DOM Isolation** | Closed Shadow DOM (`mode: 'closed'`) — editor UI never collides with Tailwind, Next.js, or production stylesheets. |
+| **Floating Figma Fill & Gradient Studio** | Draggable studio outside the panel with `Custom | Libraries` (Grid/List), Solid, Linear/Radial/Conic gradients (3 stops, movable radial center `cx/cy`, unlimited spread `12%–250%`, on-canvas vector handles), BG Image & BG Video (`prefers-reduced-motion`). |
+| **10 Visual Blocks & Live Loaders** | Re-architect `Hero`, `Navbar` (`Floating Pill`!), `Features`, `Pricing`, `Loaders` (5 live animated Skeleton/Spinner/Dots/Shimmer previews), `Testimonials`, `Stats`, `FAQ`, `CTA`, and `Footer` while keeping your real content & Design System. |
+| **Layout Grid (12 / 8 / 4) & Auto Dark Mode** | Interactive column grid overlay (`G`) with vertical drag scrubbing + Dark Mode Studio (`D`) with live preview toggle (hide visually while keeping in exported Patch) & separate dark element overrides. |
+| **Sticky WCAG 2.1 AA Validator + Fix All** | Real-time contrast math (gradient-aware!), touch target, `img[alt]`, labels & heading hierarchy audit on Selected Section or Full Page + 1-click batch **`Fix All Contrast Issues`**. |
+| **Layers, `:hover/:focus`, Shapes & Motion** | Searchable Figma Layers tree, live `:hover`/`:focus` editing, 13 responsive `%` masks + rounded SVG `Blob` + Pen Polygon tool + Favorites (max 5), Motion Studio, Custom Scoped CSS chips, `DESIGN.md` live theme applicator & Privacy Mode export. |
 
 ---
 

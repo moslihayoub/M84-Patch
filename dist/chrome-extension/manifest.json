@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "M84 Patch — Visual UI Patcher",
-  "version": "2.1.0",
+  "version": "3.2.0",
   "description": "Open-source Visual UI Editor (Shadow DOM) by Moslih84. Tweak any site and export clean # Visual UI Patch prompts for all AI tools.",
   "permissions": ["activeTab", "scripting"],
   "action": {

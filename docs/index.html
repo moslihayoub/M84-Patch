@@ -22,6 +22,9 @@
   <meta name="twitter:title" content="M84 Patch — Open-Source Visual UI Patcher by Moslih84">
   <meta name="twitter:description" content="Visually tweak localhost or live sites and export a clean # Visual UI Patch for GPT, Claude, Antigravity, Cursor & all AI tools.">
   <meta name="twitter:image" content="https://m84patch.vercel.app/assets/linkedin-launch.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -57,12 +60,13 @@
     body {
       margin: 0;
       overflow-x: clip;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: 'Funnel Display', Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
     }
+    button, input, textarea, select { font-family: inherit; }
     html[dir="rtl"] body {
       font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
       line-height: 1.8;
@@ -422,15 +426,16 @@
   <header class="nav">
     <div class="container nav-inner">
       <a class="brand" href="#">
-        <span class="brand-badge">M</span>
+        <span class="brand-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4l14 6.5-6 2.5-2.5 7z"/></svg></span>
         <span class="ltr">M84 Patch</span>
       </a>
       <nav class="nav-links">
+        <a href="#whats-new" data-i18n="nav_new">What’s New</a>
         <a href="#why" data-i18n="nav_why">Why</a>
         <a href="#steps" data-i18n="nav_steps">Steps</a>
         <a href="#features" data-i18n="nav_features">Features</a>
-        <a href="#opensource" data-i18n="nav_github">GitHub</a>
         <a href="#install" data-i18n="nav_install">Install</a>
+        <a href="./changelog.html" data-i18n="nav_cl">Changelog</a>
       </nav>
       <div class="nav-cta">
         <div class="lang-sw" role="group" aria-label="Language switcher">
@@ -454,7 +459,7 @@
   <aside class="drawer" id="mobile-drawer" aria-hidden="true" aria-label="Mobile menu">
     <div class="drawer-head">
       <a class="brand" href="#">
-        <span class="brand-badge">M</span>
+        <span class="brand-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4l14 6.5-6 2.5-2.5 7z"/></svg></span>
         <span class="ltr">M84 Patch</span>
       </a>
       <button type="button" class="drawer-close" id="drawer-close" aria-label="Close menu">&times;</button>
@@ -467,11 +472,12 @@
       </div>
     </div>
     <nav class="drawer-nav">
+      <a href="#whats-new" data-i18n="nav_new">What’s New</a>
       <a href="#why" data-i18n="nav_why">Why</a>
       <a href="#steps" data-i18n="nav_steps">Steps</a>
       <a href="#features" data-i18n="nav_features">Features</a>
-      <a href="#opensource" data-i18n="nav_github">GitHub</a>
       <a href="#install" data-i18n="nav_install">Install</a>
+      <a href="./changelog.html" data-i18n="nav_cl">Changelog</a>
     </nav>
     <div class="drawer-actions">
       <a class="btn btn-primary" href="./demo.html" data-i18n="nav_play_btn">Live Playground</a>
@@ -504,6 +510,35 @@
           <span class="url-pill">localhost:3000 · M84 Patch active (Alt+E)</span>
         </div>
         <img src="assets/step-2-inspect.png" alt="M84 Patch visual UI editor inspecting a web page with :root tokens" data-zoom>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="whats-new" style="padding:56px 0">
+    <div class="container">
+      <div class="card highlight" style="padding:28px;border-radius:20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+          <div>
+            <span class="tag good" style="margin-bottom:8px" data-i18n="wn_tag">NEW · v3.2.0 Designer Studio · 2026-11-29</span>
+            <h2 style="margin:0 0 6px;font-size:clamp(22px,3vw,30px)" data-i18n="wn_title">What’s New in M84 Patch v3.2</h2>
+            <p style="margin:0;color:var(--muted);font-size:15px" data-i18n="wn_sub">Floating Figma Fill Studio, 10 Visual Blocks &amp; Loaders, Layout Grid 12/8/4, Dark Mode Studio &amp; live WCAG 2.1 AA Validator.</p>
+          </div>
+          <a class="btn btn-primary" href="./changelog.html" data-i18n="wn_cta">View Full Changelog &amp; Screenshots →</a>
+        </div>
+        <div class="bento" style="gap:14px">
+          <div class="card" style="padding:16px;background:rgba(9,9,11,.55)">
+            <strong style="font-size:14px;color:#7dd3fc" data-i18n="wn_1_t">Floating Figma Fill &amp; Radial Studio</strong>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted)" data-i18n="wn_1_d">Draggable color studio outside the panel with Solid, Linear/Radial/Conic (movable center + free spread), BG Image/Video &amp; Grid/List Libraries.</p>
+          </div>
+          <div class="card" style="padding:16px;background:rgba(9,9,11,.55)">
+            <strong style="font-size:14px;color:#7dd3fc" data-i18n="wn_2_t">10 Visual Blocks &amp; Live Loaders</strong>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted)" data-i18n="wn_2_d">Swap Hero, Navbar (Floating Pill!), Features, Pricing, Testimonials, FAQ &amp; animated Skeleton/Spinner Loaders live while keeping your real content.</p>
+          </div>
+          <div class="card" style="padding:16px;background:rgba(9,9,11,.55)">
+            <strong style="font-size:14px;color:#7dd3fc" data-i18n="wn_3_t">Grid 12/8/4, Dark Mode &amp; WCAG Fix All</strong>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted)" data-i18n="wn_3_d">Scrubbable Layout Grid, hide-but-keep Dark Mode Studio, sticky WCAG 2.1 AA dashboard with 1-click Fix All &amp; universal Toggle Switches.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -726,7 +761,7 @@
               <span class="install-step-badge">3</span>
               <h4 data-i18n="iv3_t">Click "Load unpacked" &amp; select folder</h4>
             </div>
-            <p data-i18n="iv3_d">Select the extracted <code>m84-patch-chrome-extension/</code> folder. M84 Patch v2.0.0 appears immediately enabled.</p>
+            <p data-i18n="iv3_d">Select the extracted <code>m84-patch-chrome-extension/</code> folder. M84 Patch v3.2.0 appears immediately enabled.</p>
           </div>
         </article>
         <article class="install-step-card">
@@ -764,8 +799,8 @@
 
   <footer>
     <div class="container foot-inner">
-      <span><strong class="ltr">M84 Patch</strong> v2.1.0 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
-      <span data-i18n="ft_right">Created by <a href="https://moslih84.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#5cb8ff;font-weight:600">Moslih84</a> · <a href="https://github.com/moslihayoub/M84-Patch" target="_blank" rel="noopener noreferrer" style="color:var(--text)">GitHub</a> · <a href="./demo.html" style="color:var(--text)">Live Playground</a></span>
+      <span><strong class="ltr">M84 Patch</strong> v3.2.0 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
+      <span data-i18n="ft_right">Created by <a href="https://moslih84.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#5cb8ff;font-weight:600">Moslih84</a> · <a href="./changelog.html" style="color:var(--text)">Changelog</a> · <a href="https://github.com/moslihayoub/M84-Patch" target="_blank" rel="noopener noreferrer" style="color:var(--text)">GitHub</a> · <a href="./demo.html" style="color:var(--text)">Live Playground</a></span>
     </div>
   </footer>
 
@@ -780,14 +815,26 @@
   </div>
   <script>
     const DARIJA = {
+      nav_new: 'الجديد',
       nav_why: 'علاش',
       nav_steps: 'المراحل',
       nav_features: 'المميزات',
       nav_github: 'GitHub',
       nav_install: 'التثبيت',
+      nav_cl: 'التحديثات',
       nav_gh_btn: 'GitHub ↗',
       nav_play_btn: 'جرب لايف',
       dr_lang: 'اللغة',
+      wn_tag: 'جديد · v3.2.0 Designer Studio · 2026-11-29',
+      wn_title: 'شنو الجديد فـ M84 Patch v3.2',
+      wn_sub: 'ستوديو ألوان عائم بحال Figma، 10 بلوكات بصرية و Loaders، شبكة 12/8/4، Dark Mode ومدقق WCAG 2.1 AA.',
+      wn_cta: 'شوف سجل التحديثات والصور كاملة ←',
+      wn_1_t: 'ستوديو ألوان وتدرجات عائم بحال Figma',
+      wn_1_d: 'نافذة عائمة خارج البانيل بـ Solid، تدرجات Radial بمركز وحجم حرين، خلفية Image/Video ومكتبة Grid/List.',
+      wn_2_t: '10 بلوكات بصرية + Loaders متحركة',
+      wn_2_d: 'بدل Hero و Navbar (Floating Pill!) و Features و Pricing و Testimonials و Skeleton/Spinner Loaders مع الحفاظ على المحتوى ديالك.',
+      wn_3_t: 'شبكة 12/8/4، Dark Mode و WCAG Fix All',
+      wn_3_d: 'شبكة Layout قابلة للجر، ستوديو Dark Mode (خبيه وبقى فالباتش)، لوحة WCAG 2.1 AA ثابتة مع Fix All وأزرار Toggle.',
       hero_eyebrow: 'أداة Open Source · رخصة MIT · إضافة Chrome MV3 و Skill للذكاء الاصطناعي',
       hero_title: 'محرر UI بصري بحال <span>Figma</span> كيهضر مع كاع أدوات الذكاء الاصطناعي.',
       hero_sub: 'مصاوب لـ <strong class="ltr">Product Designers</strong> و <strong class="ltr">UX/UI Designers</strong> و <strong class="ltr">Vibecoders</strong> : عدل أي موقع على <code>localhost</code> أولا أونلاين بصرياً وكوبي <code style="white-space:nowrap"># Visual UI Patch</code> نقي — خدام مع <strong>كاع أدوات AI</strong> <span class="ltr">(ChatGPT / GPT, Claude, Antigravity, Cursor, Windsurf, Copilot, Gemini, v0, Bolt, Lovable…)</span>',
@@ -856,7 +903,7 @@
       iv2_t: 'حل <code>chrome://extensions</code> وفعل <span class="ltr">Developer mode</span>',
       iv2_d: 'كتب <code>chrome://extensions</code> فـ شريط العنوان وشعل الزر ديال <strong class="ltr">Developer mode</strong> الفوق على اليمين.',
       iv3_t: 'كليكي على <span class="ltr">"Load unpacked"</span> واختار الدوسي',
-      iv3_d: 'اختار الدوسي <code>m84-patch-chrome-extension/</code> اللي فكيتي، وغادي تبان <span class="ltr">M84 Patch v2.1.0</span> خدامة مباشرة.',
+      iv3_d: 'اختار الدوسي <code>m84-patch-chrome-extension/</code> اللي فكيتي، وغادي تبان <span class="ltr">M84 Patch v3.2.0</span> خدامة مباشرة.',
       iv4_t: 'ثبت الأيقونة وورك على <code>Alt+Shift+M</code>',
       iv4_d: 'ثبت أيقونة <strong class="ltr">M84 Patch</strong> فـ شريط المتصفح وورك على <code>Alt+Shift+M</code> فوق أي <code>localhost</code> أولا موقع لايف.',
       au_eyebrow: 'Open Source · مجتمع Product و UX/UI',
