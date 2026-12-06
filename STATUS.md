@@ -1,6 +1,6 @@
 # M84 Patch — Project Status
 
-> **Dernière mise à jour** : 2026-12-06 01:06 UTC
+> **Dernière mise à jour** : 2026-12-06 01:31 UTC
 > **Version** : `v2.1` (*Swift & Master Studio* · Open Source · Licence MIT)
 > **Règle de Versioning Officielle** : `v<Big>.<Small>` — Small update : `.1` → `.9` (après `.9` passe automatiquement à `v<Big+1>.1`) ; Big update sur demande : passe directement à `v<Big+1>.1`.
 > **Auteur** : [Moslih84](https://moslih84.vercel.app)
