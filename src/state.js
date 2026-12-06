@@ -3,11 +3,16 @@ import {
   getFriendlyName,
   readRootTokens,
   normalizeColor,
+  parseShadow,
+  hexToRgba,
   isApexNode,
   parseDesignMd,
+  contrastTextFor,
+  resolveAndLoadGoogleFont,
   polygonToRoundedSvgPath,
   runWcagAudit,
   MOTION_PRESETS,
+  GRID_PRESETS,
   THEME_PALETTES,
   VIDEO_BG_PRESETS
 } from './utils.js';
@@ -66,6 +71,14 @@ export function createState() {
   darkStyleEl.setAttribute('data-apexui-dark', '');
   document.head.appendChild(darkStyleEl);
 
+  const syncStyleEl = document.createElement('style');
+  syncStyleEl.setAttribute('data-apexui-sync', '');
+  document.head.appendChild(syncStyleEl);
+
+  const simpleStyleEl = document.createElement('style');
+  simpleStyleEl.setAttribute('data-apexui-simple', '');
+  document.head.appendChild(simpleStyleEl);
+
   const clipsSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   clipsSvg.setAttribute('data-apexui', '');
   clipsSvg.setAttribute('data-apexui-clips', '');
@@ -91,17 +104,36 @@ export function createState() {
     lock: false,
     hideOutline: false,
     panelTab: 'design', // design | blocks | layers
+    uiMode: 'pro', // simple | pro (Designer)
+    simple: {
+      brandColor: '',
+      radius: '', // '' | sharp | balanced | soft | pill
+      density: '', // '' | compact | normal | airy
+      font: '',
+      headingScale: 100,
+      bodyScale: 100
+    },
+    designView: 'list', // list | grid (2-col visual launcher in Design tab)
+    designFilter: '',
+    activeGridSec: null,
     blockCat: 'Hero',
+    blockMode: 'replace', // replace | insert
+    blockKeepContent: true,
+    viewport: { mode: 'desktop', landscape: false }, // desktop | tablet | mobile
     libView: 'grid', // grid | list
     layerFilter: '',
     collapsedLayers: new WeakSet(),
     activeState: 'default', // default | hover | focus
-    shut: new Set(['Effects', 'Motion & Code', 'Style Reference', 'Accessibility (WCAG)', 'Layer']),
+    shut: new Set(['Selected Element', 'Alignment', 'Effects', 'Motion & Code', 'Style Reference', 'Accessibility (WCAG)', 'Layout Grid', 'Theme (Light / Dark)', 'Design Styles', 'Layer']),
+    fxOpen: new Set(['sh']),
+    syncSameType: false,
+    spacingHighlight: null, // { prop, side } for clean live padding/margin bands (PJ 1 & PJ 8)
     cgx: new Set(),
     cpop: null, // { prop, tab:'custom'|'libraries', mode:'solid'|'grad'|'image'|'video', ... }
     shPop: false,
     openDropdown: null,
     livePreviewCss: '',
+    fillTab: 'fill', // fill | border
     codeTab: 'presets',
     motionCat: 'All',
     motionEngine: 'css', // css | gsap | framer
@@ -116,7 +148,7 @@ export function createState() {
     a11yReport: null,
     refScope: 'section',
     refTab: 'image',
-    refDraft: { url: '', note: '', img: '', extractedColors: [], designMd: '' },
+    refDraft: { url: '', note: '', img: '', extractedColors: [], designMd: '', styleRadius: 'soft', styleSurface: 'elevated' },
     designMdApplied: null,
     maskDepth: 12,
     radiusUnit: 'px',
@@ -263,6 +295,38 @@ export function createState() {
     syncStatePreviewAttr();
     const chunks = [];
 
+    // 0. Mirror EXISTING stylesheet :hover / :focus rules live when inspecting a state (PJ 6!)
+    if (st.on && st.sel && st.activeState !== 'default' && document.contains(st.sel)) {
+      const id = ensureApexId(st.sel);
+      const stateName = st.activeState;
+      const stateRe = stateName === 'focus' ? /:(?:focus-visible|focus-within|focus)\b/g : /:hover\b/g;
+      const matchedDecls = [];
+      for (const sheet of document.styleSheets) {
+        let rules;
+        try { rules = sheet.cssRules; } catch (_) { continue; }
+        if (!rules) continue;
+        for (const r of rules) {
+          if (r.type !== 1 || !r.selectorText || !stateRe.test(r.selectorText)) continue;
+          stateRe.lastIndex = 0;
+          const parts = r.selectorText.split(',');
+          for (const part of parts) {
+            if (!stateRe.test(part)) continue;
+            stateRe.lastIndex = 0;
+            const baseSel = part.replace(stateRe, '').trim();
+            if (!baseSel || baseSel.includes('data-apex-state-preview')) continue;
+            try {
+              if (st.sel.matches(baseSel) && r.style?.cssText) {
+                matchedDecls.push(r.style.cssText);
+              }
+            } catch (_) {}
+          }
+        }
+      }
+      if (matchedDecls.length) {
+        chunks.push(`[data-apex-id="${id}"][data-apex-state-preview="${stateName}"] { ${matchedDecls.join(' ')} }`);
+      }
+    }
+
     // 1. Interactive states (:hover / :focus) — works live while editing AND on real mouse hover!
     st.stateDiffs.forEach((statesObj, el) => {
       const id = ensureApexId(el);
@@ -312,6 +376,123 @@ export function createState() {
 
     liveStyleEl.textContent = chunks.join('\n');
     syncDarkCss();
+    syncSameTypeCss();
+    syncSimpleCss();
+  };
+
+  // Simple Mode Global Stylesheet (Smart Optical Radius + Brand Color + Typography Scale + Density)
+  const SMART_RADIUS_SCALES = {
+    sharp: { btn: '2px', card: '4px', media: '2px', pill: '4px' },
+    balanced: { btn: '8px', card: '14px', media: '10px', pill: '999px' },
+    soft: { btn: '12px', card: '20px', media: '14px', pill: '999px' },
+    pill: { btn: '9999px', card: '26px', media: '18px', pill: '9999px' }
+  };
+  const DENSITY_SCALES = {
+    compact: { sec: '36px 0', card: '16px', gap: '14px' },
+    normal: { sec: '64px 0', card: '24px', gap: '22px' },
+    airy: { sec: '96px 0', card: '34px', gap: '32px' }
+  };
+  const hasSimpleChanges = () => {
+    const s = st.simple;
+    return !!(s.brandColor || s.radius || s.density || s.font || s.headingScale !== 100 || s.bodyScale !== 100);
+  };
+  const syncSimpleCss = () => {
+    const s = st.simple;
+    if (!hasSimpleChanges()) {
+      simpleStyleEl.textContent = '';
+      return;
+    }
+    const rules = [];
+    if (s.brandColor && /^#[0-9a-f]{6}$/i.test(s.brandColor)) {
+      const ink = contrastTextFor(s.brandColor);
+      rules.push(`.btn-primary:not(#apexui-host *), button.primary:not(#apexui-host *), a.primary:not(#apexui-host *), .btn:not(#apexui-host *):not(.btn-ghost):not(.btn-secondary) { background-color: ${s.brandColor} !important; border-color: ${s.brandColor} !important; color: ${ink} !important; }`);
+      rules.push(`.plan.featured:not(#apexui-host *), .pill:not(#apexui-host *), .badge:not(#apexui-host *), .tag:not(#apexui-host *) { border-color: ${s.brandColor} !important; }`);
+      rules.push(`.pill:not(#apexui-host *), a:not(.btn):not(.logo):not(#apexui-host *):hover { color: ${s.brandColor} !important; }`);
+    }
+    if (s.radius && SMART_RADIUS_SCALES[s.radius]) {
+      const r = SMART_RADIUS_SCALES[s.radius];
+      rules.push(`button:not(#apexui-host *):not(.burger-btn), .btn:not(#apexui-host *), input:not(#apexui-host *), select:not(#apexui-host *) { border-radius: ${r.btn} !important; }`);
+      rules.push(`.card:not(#apexui-host *), .plan:not(#apexui-host *), .hero-card:not(#apexui-host *), article:not(#apexui-host *) { border-radius: ${r.card} !important; }`);
+      rules.push(`.media:not(#apexui-host *), .kpi:not(#apexui-host *), img:not(#apexui-host *) { border-radius: ${r.media} !important; }`);
+      rules.push(`.pill:not(#apexui-host *), .badge:not(#apexui-host *), .tag:not(#apexui-host *) { border-radius: ${r.pill} !important; }`);
+    }
+    if (s.density && DENSITY_SCALES[s.density]) {
+      const d = DENSITY_SCALES[s.density];
+      rules.push(`.section:not(#apexui-host *), section:not(#apexui-host *):not(.hero) { padding: ${d.sec} !important; }`);
+      rules.push(`.card:not(#apexui-host *), .plan:not(#apexui-host *), .hero-card:not(#apexui-host *) { padding: ${d.card} !important; }`);
+      rules.push(`.bento:not(#apexui-host *), .pricing:not(#apexui-host *), .kpi-grid:not(#apexui-host *) { gap: ${d.gap} !important; }`);
+    }
+    if (s.font) {
+      const resolved = resolveAndLoadGoogleFont(s.font);
+      if (resolved) {
+        rules.push(`body, h1:not(#apexui-host *), h2:not(#apexui-host *), h3:not(#apexui-host *), p:not(#apexui-host *), button:not(#apexui-host *) { font-family: ${resolved} !important; }`);
+      }
+    }
+    if (s.headingScale !== 100) {
+      const f = (s.headingScale / 100).toFixed(2);
+      rules.push(`h1:not(#apexui-host *) { font-size: calc(46px * ${f}) !important; } h2:not(#apexui-host *) { font-size: calc(30px * ${f}) !important; } h3:not(#apexui-host *) { font-size: calc(18px * ${f}) !important; }`);
+    }
+    if (s.bodyScale !== 100) {
+      const f = (s.bodyScale / 100).toFixed(2);
+      rules.push(`p:not(#apexui-host *), li:not(#apexui-host *) { font-size: calc(15.5px * ${f}) !important; }`);
+    }
+    simpleStyleEl.textContent = rules.join('\n');
+  };
+  const setSimpleProp = (key, val) => {
+    const prev = st.simple[key];
+    if (prev === val) return;
+    const apply = v => { st.simple[key] = v; syncSimpleCss(); };
+    apply(val);
+    pushOp({ undo: () => apply(prev), redo: () => apply(val) });
+    st.onChange();
+  };
+  const resetSimple = () => {
+    const prev = { ...st.simple };
+    const blank = { brandColor: '', radius: '', density: '', font: '', headingScale: 100, bodyScale: 100 };
+    const apply = obj => { Object.assign(st.simple, obj); syncSimpleCss(); };
+    apply(blank);
+    pushOp({ undo: () => apply(prev), redo: () => apply(blank) });
+    st.onChange();
+  };
+
+  // Visual Design System Sync: preview edits on ALL matching peer components without polluting exported AI prompt!
+  const SYNCABLE_PROPS = new Set([
+    'borderRadius', 'backgroundColor', 'backgroundImage', 'color',
+    'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight',
+    'borderWidth', 'borderStyle', 'borderColor', 'boxShadow',
+    'padding', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'
+  ]);
+  const getRoleSyncSelector = el => {
+    if (!el || el.nodeType !== 1) return '';
+    const tag = el.tagName.toLowerCase();
+    const clsList = [...el.classList].filter(c => c && !/^ax-/.test(c) && /^[a-zA-Z_-][a-zA-Z0-9_-]*$/.test(c));
+    const roleCls = clsList.find(c => /^(btn-primary|btn-secondary|btn|button|card|plan|badge|pill|tag|chip|nav-link|cta)/i.test(c));
+    if (roleCls) return `.${roleCls}:not(#apexui-host *)`;
+    if (/^h[1-4]$/.test(tag)) return `${tag}:not(#apexui-host *)`;
+    if (clsList.length) return `${tag}.${clsList[0]}:not(#apexui-host *)`;
+    if (tag === 'button' || tag === 'a') return `${tag}:not(#apexui-host *)`;
+    return '';
+  };
+  const syncSameTypeCss = () => {
+    if (!st.syncSameType || !st.styleDiffs.size) {
+      syncStyleEl.textContent = '';
+      return;
+    }
+    const rules = [];
+    st.styleDiffs.forEach((ps, el) => {
+      const sel = getRoleSyncSelector(el);
+      if (!sel) return;
+      const decls = [];
+      Object.entries(ps).forEach(([prop, d]) => {
+        if (!SYNCABLE_PROPS.has(prop)) return;
+        const val = el.style[prop] || d.raw || d.a;
+        if (!val || /var\(.+\)\s*\(/.test(val)) return;
+        const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+        decls.push(`${cssProp}: ${val} !important;`);
+      });
+      if (decls.length) rules.push(`${sel} { ${decls.join(' ')} }`);
+    });
+    syncStyleEl.textContent = rules.join('\n');
   };
 
   const syncDarkCss = () => {
@@ -440,6 +621,55 @@ export function createState() {
     return true;
   };
 
+  // Mask-aware Border Contour + Drop Shadow: clip-path clips border & box-shadow on the same node,
+  // so wrap with chained CSS filter: drop-shadow() for contour + drop-shadow() for shadow!
+  const syncMaskShadow = (el, overrideShadow = null) => {
+    if (!el || !el.isConnected) return;
+    const cs = getComputedStyle(el);
+    const hasMask = st.masks.has(el) || (el.style.clipPath && el.style.clipPath !== 'none') || (cs.clipPath && cs.clipPath !== 'none');
+    const shStr = overrideShadow !== null ? overrideShadow : (el.style.boxShadow || cs.boxShadow);
+    const hasSh = !!(shStr && shStr !== 'none');
+    const bw = cs.borderTopStyle !== 'none' ? Math.round(parseFloat(cs.borderTopWidth) || 0) : 0;
+    const bc = cs.borderTopColor || '';
+    const hasBorder = bw > 0 && bc && bc !== 'transparent' && !/rgba\([^)]*,\s*0\)/.test(bc);
+    const existingWrap = el.parentElement?.hasAttribute('data-apexui-shwrap') ? el.parentElement : null;
+
+    if (hasMask && (hasSh || hasBorder)) {
+      const filters = [];
+      if (hasBorder) {
+        const w = Math.min(4, Math.max(1, bw));
+        filters.push(
+          `drop-shadow(${w}px 0 0 ${bc})`,
+          `drop-shadow(-${w}px 0 0 ${bc})`,
+          `drop-shadow(0 ${w}px 0 ${bc})`,
+          `drop-shadow(0 -${w}px 0 ${bc})`
+        );
+      }
+      if (hasSh) {
+        const sd = parseShadow(shStr);
+        const blurPx = Math.max(0, Math.round(sd.b + Math.max(0, sd.s)));
+        filters.push(`drop-shadow(${sd.x}px ${sd.y}px ${blurPx}px ${hexToRgba(sd.c, sd.o)})`);
+      }
+      let wrap = existingWrap;
+      if (!wrap && el.parentElement && el.parentElement !== document.documentElement) {
+        wrap = document.createElement('div');
+        wrap.setAttribute('data-apexui-shwrap', '1');
+        const isInline = /^inline/.test(cs.display) || /^(A|BUTTON|SPAN|IMG)$/.test(el.tagName);
+        wrap.style.display = isInline ? 'inline-block' : 'block';
+        if (!isInline) wrap.style.width = '100%';
+        wrap.style.boxSizing = 'border-box';
+        if (cs.flex && cs.flex !== '0 1 auto') wrap.style.flex = cs.flex;
+        if (cs.alignSelf && cs.alignSelf !== 'auto') wrap.style.alignSelf = cs.alignSelf;
+        el.parentElement.insertBefore(wrap, el);
+        wrap.appendChild(el);
+      }
+      if (wrap) wrap.style.filter = filters.join(' ');
+    } else if (existingWrap && existingWrap.parentElement) {
+      existingWrap.parentElement.insertBefore(el, existingWrap);
+      existingWrap.remove();
+    }
+  };
+
   const applyStyleRaw = (el, prop, val, label) => {
     if (!isValidStyleVal(prop, val)) return false;
     getTargetSelector(el);
@@ -454,8 +684,11 @@ export function createState() {
         ? 'noise feTurbulence (bruit, opacité .18)'
         : val;
     rec[prop].a = displayVal || rec[prop].b;
+    rec[prop].vp = st.viewport?.mode || 'desktop';
     if (rec[prop].a === rec[prop].b || val === '') delete rec[prop];
     if (!Object.keys(rec).length) st.styleDiffs.delete(el);
+    if (/^(boxShadow|clipPath|borderWidth|borderColor|borderStyle|border)$/.test(prop)) syncMaskShadow(el);
+    syncSameTypeCss();
     return true;
   };
 
@@ -630,15 +863,23 @@ export function createState() {
 
     // Build visible live preview CSS with strict sanitization against CSS injection
     const safeHex = v => (typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v.trim()) ? v.trim() : '');
-    const safeFont = typeof parsed.font === 'string' && /^[a-z0-9\s,'"._-]{1,120}$/i.test(parsed.font.trim()) ? parsed.font.trim() : '';
+    const rawSafeFont = typeof parsed.font === 'string' && /^[a-z0-9\s,'"._-]{1,120}$/i.test(parsed.font.trim()) ? parsed.font.trim() : '';
+    const safeFont = rawSafeFont ? resolveAndLoadGoogleFont(rawSafeFont) : '';
     const safeRadius = typeof parsed.radius === 'string' && /^\d+(\.\d+)?(px|rem|em|%)$/i.test(parsed.radius.trim()) ? parsed.radius.trim() : '';
     const safeShadow = typeof parsed.shadow === 'string' && /^[a-z0-9\s,().#%_-]{4,100}$/i.test(parsed.shadow.trim()) ? parsed.shadow.trim() : '';
-    const sBg = safeHex(sem.bg);
+    let sBg = safeHex(sem.bg);
     const sTxt = safeHex(sem.text);
     const sMuted = safeHex(sem.muted);
     const sSurf = safeHex(sem.surface);
     const sBord = safeHex(sem.border);
     const sPri = safeHex(sem.primary);
+    // Contrast guard: if sBg and sTxt are both dark or both light (e.g. surface.base=#000000 with text=#333333), pick contrasting surface
+    if (sBg && sTxt && contrastTextFor(sBg) === contrastTextFor(sTxt)) {
+      const txtIsDark = contrastTextFor(sTxt) === '#ffffff';
+      const altLight = [sSurf, ...parsed.hexes].find(h => h && contrastTextFor(h) === '#09090b');
+      const altDark = [sSurf, ...parsed.hexes].find(h => h && contrastTextFor(h) === '#ffffff');
+      sBg = txtIsDark ? (altLight || '#ffffff') : (altDark || '#09090b');
+    }
     const rules = [];
     if (sBg || sTxt || safeFont) {
       rules.push(`html, body { ${sBg ? `background-color: ${sBg} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} ${safeFont ? `font-family: ${safeFont} !important;` : ''} }`);
@@ -656,7 +897,8 @@ export function createState() {
       rules.push(`header:not(#apexui-host *), .card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { ${sSurf ? `background-color: ${sSurf} !important;` : ''} ${sBord ? `border-color: ${sBord} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} ${safeShadow ? `box-shadow: ${safeShadow} !important;` : ''} }`);
     }
     if (sPri) {
-      rules.push(`.btn-primary:not(#apexui-host *), button.primary:not(#apexui-host *), a.primary:not(#apexui-host *), .btn:not(#apexui-host *):not(.btn-secondary) { background-color: ${sPri} !important; border-color: ${sPri} !important; }`);
+      const priInk = contrastTextFor(sPri);
+      rules.push(`.btn-primary:not(#apexui-host *), button.primary:not(#apexui-host *), a.primary:not(#apexui-host *), .btn:not(#apexui-host *):not(.btn-secondary) { background-color: ${sPri} !important; border-color: ${sPri} !important; color: ${priInk} !important; }`);
       rules.push(`.badge:not(#apexui-host *), .pill:not(#apexui-host *), .tag:not(#apexui-host *) { border-color: ${sPri} !important; color: ${sPri} !important; }`);
     }
     if (safeRadius) {
@@ -666,15 +908,23 @@ export function createState() {
     const appliedCount = varWrites.size + (Object.keys(sem).length && !varWrites.size ? Object.keys(sem).length : 0) + (parsed.font ? 1 : 0) + (parsed.radius ? 1 : 0);
 
     const applyFn = () => {
+      // Cleanly reset any previous DESIGN.md :root vars & font so ZERO old styles leak (PJ 4!)
+      if (prevApplied?.prevVars) {
+        prevApplied.prevVars.forEach((v, k) => {
+          if (v) rootEl.style.setProperty(k, v);
+          else rootEl.style.removeProperty(k);
+        });
+        document.body.style.fontFamily = prevApplied.prevFont || '';
+      }
       varWrites.forEach((v, n) => { try { rootEl.style.setProperty(n, v); } catch (_) {} });
-      if (parsed.font) document.body.style.fontFamily = parsed.font;
+      if (safeFont) document.body.style.fontFamily = safeFont;
       designMdStyleEl.textContent = cssText;
       st.designMdApplied = {
         raw: rawText.trim().slice(0, 3000),
         parsed,
         varWrites,
-        prevVars,
-        prevFont,
+        prevVars: prevApplied?.prevVars ? new Map([...prevApplied.prevVars, ...prevVars]) : prevVars,
+        prevFont: prevApplied ? prevApplied.prevFont : prevFont,
         prevCss,
         cssText,
         appliedCount: Math.max(appliedCount, Object.keys(sem).length)
@@ -682,11 +932,15 @@ export function createState() {
       getPalette(true);
     };
     const revertFn = () => {
-      prevVars.forEach((v, k) => {
-        if (v) rootEl.style.setProperty(k, v);
+      varWrites.forEach((_, k) => {
+        const orig = prevVars.get(k);
+        if (orig) rootEl.style.setProperty(k, orig);
         else rootEl.style.removeProperty(k);
       });
-      document.body.style.fontFamily = prevFont;
+      if (prevApplied?.varWrites) {
+        prevApplied.varWrites.forEach((v, n) => { try { rootEl.style.setProperty(n, v); } catch (_) {} });
+      }
+      document.body.style.fontFamily = prevApplied?.parsed?.font || prevFont;
       designMdStyleEl.textContent = prevCss;
       st.designMdApplied = prevApplied;
       getPalette(true);
@@ -722,6 +976,160 @@ export function createState() {
     doClear();
     pushOp({ undo: doRestore, redo: doClear });
     st.onChange();
+  };
+
+  // Responsive Breakpoint Preview (Desktop 12 / Tablet 8 / Mobile 4 + Portrait/Landscape)
+  const applyViewport = (mode = 'desktop', landscape = false) => {
+    st.viewport = { mode, landscape: mode === 'desktop' ? false : !!landscape };
+    const gp = GRID_PRESETS[mode];
+    if (gp) {
+      Object.assign(st.grid, { preset: gp.id, cols: gp.cols, gutter: gp.gutter, margin: gp.margin, maxWidth: gp.maxWidth });
+    }
+    const html = document.documentElement;
+    if (mode === 'desktop') {
+      html.classList.remove('ax-bp-active');
+      delete html.dataset.axVp;
+      html.style.removeProperty('--ax-bp-w');
+      html.style.removeProperty('--ax-bp-h');
+      document.querySelectorAll('.fullmenu.open').forEach(n => n.classList.remove('open'));
+    } else {
+      const dims = mode === 'tablet' ? (landscape ? [1024, 768] : [768, 1024]) : (landscape ? [844, 390] : [390, 844]);
+      html.style.setProperty('--ax-bp-w', dims[0] + 'px');
+      html.style.setProperty('--ax-bp-h', dims[1] + 'px');
+      html.dataset.axVp = mode;
+      html.classList.add('ax-bp-active');
+    }
+    st.onChange();
+  };
+
+  // Apply extracted image palette + style specs (radius & surface) LIVE to the page (PJ 5)
+  const applyPaletteLive = (hexes, specs = {}) => {
+    const clean = (hexes || []).filter(h => /^#[0-9a-f]{6}$/i.test(h));
+    if (!clean.length) return 0;
+    const radMap = { sharp: '2px', soft: '12px', pill: '24px' };
+    const rad = radMap[specs.styleRadius || st.refDraft.styleRadius] || '12px';
+    const lines = [
+      '# Extracted Image Theme',
+      ...clean.map((h, i) => `- Color ${i + 1}: ${h}`),
+      `- border-radius: ${rad}`
+    ];
+    const res = applyDesignMdLive(lines.join('\n'));
+    return res ? res.appliedCount : 0;
+  };
+
+  // Extract DESIGN.md from Website URL (replaces previous DESIGN.md content cleanly — PJ 6)
+  const extractDesignMdFromUrl = async rawUrl => {
+    const url = String(rawUrl || '').trim();
+    if (!/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(url)) return { ok: false, error: 'Enter a valid https:// website URL' };
+    let host = url;
+    try { host = new URL(url).hostname; } catch (_) {}
+    try {
+      const ctrl = new AbortController();
+      const tId = setTimeout(() => ctrl.abort(), 5000);
+      const resp = await fetch(url, { mode: 'cors', signal: ctrl.signal });
+      clearTimeout(tId);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const html = await resp.text();
+      const vars = [...html.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;}"'`\n]{2,60})/gi)].slice(0, 12);
+      const hexes = [...new Set((html.match(/#[0-9a-f]{6}\b/gi) || []).map(h => h.toLowerCase()))].slice(0, 8);
+      const fontM = html.match(/fonts\.googleapis\.com\/css2?\?family=([A-Za-z0-9+_-]+)/i);
+      const themeM = html.match(/<meta[^>]+name=["']theme-color["'][^>]+content=["'](#[0-9a-f]{3,6})["']/i);
+      const lines = [`# Design System — ${host}`, `Source URL: ${url}`];
+      if (themeM) lines.push(`- Primary: ${themeM[1]}`);
+      if (fontM) lines.push(`- font-family: '${fontM[1].replace(/\+/g, ' ')}', system-ui, sans-serif`);
+      vars.forEach(m => lines.push(`- ${m[1]}: ${m[2].trim()}`));
+      hexes.forEach((h, i) => lines.push(`- Palette ${i + 1}: ${h}`));
+      const md = lines.join('\n');
+      st.refDraft.designMd = md;
+      const applied = applyDesignMdLive(md);
+      return { ok: true, corsBlocked: false, md, count: applied?.appliedCount || 0 };
+    } catch (_) {
+      const md = `# Design System — ${host}\nSource URL: ${url}\n# (Browser CORS prevented direct CSS read — your AI coder will clone tokens from this URL when you paste the Patch, or paste CSS/hex tokens below)`;
+      st.refDraft.designMd = md;
+      st.designMdApplied = { raw: md, parsed: { vars: [], hexes: [], semantic: {}, font: '', radius: '' }, appliedCount: 1 };
+      st.onChange();
+      return { ok: true, corsBlocked: true, md, count: 1 };
+    }
+  };
+
+  // Export / Import Reusable Style Presets (.json Design Reference Packs)
+  const exportStylePreset = () => {
+    const roleStyles = {};
+    st.styleDiffs.forEach((ps, el) => {
+      const role = getRoleSyncSelector(el);
+      if (!role) return;
+      if (!roleStyles[role]) roleStyles[role] = {};
+      Object.entries(ps).forEach(([prop, d]) => {
+        if (!SYNCABLE_PROPS.has(prop)) return;
+        const val = el.style[prop] || d.raw || d.a;
+        if (val && !/var\(.+\)\s*\(/.test(val)) roleStyles[role][prop] = val;
+      });
+    });
+    return JSON.stringify({
+      type: 'm84-style-preset',
+      version: '2.1',
+      exportedAt: new Date().toISOString(),
+      themeTarget: st.themeTarget,
+      darkMode: st.darkMode,
+      grid: { preset: st.grid.preset, cols: st.grid.cols, gutter: st.grid.gutter, margin: st.grid.margin, maxWidth: st.grid.maxWidth },
+      customColors: st.customColors.slice(0, 40),
+      designMd: st.designMdApplied?.raw || '',
+      roleStyles
+    }, null, 2);
+  };
+
+  const importStylePreset = rawJson => {
+    let data;
+    try { data = JSON.parse(String(rawJson || '')); } catch (_) { return { ok: false, error: 'Invalid JSON file' }; }
+    if (!data || data.type !== 'm84-style-preset') return { ok: false, error: 'Not a valid M84 Style Preset (.json)' };
+    let applied = 0;
+    if (Array.isArray(data.customColors)) {
+      data.customColors.slice(0, 40).forEach(c => {
+        if (c && typeof c.n === 'string' && typeof c.v === 'string' && SAFE_COLOR_NAME.test(c.n) && SAFE_COLOR_VAL.test(c.v)) {
+          if (!st.customColors.some(x => x.n === c.n)) st.customColors.push({ n: c.n, v: c.v, g: c.g ? 1 : 0 });
+          st.sessionColors.add(c.n);
+          applied++;
+        }
+      });
+      persistColors();
+      getPalette(true);
+    }
+    if (data.grid && typeof data.grid === 'object') {
+      const cols = Math.max(1, Math.min(24, parseInt(data.grid.cols, 10) || 12));
+      const gutter = Math.max(0, Math.min(80, parseInt(data.grid.gutter, 10) || 24));
+      const margin = Math.max(0, Math.min(160, parseInt(data.grid.margin, 10) || 32));
+      const maxWidth = Math.max(320, Math.min(1920, parseInt(data.grid.maxWidth, 10) || 1200));
+      Object.assign(st.grid, { cols, gutter, margin, maxWidth });
+    }
+    if (data.themeTarget === 'light' || data.themeTarget === 'dark') {
+      st.themeTarget = data.themeTarget;
+      if (data.darkMode) { st.darkMode = true; st.darkIncludeInPatch = true; syncDarkCss(); applied++; }
+    }
+    if (typeof data.designMd === 'string' && data.designMd.trim()) {
+      const res = applyDesignMdLive(data.designMd);
+      if (res) applied += res.appliedCount || 1;
+    }
+    if (data.roleStyles && typeof data.roleStyles === 'object') {
+      const extraRules = [];
+      Object.entries(data.roleStyles).slice(0, 20).forEach(([sel, props]) => {
+        if (!/^[a-z0-9._\-\s:*()#>+~[\]="']+$/i.test(sel) || sel.includes('apexui-host') && !sel.includes(':not(#apexui-host')) return;
+        const decls = [];
+        Object.entries(props || {}).forEach(([prop, val]) => {
+          if (!SYNCABLE_PROPS.has(prop) || typeof val !== 'string' || /[;{}<>]/.test(val)) return;
+          if (!isValidStyleVal(prop, val)) return;
+          const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+          decls.push(`${cssProp}: ${val} !important;`);
+          applied++;
+        });
+        if (decls.length) extraRules.push(`${sel} { ${decls.join(' ')} }`);
+      });
+      if (extraRules.length) {
+        st.syncSameType = true;
+        syncStyleEl.textContent = (syncStyleEl.textContent ? syncStyleEl.textContent + '\n' : '') + extraRules.join('\n');
+      }
+    }
+    st.onChange();
+    return { ok: true, applied, summary: `${applied} items` };
   };
 
   const cloneChildNodes = nodes => nodes.map(n => n.cloneNode(true));
@@ -1169,8 +1577,89 @@ export function createState() {
 
   const SECTION_STYLE_PROPS = ['position', 'top', 'left', 'right', 'zIndex', 'width', 'maxWidth', 'margin', 'borderRadius', 'padding', 'backgroundColor', 'border', 'boxShadow', 'backdropFilter', 'backgroundImage', 'color'];
 
+  // Build Design-System-native HTML content for new/replaced pattern blocks
+  const buildDsPatternHtml = tpl => {
+    const bodyCs = getComputedStyle(document.body);
+    const sampleBtn = document.querySelector('button:not([data-apexui]):not(#apexui-host *), .btn-primary, a.btn');
+    const accent = sampleBtn ? normalizeColor(getComputedStyle(sampleBtn).backgroundColor) : '#0d99ff';
+    const ink = contrastTextFor(accent);
+    const textCol = bodyCs.color || '#f4f4f5';
+    const font = bodyCs.fontFamily || 'inherit';
+    const isDark = contrastTextFor(normalizeColor(bodyCs.backgroundColor || '#ffffff')) === '#ffffff';
+    const surf = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.04)';
+    const brd = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.12)';
+    const cardSt = `background:${surf};border:1px solid ${brd};border-radius:14px;padding:18px;color:${textCol};font-family:${font}`;
+    const btnSt = `background:${accent};color:${ink};border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer`;
+    const id = tpl.id || '';
+    if (id === 'pat-kpi-strip' || tpl.cat === 'Stats') {
+      return [['99.9%', 'Uptime SLA'], ['4.8×', 'Faster handoff'], ['12.4K', 'Active teams'], ['0ms', 'Layout shift']]
+        .map(([v, l]) => `<div style="${cardSt}"><div style="font-size:26px;font-weight:800;color:${accent};line-height:1.1">${v}</div><div style="font-size:12.5px;opacity:.72;margin-top:6px">${l}</div></div>`).join('');
+    }
+    if (id === 'pat-cmd-bar') {
+      return `<div style="display:flex;align-items:center;gap:10px;flex:1"><span style="opacity:.6">⌘K</span><span style="font-size:14px;opacity:.78">Search components, tokens, or actions…</span></div><button type="button" style="${btnSt}">Run Action</button>`;
+    }
+    if (id === 'pat-tabs-card') {
+      return `<div style="display:flex;gap:6px;flex-wrap:wrap"><span style="${btnSt};padding:6px 12px;font-size:12px">Overview</span><span style="${cardSt};padding:6px 12px;font-size:12px">Tokens</span><span style="${cardSt};padding:6px 12px;font-size:12px">Accessibility</span></div><p style="margin:0;opacity:.8;font-size:14px;line-height:1.55">Switch tabs to inspect live layout tokens, spacing rules, and interactive states matched to your page Design System.</p>`;
+    }
+    if (id === 'pat-empty-state') {
+      return `<div style="width:44px;height:44px;border-radius:12px;background:${accent};color:${ink};display:grid;place-items:center;font-weight:800;font-size:18px">+</div><h3 style="margin:0;font-size:18px">No items added yet</h3><p style="margin:0;opacity:.75;font-size:13.5px;max-width:360px">Create your first item or import a reusable preset to populate this section.</p><button type="button" style="${btnSt}">Create First Item</button>`;
+    }
+    if (id === 'pat-toast-bar') {
+      return `<div style="display:flex;align-items:center;gap:10px"><span style="width:9px;height:9px;border-radius:50%;background:${accent};display:inline-block"></span><strong style="font-size:13.5px">Design System synced</strong><span style="opacity:.75;font-size:13px">All tokens match your active stylesheet.</span></div><button type="button" style="${btnSt};padding:6px 12px;font-size:12px">View Details</button>`;
+    }
+    return `<div style="display:flex;flex-direction:column;gap:8px;max-width:520px"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${accent}">${tpl.cat} · ${tpl.name}</span><h3 style="margin:0;font-size:22px;line-height:1.2">${tpl.name}</h3><p style="margin:0;opacity:.78;font-size:14px;line-height:1.5">${tpl.desc}</p></div><button type="button" style="${btnSt}">Primary Action</button>`;
+  };
+
+  // Insert a brand-new Pattern/Block section directly below anchorEl inheriting page Design System
+  const insertBlockAfter = (anchorEl, tpl) => {
+    if (!anchorEl || !anchorEl.parentNode || !tpl) return null;
+    const sec = document.createElement('section');
+    sec.setAttribute('data-m84-inserted', tpl.id);
+    const bodyCs = getComputedStyle(document.body);
+    const isDark = contrastTextFor(normalizeColor(bodyCs.backgroundColor || '#ffffff')) === '#ffffff';
+    const lay = tpl.layout || { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '20px', padding: '24px 28px', borderRadius: '16px' };
+    Object.assign(sec.style, {
+      width: '100%',
+      maxWidth: '1120px',
+      margin: '24px auto',
+      boxSizing: 'border-box',
+      background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(15,23,42,0.03)',
+      border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)'}`,
+      color: bodyCs.color || 'inherit',
+      fontFamily: bodyCs.fontFamily || 'inherit'
+    });
+    Object.entries(lay).forEach(([k, v]) => {
+      if (k !== 'reverseKids' && v !== undefined) sec.style[k] = v;
+    });
+    if (tpl.sectionStyle) {
+      Object.entries(tpl.sectionStyle).forEach(([k, v]) => {
+        if (k !== 'position' && k !== 'top' && k !== 'left' && k !== 'right') sec.style[k] = v;
+      });
+    }
+    sec.innerHTML = tpl.loaderHtml || buildDsPatternHtml(tpl);
+    const parent = anchorEl.parentNode;
+    const nextSib = anchorEl.nextSibling;
+    const doInsert = () => {
+      if (parent.isConnected) parent.insertBefore(sec, nextSib && nextSib.parentNode === parent ? nextSib : null);
+      st.blockSwaps.set(sec, { id: tpl.id, cat: tpl.cat, name: `${tpl.name} (Inserted)`, desc: `Inserted new ${tpl.name} section below ${getFriendlyName(anchorEl)} matching page Design System`, targetEl: sec, isInserted: true });
+    };
+    const doRemove = () => {
+      sec.remove();
+      st.blockSwaps.delete(sec);
+    };
+    doInsert();
+    pushOp({ undo: doRemove, redo: doInsert });
+    st.onChange();
+    return sec;
+  };
+
   const applyBlockTemplate = (el, tpl) => {
     if (!el || (!tpl?.layout && !tpl?.loaderHtml)) return;
+    if (st.blockMode === 'insert') {
+      const created = insertBlockAfter(el, tpl);
+      if (created) st.sel = created;
+      return;
+    }
     const prevState = st.activeState;
     const prevDark = st.darkMode;
     st.activeState = 'default';
@@ -1232,7 +1721,12 @@ export function createState() {
 
       const wantRev = !!lay.reverseKids;
       const wasRev = !!prevSwap?.reversed;
-      if (wantRev !== wasRev) {
+      if (!st.blockKeepContent) {
+        const prevHtml = container.innerHTML;
+        const nextHtml = buildDsPatternHtml(tpl);
+        container.innerHTML = nextHtml;
+        pushOp({ undo: () => { container.innerHTML = prevHtml; }, redo: () => { container.innerHTML = nextHtml; } });
+      } else if (wantRev !== wasRev) {
         const kids = [...container.children].filter(c => !isApexNode(c) && !SKIP_TAGS.test(c.tagName));
         if (kids.length >= 2) {
           const anchor = kids[kids.length - 1].nextSibling;
@@ -1342,6 +1836,12 @@ export function createState() {
     st.grid.on = false;
     st.grid.includeInPatch = false;
     st.textDiffs.clear();
+    document.querySelectorAll('[data-apexui-shwrap]').forEach(w => {
+      if (w.parentElement) {
+        while (w.firstChild) w.parentElement.insertBefore(w.firstChild, w);
+        w.remove();
+      }
+    });
     st.masks.clear();
     st.bgMedia.forEach((_, el) => removeBgVidNode(el));
     st.bgMedia.clear();
@@ -1352,6 +1852,9 @@ export function createState() {
     st.codeBlocks.clear();
     st.designMdApplied = null;
     designMdStyleEl.textContent = '';
+    syncStyleEl.textContent = '';
+    simpleStyleEl.textContent = '';
+    st.simple = { brandColor: '', radius: '', density: '', font: '', headingScale: 100, bodyScale: 100 };
     clipsDefs.innerHTML = '';
     st.activeState = 'default';
     st.penPoints.length = 0;
@@ -1360,7 +1863,8 @@ export function createState() {
     st.cpop = null;
     st.shPop = false;
     st.openDropdown = null;
-    st.refDraft = { url: '', note: '', img: '', extractedColors: [], designMd: '' };
+    st.refDraft = { url: '', note: '', img: '', extractedColors: [], designMd: '', styleRadius: 'soft', styleSurface: 'elevated' };
+    applyViewport('desktop', false);
     syncLiveCss();
     st.onChange();
   };
@@ -1383,6 +1887,7 @@ export function createState() {
     n += st.codeBlocks.size;
     n += st.styleRefs.filter(r => r.active).length;
     if (st.designMdApplied) n += 1;
+    if (hasSimpleChanges()) n += 1;
     return n;
   };
 
@@ -1476,14 +1981,26 @@ export function createState() {
     getPalette,
     syncLiveCss,
     syncDarkCss,
+    syncSameTypeCss,
+    syncSimpleCss,
+    setSimpleProp,
+    resetSimple,
+    hasSimpleChanges,
+    syncMaskShadow,
     toggleDarkMode,
-  setThemeTarget,
+    setThemeTarget,
     clearDarkOverrides,
     refreshA11y,
     setLivePreview,
     applyBorderPosition,
     applyDesignMdLive,
     clearDesignMd,
+    applyPaletteLive,
+    extractDesignMdFromUrl,
+    applyViewport,
+    insertBlockAfter,
+    exportStylePreset,
+    importStylePreset,
     withTx,
     setStyle,
     setText,

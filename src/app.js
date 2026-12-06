@@ -10,6 +10,8 @@ import {
   hsvToHex,
   hexToRgba,
   normalizeColor,
+  parseShadow,
+  resolveAndLoadGoogleFont,
   buildGradientString,
   extractPaletteFromImage,
   angleToVector,
@@ -21,6 +23,7 @@ import {
   LUCIDE,
   MASK_PRESETS,
   GRID_PRESETS,
+  DESIGN_STYLE_PRESETS,
   CUSTOM_CSS_EXAMPLES,
   BLOCK_TEMPLATES
 } from './utils.js';
@@ -81,6 +84,7 @@ export function bootApexUI() {
     `<button type="button" class="ax-b ic ${extra}" ${attrs} data-tip="${esc(tip)}" aria-label="${esc(tip)}">${icon(d)}</button>`;
 
   const tipEl = mk('div', 'ax-tip');
+  const toastEl = mk('div', 'ax-toast');
   const tab = mk('button', 'ax-tab', '<span class="ax-dot"></span>M84 Patch (Alt+Shift+M)');
 
   const top = mk(
@@ -93,9 +97,12 @@ export function bootApexUI() {
       ib('data-m="pin"', 'Comment — click element or drag zone (C)', LUCIDE.pin) +
       ib('data-a="preview"', 'Interactive Preview (P / hold Space)', LUCIDE.eye) +
       `<i class="ax-sep"></i>` +
-      ib('data-a="grid"', 'Layout Grid 12 / 8 / 4 (G)', LUCIDE.columnsGrid) +
-      ib('data-a="dark"', 'Light / Dark Theme Studio (D)', LUCIDE.sunMoon) +
-      ib('data-a="a11y"', 'WCAG 2.1 Accessibility Check', LUCIDE.shieldCheck) +
+      ib('data-bp="desktop"', 'Desktop viewport (100%)', LUCIDE.monitor, 'act') +
+      ib('data-bp="tablet"', 'Tablet viewport (768px)', LUCIDE.tablet) +
+      ib('data-bp="mobile"', 'Mobile viewport (390px)', LUCIDE.smartphone) +
+      ib('data-bp-rot', 'Rotate Portrait / Landscape', LUCIDE.rotateCw) +
+      `<span class="ax-bp-dim" data-bp-dim style="display:none"></span>` +
+      ib('data-a="grid"', 'Toggle Layout Grid 12 / 8 / 4 (G)', LUCIDE.columnsGrid) +
       `<i class="ax-sep"></i>` +
       ib('data-a="undo"', 'Undo (Ctrl+Z)', LUCIDE.undo) +
       ib('data-a="redo"', 'Redo (Ctrl+Shift+Z)', LUCIDE.redo) +
@@ -159,7 +166,16 @@ export function bootApexUI() {
     </div>`
   );
 
-  [tab, gridOv, top, subbar, edpop, gridPop, darkPop, cpopEl, pan, svgLayer, hov, box, zb, pop, mod, tipEl].forEach(n => root.appendChild(n));
+  [tab, gridOv, top, subbar, edpop, gridPop, darkPop, cpopEl, pan, svgLayer, hov, box, zb, pop, mod, tipEl, toastEl].forEach(n => root.appendChild(n));
+
+  let toastTimer = null;
+  const showToast = msg => {
+    if (!msg) return;
+    toastEl.innerHTML = `${icon(LUCIDE.check)}<span>${esc(msg)}</span>`;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  };
 
   // Custom Shadow DOM Tooltip system
   let tipTarget = null;
@@ -201,6 +217,7 @@ export function bootApexUI() {
   let drag = null;
   let scrub = null;
   let tdrag = null;
+  let panDrag = null; // Draggable inspector panel ({ x, y })
   let cpopDrag = null; // Floating Figma Color Studio drag ({ x, y })
   let svDrag = null; // 2D SV color canvas drag ({ kind: 'cp'|'sh', el })
   let gpinDrag = null; // Interactive gradient stop bar pin drag ({ idx, barEl })
@@ -304,6 +321,34 @@ export function bootApexUI() {
       }
     }
 
+    // Clean Live Padding (pink) / Margin (blue) Highlight Band — zero px number clutter
+    if (st.spacingHighlight && st.sel && document.contains(st.sel)) {
+      const br = st.sel.getBoundingClientRect();
+      const cs = getComputedStyle(st.sel);
+      const hl = st.spacingHighlight;
+      const isPad = hl.startsWith('padding-');
+      const side = hl.split('-')[1];
+      const fill = isPad ? 'rgba(236,72,153,0.28)' : 'rgba(13,153,255,0.25)';
+      const stroke = isPad ? 'rgba(236,72,153,0.75)' : 'rgba(13,153,255,0.75)';
+      const rawPx = parseFloat(cs[isPad ? 'padding' + side[0].toUpperCase() + side.slice(1) : 'margin' + side[0].toUpperCase() + side.slice(1)]) || 0;
+      const band = Math.max(6, Math.abs(rawPx));
+      let rx = br.left, ry = br.top, rw = br.width, rh = br.height;
+      if (isPad) {
+        if (side === 'top') { rh = Math.min(br.height, band); }
+        else if (side === 'bottom') { rh = Math.min(br.height, band); ry = br.bottom - rh; }
+        else if (side === 'left') { rw = Math.min(br.width, band); }
+        else if (side === 'right') { rw = Math.min(br.width, band); rx = br.right - rw; }
+      } else {
+        if (side === 'top') { rh = band; ry = br.top - band; }
+        else if (side === 'bottom') { rh = band; ry = br.bottom; }
+        else if (side === 'left') { rw = band; rx = br.left - band; }
+        else if (side === 'right') { rw = band; rx = br.right; }
+      }
+      if (rw > 0 && rh > 0) {
+        items.push(`<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1" stroke-dasharray="3 2"/>`);
+      }
+    }
+
     svgLayer.innerHTML = defs + items.join('');
   };
 
@@ -349,6 +394,30 @@ export function bootApexUI() {
     const g = st.grid;
     gridOv.classList.toggle('show', st.on && g.on);
     if (!st.on || !g.on) return;
+    if (st.viewport?.mode && st.viewport.mode !== 'desktop') {
+      const br = document.body.getBoundingClientRect();
+      Object.assign(gridOv.style, {
+        left: br.left + 'px',
+        top: br.top + 'px',
+        right: 'auto',
+        bottom: 'auto',
+        width: br.width + 'px',
+        height: br.height + 'px',
+        borderRadius: '16px',
+        overflow: 'hidden'
+      });
+    } else {
+      Object.assign(gridOv.style, {
+        left: '0px',
+        top: '0px',
+        right: '0px',
+        bottom: '0px',
+        width: 'auto',
+        height: 'auto',
+        borderRadius: '0px',
+        overflow: 'hidden'
+      });
+    }
     const cols = Math.max(1, Math.min(24, parseInt(g.cols, 10) || 12));
     const bgCol = hexToRgba(g.color || '#0d99ff', g.opacity ?? 0.14);
     gridOv.innerHTML = `<div class="ax-grid-inner" style="max-width:${g.maxWidth}px;padding:0 ${g.margin}px;gap:${g.gutter}px;grid-template-columns:repeat(${cols},minmax(0,1fr))">${Array.from({ length: cols }, () => `<div class="ax-grid-col" style="background:${esc(bgCol)};border-inline:1px solid ${esc(hexToRgba(g.color || '#0d99ff', Math.min(0.45, (g.opacity ?? 0.14) * 2.2)))}"></div>`).join('')}</div>`;
@@ -483,15 +552,24 @@ export function bootApexUI() {
     top.querySelector('[data-a="undo"]').disabled = !st.undoStack.length;
     top.querySelector('[data-a="redo"]').disabled = !st.redoStack.length;
     top.querySelector('[data-a="preview"]').classList.toggle('act', st.preview || spacePreview);
-    top.querySelector('[data-a="grid"]')?.classList.toggle('act', st.grid.on || gridPop.classList.contains('show'));
-    const dkBtn = top.querySelector('[data-a="dark"]');
-    if (dkBtn) {
-      const isLight = st.themeTarget === 'light';
-      dkBtn.classList.toggle('act', st.darkMode || st.darkIncludeInPatch || darkPop.classList.contains('show'));
-      dkBtn.innerHTML = icon(LUCIDE.sunMoon);
-      dkBtn.setAttribute('data-tip', st.darkMode ? `${isLight ? 'Light' : 'Dark'} Theme · Live (D)` : st.darkIncludeInPatch ? `${isLight ? 'Light' : 'Dark'} Theme · Hidden (in Patch)` : 'Light / Dark Theme Studio (D)');
+    const vp = st.viewport || { mode: 'desktop', landscape: false };
+    top.querySelectorAll('[data-bp]').forEach(b => b.classList.toggle('act', b.dataset.bp === vp.mode));
+    const rotBtn = top.querySelector('[data-bp-rot]');
+    const dimBadge = top.querySelector('[data-bp-dim]');
+    if (rotBtn) {
+      rotBtn.style.display = vp.mode === 'desktop' ? 'none' : '';
+      rotBtn.classList.toggle('act', vp.landscape);
+      rotBtn.setAttribute('data-tip', vp.landscape ? 'Switch to Portrait' : 'Switch to Landscape');
     }
-    top.querySelector('[data-a="a11y"]')?.classList.toggle('act', !st.shut.has('Accessibility (WCAG)') && !pan.classList.contains('hid'));
+    if (dimBadge) {
+      if (vp.mode === 'desktop') dimBadge.style.display = 'none';
+      else {
+        const dims = vp.mode === 'tablet' ? (vp.landscape ? '1024×768' : '768×1024') : (vp.landscape ? '844×390' : '390×844');
+        dimBadge.textContent = dims;
+        dimBadge.style.display = '';
+      }
+    }
+    top.querySelector('[data-a="grid"]')?.classList.toggle('act', st.grid.on);
     top.querySelector('[data-a="panel"]')?.classList.toggle('act', !pan.classList.contains('hid'));
     subbar.classList.toggle('show', st.on && st.mode === 'shape' && !st.preview);
     renderGridOverlay();
@@ -515,6 +593,7 @@ export function bootApexUI() {
     st.sel = el;
     st.cpop = null;
     st.shPop = false;
+    st.spacingHighlight = null;
     st.openDropdown = null;
     st.activeState = 'default';
     api.syncLiveCss();
@@ -585,6 +664,7 @@ export function bootApexUI() {
       cpopEl.classList.remove('show');
       gridOv.classList.remove('show');
       subbar.classList.remove('show');
+      if (st.viewport?.mode !== 'desktop') api.applyViewport('desktop', false);
       delete document.documentElement.dataset.apexm;
     } else {
       document.documentElement.dataset.apexm = st.preview ? 'preview' : st.mode;
@@ -660,21 +740,23 @@ export function bootApexUI() {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.m) { setMode(b.dataset.m); return; }
+    if (b.dataset.bp) {
+      api.applyViewport(b.dataset.bp, b.dataset.bp === st.viewport.mode ? st.viewport.landscape : false);
+      setTimeout(() => { renderGridOverlay(); syncOverlays(); }, 260);
+      return;
+    }
+    if (b.dataset.bpRot !== undefined && st.viewport.mode !== 'desktop') {
+      api.applyViewport(st.viewport.mode, !st.viewport.landscape);
+      setTimeout(() => { renderGridOverlay(); syncOverlays(); }, 260);
+      return;
+    }
     const a = b.dataset.a;
     if (a === 'close') toggle(false);
     if (a === 'panel') { pan.classList.toggle('hid'); updateToolbar(); }
     if (a === 'grid') {
-      edpop.classList.remove('show');
-      darkPop.classList.remove('show');
-      if (st.grid.on) {
-        st.grid.on = false;
-        gridPop.classList.remove('show');
-      } else {
-        st.grid.on = true;
-        renderGridPop();
-        gridPop.classList.add('show');
-      }
+      st.grid.on = !st.grid.on;
       renderGridOverlay();
+      renderPanel(pan, api);
       updateToolbar();
     }
     if (a === 'dark') {
@@ -825,6 +907,13 @@ export function bootApexUI() {
     if (!st.sel || !st.cpop) return;
     pulseHideOutline();
     const cp = st.cpop;
+    if (cp.prop === 'shadowColor') {
+      const sd = parseShadow(getComputedStyle(st.sel).boxShadow);
+      const shVal = `${sd.x}px ${sd.y}px ${sd.b}px ${sd.s}px ${hexToRgba(cp.stops[0].c, cp.alpha)}`;
+      api.setLivePreview(st.sel, `box-shadow: ${shVal} !important;`);
+      api.syncMaskShadow(st.sel, shVal);
+      return;
+    }
     const isGr = cp.mode === 'grad' && cp.prop !== 'borderColor';
     if (isGr) {
       const gStr = cp.rawGradOverride || buildGradientString({ ...cp, stops: cp.stops.map(s => ({ ...s, a: cp.alpha })) });
@@ -897,6 +986,15 @@ export function bootApexUI() {
       api.getPalette(true);
     }
 
+    if (cp.prop === 'shadowColor') {
+      const sd = parseShadow(getComputedStyle(st.sel).boxShadow);
+      const shVal = `${sd.x}px ${sd.y}px ${sd.b}px ${sd.s}px ${hexToRgba(cp.stops[0].c, cp.alpha)}`;
+      api.setStyle(st.sel, 'boxShadow', shVal, tokName);
+      st.cpop = null;
+      syncPanel();
+      return;
+    }
+
     if (isGr) {
       applyGrad(cp.prop, val, tokName);
     } else if (cp.prop === 'borderColor' && st.borderPos.get(st.sel) === 'outside') {
@@ -925,13 +1023,24 @@ export function bootApexUI() {
     }
     const cs = getComputedStyle(st.sel);
     const stateRec = st.activeState !== 'default' ? st.stateDiffs.get(st.sel)?.[st.activeState] : null;
-    const raw = stateRec?.[prop]?.raw || (prop === 'borderColor' ? cs.borderTopColor : cs[prop]);
-    const m = (raw || '').match(/[\d.]+/g) || [];
-    const hex = normalizeColor(raw || '#0d99ff');
-    const alpha = m[3] !== undefined ? Math.max(0, Math.min(1, +m[3])) : 1;
-    const bi = stateRec?.backgroundImage?.raw || st.sel.style.backgroundImage || '';
-    const existingMedia = prop === 'backgroundColor' ? st.bgMedia.get(st.sel) : null;
-    const isGrad = !existingMedia && /gradient/i.test(bi) && prop !== 'borderColor';
+    let hex = '#0d99ff';
+    let alpha = 1;
+    let bi = '';
+    let existingMedia = null;
+    let isGrad = false;
+    if (prop === 'shadowColor') {
+      const sd = parseShadow(cs.boxShadow);
+      hex = sd.c || '#000000';
+      alpha = sd.o ?? 0.2;
+    } else {
+      const raw = stateRec?.[prop]?.raw || (prop === 'borderColor' ? cs.borderTopColor : cs[prop]);
+      const m = (raw || '').match(/[\d.]+/g) || [];
+      hex = normalizeColor(raw || '#0d99ff');
+      alpha = m[3] !== undefined ? Math.max(0, Math.min(1, +m[3])) : 1;
+      bi = stateRec?.backgroundImage?.raw || st.sel.style.backgroundImage || '';
+      existingMedia = prop === 'backgroundColor' ? st.bgMedia.get(st.sel) : null;
+      isGrad = !existingMedia && /gradient/i.test(bi) && prop !== 'borderColor';
+    }
     const baseHsv = hexToHsv(hex);
     const secondStop = baseHsv.h >= 180 && baseHsv.h <= 245 && baseHsv.s > 0.3 ? '#8b5cf6' : '#38bdf8';
     st.openDropdown = null;
@@ -1348,6 +1457,51 @@ export function bootApexUI() {
   });
   pan.addEventListener('mouseleave', () => {
     if (st.panelTab === 'layers') hov.style.display = 'none';
+    if (st.spacingHighlight && !scrub) {
+      st.spacingHighlight = null;
+      renderShapesOverlay();
+    }
+  });
+
+  // Draggable Inspector Panel via header grip handle (PJ 7)
+  pan.addEventListener('mousedown', e => {
+    if (e.target.closest('[data-pan-grip]')) {
+      e.preventDefault();
+      const r = pan.getBoundingClientRect();
+      panDrag = { x: e.clientX - r.left, y: e.clientY - r.top };
+      Object.assign(pan.style, {
+        right: 'auto',
+        bottom: 'auto',
+        left: r.left + 'px',
+        top: r.top + 'px',
+        height: Math.min(innerHeight - 24, r.height) + 'px'
+      });
+    }
+  });
+
+  // Live Padding / Margin side highlight on focus or hover (zero px number clutter)
+  pan.addEventListener('focusin', e => {
+    const sp = e.target.closest?.('[data-sp-hl]');
+    if (sp) {
+      st.spacingHighlight = sp.dataset.spHl;
+      renderShapesOverlay();
+    }
+  });
+  pan.addEventListener('focusout', e => {
+    if (e.target.closest?.('[data-sp-hl]') && !scrub) {
+      st.spacingHighlight = null;
+      renderShapesOverlay();
+    }
+  });
+  pan.addEventListener('mouseover', e => {
+    const sp = e.target.closest?.('[data-sp-hl]');
+    if (sp && st.spacingHighlight !== sp.dataset.spHl) {
+      st.spacingHighlight = sp.dataset.spHl;
+      renderShapesOverlay();
+    } else if (!sp && st.spacingHighlight && !scrub && !shadow.activeElement?.dataset?.spHl) {
+      st.spacingHighlight = null;
+      renderShapesOverlay();
+    }
   });
 
   // Right-click delete custom colors & custom shapes
@@ -1374,6 +1528,14 @@ export function bootApexUI() {
   // 60FPS Live Input Handler
   pan.addEventListener('input', e => {
     const t = e.target;
+    if (t.dataset.dsearch !== undefined) {
+      st.designFilter = t.value;
+      const pos = t.selectionStart;
+      renderPanel(pan, api);
+      const inp = pan.querySelector('[data-dsearch]');
+      if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      return;
+    }
     if (t.dataset.lsearch !== undefined) {
       st.layerFilter = t.value;
       const pos = t.selectionStart;
@@ -1382,9 +1544,38 @@ export function bootApexUI() {
       if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
       return;
     }
-    if (t.dataset.refUrl !== undefined) { st.refDraft.url = t.value; return; }
+    if (t.dataset.refUrl !== undefined || t.dataset.dmdUrl !== undefined) { st.refDraft.url = t.value; return; }
     if (t.dataset.refNote !== undefined) { st.refDraft.note = t.value; return; }
     if (t.dataset.refDmd !== undefined) { st.refDraft.designMd = t.value; return; }
+    if (t.dataset.smHscale !== undefined) {
+      const v = parseInt(t.value, 10) || 100;
+      const lbl = pan.querySelector('[data-sm-hlbl]');
+      if (lbl) lbl.textContent = v + '%';
+      st.simple.headingScale = v;
+      api.syncSimpleCss();
+      return;
+    }
+    if (t.dataset.smBscale !== undefined) {
+      const v = parseInt(t.value, 10) || 100;
+      const lbl = pan.querySelector('[data-sm-blbl]');
+      if (lbl) lbl.textContent = v + '%';
+      st.simple.bodyScale = v;
+      api.syncSimpleCss();
+      return;
+    }
+    if (t.dataset.gpNum) {
+      st.grid[t.dataset.gpNum] = parseInt(t.value, 10) || 0;
+      st.grid.preset = 'custom';
+      st.grid.on = true;
+      renderGridOverlay();
+      updateToolbar();
+      return;
+    }
+    if (t.dataset.gpOp !== undefined) {
+      st.grid.opacity = parseFloat(t.value);
+      renderGridOverlay();
+      return;
+    }
 
     if (!st.sel) return;
 
@@ -1407,6 +1598,7 @@ export function bootApexUI() {
       const shVal = buildShadowStr();
       if (st.activeState === 'default') st.sel.style.boxShadow = shVal;
       else api.setStyle(st.sel, 'boxShadow', shVal, '', false);
+      api.syncMaskShadow(st.sel, shVal);
       return;
     }
 
@@ -1479,6 +1671,7 @@ export function bootApexUI() {
       const shVal = buildShadowStr();
       if (st.activeState === 'default') st.sel.style.boxShadow = shVal;
       else api.setStyle(st.sel, 'boxShadow', shVal, '', false);
+      api.syncMaskShadow(st.sel, shVal);
       return;
     }
 
@@ -1534,6 +1727,70 @@ export function bootApexUI() {
       return;
     }
 
+    if (t.dataset.styleImport !== undefined) {
+      const file = t.files?.[0];
+      t.value = '';
+      if (!file || file.size > 256 * 1024) { showToast('Preset file must be under 256 KB'); return; }
+      const fr = new FileReader();
+      fr.onload = () => {
+        if (typeof fr.result !== 'string') return;
+        const res = api.importStylePreset(fr.result);
+        showToast(res.ok ? `Imported style preset (${res.summary})` : (res.error || 'Invalid preset JSON'));
+        renderPanel(pan, api);
+        updateToolbar();
+      };
+      fr.readAsText(file);
+      return;
+    }
+
+    if (t.dataset.rscopeTog !== undefined) {
+      st.refScope = t.checked ? 'global' : 'section';
+      renderPanel(pan, api);
+      return;
+    }
+
+    if (t.dataset.syncSame !== undefined) {
+      st.syncSameType = t.checked;
+      api.syncSameTypeCss();
+      showToast(t.checked ? 'Visual preview synced across matching elements' : 'Matching element preview OFF');
+      return;
+    }
+
+    if (t.dataset.smHscale !== undefined) { api.setSimpleProp('headingScale', parseInt(t.value, 10) || 100); return; }
+    if (t.dataset.smBscale !== undefined) { api.setSimpleProp('bodyScale', parseInt(t.value, 10) || 100); return; }
+    if (t.dataset.gpOn !== undefined) {
+      st.grid.on = t.checked;
+      renderGridOverlay();
+      updateToolbar();
+      return;
+    }
+    if (t.dataset.gpPatch !== undefined) {
+      st.grid.includeInPatch = t.checked;
+      updateToolbar();
+      return;
+    }
+    if (t.dataset.dpPreview !== undefined) {
+      api.toggleDarkMode(t.checked);
+      renderPanel(pan, api);
+      updateToolbar();
+      return;
+    }
+    if (t.dataset.dpPatch !== undefined) {
+      st.darkIncludeInPatch = t.checked;
+      renderPanel(pan, api);
+      updateToolbar();
+      return;
+    }
+    if (t.dataset.bmodeTog !== undefined) {
+      st.blockMode = t.checked ? 'insert' : 'replace';
+      renderPanel(pan, api);
+      return;
+    }
+    if (t.dataset.bkeep !== undefined) {
+      st.blockKeepContent = t.checked;
+      renderPanel(pan, api);
+      return;
+    }
     if (t.dataset.a11yPatch !== undefined) {
       st.a11yIncludeInPatch = t.checked;
       updateToolbar();
@@ -1674,10 +1931,13 @@ export function bootApexUI() {
       st.openDropdown = null;
       if (id === 'blockCat') { st.blockCat = val; renderPanel(pan, api); return; }
       if (id === 'motionCat') { st.motionCat = val; renderPanel(pan, api); return; }
+      if (id === 'refTab') { st.refTab = val; renderPanel(pan, api); return; }
+      if (id === 'simpleFont') { api.setSimpleProp('font', val); renderPanel(pan, api); return; }
       if (!st.sel) { renderPanel(pan, api); return; }
       pulseHideOutline();
       if (id === 'fontFamily' || id === 'fontWeight') {
-        api.setStyle(st.sel, id, val);
+        const finalVal = id === 'fontFamily' ? resolveAndLoadGoogleFont(val) : val;
+        api.setStyle(st.sel, id, finalVal);
       } else if (id === 'textStyle') {
         const preset = TEXT_STYLES[val];
         if (preset) {
@@ -1703,6 +1963,7 @@ export function bootApexUI() {
           });
         }
       } else if (id === 'addfx') {
+        st.fxOpen.add(val);
         if (val === 'sh') api.setStyle(st.sel, 'boxShadow', '0px 4px 12px 0px rgba(0,0,0,.15)');
         if (val === 'bl') api.setStyle(st.sel, 'filter', 'blur(4px)');
         if (val === 'bb') api.setStyle(st.sel, 'backdropFilter', 'blur(8px)');
@@ -1779,6 +2040,14 @@ export function bootApexUI() {
       return;
     }
 
+    const fxTog = e.target.closest('[data-fx-tog]');
+    if (fxTog && !e.target.closest('[data-rm]')) {
+      const k = fxTog.dataset.fxTog;
+      st.fxOpen.has(k) ? st.fxOpen.delete(k) : st.fxOpen.add(k);
+      renderPanel(pan, api);
+      return;
+    }
+
     const b = e.target.closest('button');
     if (!b) return;
 
@@ -1799,12 +2068,102 @@ export function bootApexUI() {
     if (b.dataset.motCat) { st.motionCat = b.dataset.motCat; renderPanel(pan, api); return; }
 
     if (b.dataset.ptab) { st.panelTab = b.dataset.ptab; st.openDropdown = null; if (st.panelTab !== 'design' && st.cpop) { api.setLivePreview(null, ''); st.cpop = null; renderShapesOverlay(); } syncPanel(); updateToolbar(); return; }
+    if (b.dataset.uimode) {
+      st.uiMode = b.dataset.uimode;
+      st.openDropdown = null;
+      renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.smCol) {
+      api.setSimpleProp('brandColor', st.simple.brandColor === b.dataset.smCol ? '' : b.dataset.smCol);
+      return;
+    }
+    if (b.dataset.smRad) {
+      api.setSimpleProp('radius', st.simple.radius === b.dataset.smRad ? '' : b.dataset.smRad);
+      return;
+    }
+    if (b.dataset.smDen) {
+      api.setSimpleProp('density', st.simple.density === b.dataset.smDen ? '' : b.dataset.smDen);
+      return;
+    }
+    if (b.dataset.smTheme) {
+      if (b.dataset.smTheme === 'orig') { api.toggleDarkMode(false); st.darkIncludeInPatch = false; }
+      else { if (!st.darkMode) api.toggleDarkMode(true); api.setThemeTarget(b.dataset.smTheme); }
+      renderPanel(pan, api);
+      updateToolbar();
+      return;
+    }
+    if (b.dataset.smReset !== undefined) {
+      api.resetSimple();
+      if (st.designMdApplied) api.clearDesignMd();
+      showToast('Simple styles reset');
+      return;
+    }
+    if (b.dataset.dview) {
+      st.designView = b.dataset.dview;
+      renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.gsec) {
+      st.activeGridSec = st.activeGridSec === b.dataset.gsec ? null : b.dataset.gsec;
+      renderPanel(pan, api);
+      if (st.activeGridSec) pan.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (b.dataset.gsecClose !== undefined) {
+      st.activeGridSec = null;
+      renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.dstyle) {
+      const preset = DESIGN_STYLE_PRESETS.find(p => p.id === b.dataset.dstyle);
+      if (preset) {
+        st.refDraft.designMd = preset.md;
+        api.applyDesignMdLive(preset.md);
+        showToast(`${preset.name} style applied live!`);
+      }
+      return;
+    }
+    if (b.dataset.fxDone) {
+      st.fxOpen.delete(b.dataset.fxDone);
+      showToast('Effect saved');
+      renderPanel(pan, api);
+      return;
+    }
     if (b.dataset.bcat) { st.blockCat = b.dataset.bcat; renderPanel(pan, api); return; }
+    if (b.dataset.bmode) { st.blockMode = b.dataset.bmode; renderPanel(pan, api); return; }
+    if (b.dataset.gpPreset) {
+      const p = GRID_PRESETS[b.dataset.gpPreset];
+      if (p) {
+        Object.assign(st.grid, { preset: p.id, cols: p.cols, gutter: p.gutter, margin: p.margin, maxWidth: p.maxWidth, on: true });
+        renderGridOverlay();
+        renderPanel(pan, api);
+        updateToolbar();
+      }
+      return;
+    }
+    if (b.dataset.gpCol) { st.grid.color = b.dataset.gpCol; renderGridOverlay(); renderPanel(pan, api); return; }
+    if (b.dataset.dpTarget) {
+      if (!st.darkMode) api.toggleDarkMode(true);
+      api.setThemeTarget(b.dataset.dpTarget);
+      renderPanel(pan, api);
+      updateToolbar();
+      return;
+    }
+    if (b.dataset.dpClear !== undefined) {
+      api.clearDarkOverrides();
+      renderPanel(pan, api);
+      updateToolbar();
+      showToast('Theme overrides cleared');
+      return;
+    }
     if (b.dataset.blockApply && st.sel) {
       const tpl = BLOCK_TEMPLATES.find(t => t.id === b.dataset.blockApply);
       if (tpl) {
         pulseHideOutline();
+        const wasInsert = st.blockMode === 'insert';
         api.applyBlockTemplate(st.sel, tpl);
+        if (wasInsert) showToast(`Inserted "${tpl.name}" section below!`);
         setTimeout(syncOverlays, 80);
       }
       return;
@@ -1841,28 +2200,68 @@ export function bootApexUI() {
     if (b.dataset.shrm) { api.removeShape(b.dataset.shrm); return; }
     if (b.dataset.refRm) { api.removeStyleRef(b.dataset.refRm); return; }
 
-    // Style Reference & DESIGN.md
+    // Style Reference & DESIGN.md & Reusable Style Preset
     if (b.dataset.rscope) { st.refScope = b.dataset.rscope; renderPanel(pan, api); return; }
     if (b.dataset.rtab) { st.refTab = b.dataset.rtab; renderPanel(pan, api); return; }
     if (b.dataset.dmdSample !== undefined) {
       st.refDraft.designMd = SAMPLE_DESIGN_MD;
       api.applyDesignMdLive(SAMPLE_DESIGN_MD);
+      showToast('Sample DESIGN.md applied live!');
+      return;
+    }
+    if (b.dataset.dmdExtract !== undefined) {
+      const url = (pan.querySelector('[data-dmd-url]')?.value || st.refDraft.url || '').trim();
+      st.refDraft.url = url;
+      if (!url) { showToast('Enter a website URL first'); return; }
+      b.disabled = true;
+      b.textContent = '…';
+      api.extractDesignMdFromUrl(url).then(res => {
+        if (!res.ok) showToast(res.error || 'Invalid URL');
+        else if (res.corsBlocked) showToast('Site blocked CORS — URL reference inserted in DESIGN.md!');
+        else showToast(`Extracted DESIGN.md (${res.count} tokens applied live)!`);
+        renderPanel(pan, api);
+      });
+      return;
+    }
+    if (b.dataset.refImgClear !== undefined) {
+      st.refDraft.img = '';
+      st.refDraft.extractedColors = [];
+      showToast('Reference image removed');
+      renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.refRad) {
+      st.refDraft.styleRadius = b.dataset.refRad;
+      renderPanel(pan, api);
       return;
     }
     if (b.dataset.dmdApply !== undefined) {
       const txt = pan.querySelector('[data-ref-dmd]')?.value || st.refDraft.designMd || '';
-      if (txt.trim()) api.applyDesignMdLive(txt);
+      if (txt.trim()) {
+        const res = api.applyDesignMdLive(txt);
+        showToast(res ? `DESIGN.md applied live (${res.appliedCount} tokens)!` : 'No valid tokens found in DESIGN.md');
+      }
       return;
     }
-    if (b.dataset.dmdClear !== undefined) { api.clearDesignMd(); return; }
+    if (b.dataset.dmdClear !== undefined) { api.clearDesignMd(); showToast('DESIGN.md removed'); return; }
     if (b.dataset.refAdd !== undefined) {
       if (!st.refDraft.url.trim() && !st.refDraft.note.trim() && !st.refDraft.img) return;
       api.addStyleRef({ scope: st.refScope, el: st.sel, ...st.refDraft });
       st.refDraft = { url: '', note: '', img: '', extractedColors: [], designMd: st.refDraft.designMd };
+      showToast('Style reference added to Patch!');
       renderPanel(pan, api);
       return;
     }
-    if (b.dataset.refColor && st.sel) { api.setStyle(st.sel, 'backgroundColor', b.dataset.refColor); return; }
+    if (b.dataset.refColor && st.sel) {
+      api.setStyle(st.sel, 'backgroundColor', b.dataset.refColor);
+      showToast(`Applied ${b.dataset.refColor} to element`);
+      return;
+    }
+    if (b.dataset.refApplypal !== undefined && st.refDraft.extractedColors.length) {
+      const cnt = api.applyPaletteLive(st.refDraft.extractedColors, { styleRadius: st.refDraft.styleRadius });
+      showToast(cnt ? `Applied ${cnt} colors & corner style live!` : 'Could not apply extracted colors');
+      return;
+    }
     if (b.dataset.refSavepal !== undefined && st.refDraft.extractedColors.length) {
       st.refDraft.extractedColors.forEach((hex, idx) => {
         const name = `--ref-color-${idx + 1}`;
@@ -1871,7 +2270,26 @@ export function bootApexUI() {
       });
       api.persistColors();
       api.getPalette(true);
+      showToast(`Saved ${st.refDraft.extractedColors.length} swatches to custom palette!`);
       renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.styleExport !== undefined) {
+      try {
+        const json = api.exportStylePreset();
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'm84-style-preset.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Style preset exported (m84-style-preset.json)');
+      } catch (_) {
+        showToast('Export failed');
+      }
       return;
     }
 
@@ -1944,7 +2362,8 @@ export function bootApexUI() {
       return;
     }
 
-    // Motion & Code
+    // Motion & Code & Fill/Border tabs
+    if (b.dataset.ftab) { st.fillTab = b.dataset.ftab; renderPanel(pan, api); return; }
     if (b.dataset.ctab) { st.codeTab = b.dataset.ctab; renderPanel(pan, api); return; }
     if (b.dataset.mot) { pulseHideOutline(); api.setMotion(st.sel, b.dataset.mot); return; }
     if (b.dataset.motReplay !== undefined) { pulseHideOutline(); api.replayMotion(st.sel); return; }
@@ -1998,7 +2417,18 @@ export function bootApexUI() {
       if (inp) { inp.value = b.dataset.ssw; api.setStyle(st.sel, 'boxShadow', buildShadowStr()); }
       return;
     }
-    if (b.dataset.p && b.dataset.v !== undefined) { pulseHideOutline(); api.setStyle(st.sel, b.dataset.p, b.dataset.v); return; }
+    if (b.dataset.p && b.dataset.v !== undefined) {
+      pulseHideOutline();
+      if ((b.dataset.p === 'justifyContent' || b.dataset.p === 'alignItems') && !/flex|grid/.test(getComputedStyle(st.sel).display)) {
+        api.withTx(() => {
+          api.setStyle(st.sel, 'display', 'flex');
+          api.setStyle(st.sel, b.dataset.p, b.dataset.v);
+        });
+      } else {
+        api.setStyle(st.sel, b.dataset.p, b.dataset.v);
+      }
+      return;
+    }
     if (b.dataset.act === 'hide') { api.setStyle(st.sel, 'display', st.sel.style.display === 'none' ? '' : 'none'); return; }
     if (b.dataset.nav) {
       const n = b.dataset.nav;
@@ -2321,6 +2751,11 @@ export function bootApexUI() {
       updateSvFromPointer(svDrag.el, svDrag.kind, e.clientX, e.clientY);
       return;
     }
+    if (panDrag) {
+      pan.style.left = Math.max(8, Math.min(innerWidth - 120, e.clientX - panDrag.x)) + 'px';
+      pan.style.top = Math.max(8, Math.min(innerHeight - 60, e.clientY - panDrag.y)) + 'px';
+      return;
+    }
     if (tdrag) {
       top.style.left = Math.max(0, Math.min(innerWidth - 80, e.clientX - tdrag.x)) + 'px';
       top.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - tdrag.y)) + 'px';
@@ -2377,6 +2812,7 @@ export function bootApexUI() {
           const shVal = buildShadowStr();
           if (st.activeState === 'default') scrub.el.style.boxShadow = shVal;
           else api.setStyle(scrub.el, 'boxShadow', shVal, '', false);
+          api.syncMaskShadow(scrub.el, shVal);
         } else if (scrub.t.dataset.fx) {
           scrub.el.style[scrub.prop] = n ? `blur(${n}px)` : 'none';
         } else if (scrub.t.dataset.p) {
@@ -2415,8 +2851,19 @@ export function bootApexUI() {
       const dy = e.clientY - drag.y;
       if (drag.k === 'resize') {
         drag.moved = true;
-        const w = Math.max(24, drag.w + (drag.c.includes('e') ? dx : -dx));
+        const rawW = Math.max(24, drag.w + (drag.c.includes('e') ? dx : -dx));
+        const par = drag.el.parentElement;
+        let maxW = document.documentElement.clientWidth - 16;
+        if (par && par !== document.body && par !== document.documentElement) {
+          const pr = par.getBoundingClientRect();
+          const pcs = getComputedStyle(par);
+          const padX = (parseFloat(pcs.paddingLeft) || 0) + (parseFloat(pcs.paddingRight) || 0);
+          maxW = Math.min(maxW, Math.max(drag.w, pr.width - padX));
+        }
+        const w = Math.min(rawW, maxW);
         const h = e.shiftKey || st.lock ? Math.round(w / drag.ratio) : Math.max(16, drag.h + (drag.c.includes('s') ? dy : -dy));
+        drag.el.style.boxSizing = 'border-box';
+        drag.el.style.maxWidth = '100%';
         drag.el.style.width = Math.round(w) + 'px'; drag.el.style.height = Math.round(h) + 'px';
         drag.finalW = Math.round(w) + 'px'; drag.finalH = Math.round(h) + 'px';
         syncOverlays();
@@ -2485,6 +2932,7 @@ export function bootApexUI() {
       scrub = null;
     }
     tdrag = null;
+    panDrag = null;
 
     if (drag) {
       const d = drag;

@@ -3,14 +3,71 @@ export const NOISE_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 export const FUNNEL_FONT_URL = 'https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap';
 
 export const FONTS = [
-  ['Funnel Display', "'Funnel Display', system-ui, sans-serif"],
-  ['Inter', 'Inter, Arial, sans-serif'],
+  ['Funnel Display (Sans)', "'Funnel Display', system-ui, sans-serif"],
+  ['Inter (Sans)', "'Inter', system-ui, sans-serif"],
+  ['Plus Jakarta Sans (Sans)', "'Plus Jakarta Sans', system-ui, sans-serif"],
+  ['DM Sans (Sans)', "'DM Sans', system-ui, sans-serif"],
+  ['Space Grotesk (Display)', "'Space Grotesk', system-ui, sans-serif"],
+  ['Poppins (Sans)', "'Poppins', system-ui, sans-serif"],
+  ['Montserrat (Sans)', "'Montserrat', system-ui, sans-serif"],
+  ['Playfair Display (Serif)', "'Playfair Display', Georgia, serif"],
+  ['Merriweather (Serif)', "'Merriweather', Georgia, serif"],
+  ['Lora (Serif)', "'Lora', Georgia, serif"],
+  ['Instrument Serif (Serif)', "'Instrument Serif', Georgia, serif"],
   ['Noto Sans Arabic', "'Noto Sans Arabic', sans-serif"],
   ['Noto Sans Tifinagh', "'Noto Sans Tifinagh', sans-serif"],
-  ['Georgia (serif)', 'Georgia, serif'],
-  ['Mono', 'ui-monospace, SFMono-Regular, Menlo, monospace'],
+  ['JetBrains Mono (Mono)', "'JetBrains Mono', ui-monospace, monospace"],
+  ['Georgia (System Serif)', 'Georgia, serif'],
+  ['Times New Roman (Serif)', "'Times New Roman', Times, serif"],
   ['System UI', 'system-ui, -apple-system, sans-serif']
 ];
+
+const BRAND_FONT_MAP = [
+  [/paypal/i, 'Plus Jakarta Sans', 'sans-serif'],
+  [/sf\s*pro|san\s*francisco|apple-system|helvetica\s*neue|neue\s*haas|sego(e)?\s*ui/i, 'Inter', 'sans-serif'],
+  [/circular|cereal|graphik|uber\s*move|airbnb|spotify/i, 'DM Sans', 'sans-serif'],
+  [/sohne|söhne|styrene|gt\s*walsheim|euclid|gilroy|avenir|proxima|gotham/i, 'Space Grotesk', 'sans-serif'],
+  [/product\s*sans|google\s*sans|manrope|jakarta/i, 'Plus Jakarta Sans', 'sans-serif'],
+  [/canela|editorial\s*new|garamond|didot|bodoni|baskerville|caslon/i, 'Playfair Display', 'serif'],
+  [/tiempos|charter|freight|newsreader|recife/i, 'Lora', 'serif'],
+  [/mono|fira\s*code|sf\s*mono|consolas|menlo|berkeley/i, 'JetBrains Mono', 'monospace']
+];
+
+const SYSTEM_ONLY_FONTS = /^(system-ui|-apple-system|arial|helvetica|verdana|tahoma|georgia|times new roman|times|courier new|ui-monospace|ui-sans-serif|ui-serif|sans-serif|serif|monospace|inherit)$/i;
+
+export const resolveAndLoadGoogleFont = rawFont => {
+  const clean = String(rawFont || '').trim();
+  if (!clean) return '';
+  const first = clean.split(',')[0].replace(/['"]/g, '').trim();
+  if (!first || SYSTEM_ONLY_FONTS.test(first)) return clean;
+
+  let googleName = first;
+  let generic = /serif/i.test(clean) && !/sans-serif/i.test(clean) ? 'serif' : /mono/i.test(clean) ? 'monospace' : 'sans-serif';
+  let mapped = false;
+  for (const [re, gName, gen] of BRAND_FONT_MAP) {
+    if (re.test(first)) {
+      googleName = gName;
+      generic = gen;
+      mapped = true;
+      break;
+    }
+  }
+  const safeG = googleName.replace(/[^A-Za-z0-9 ]/g, '').trim();
+  if (safeG && !SYSTEM_ONLY_FONTS.test(safeG) && typeof document !== 'undefined') {
+    const key = safeG.toLowerCase();
+    if (!document.querySelector(`link[data-apexui-gfont="${key}"]`)) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.setAttribute('data-apexui', '');
+      link.setAttribute('data-apexui-gfont', key);
+      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(safeG).replace(/%20/g, '+')}:wght@400;500;600;700&display=swap`;
+      document.head.appendChild(link);
+    }
+  }
+  if (mapped) return `'${safeG}', '${first}', ${generic}`;
+  const restStack = clean.includes(',') ? clean.split(',').slice(1).map(s => s.trim()).filter(Boolean).join(', ') : generic;
+  return `'${safeG}', ${restStack || generic}`;
+};
 
 export const TEXT_STYLES = {
   h1: ['48px', '700', '1.15', '-0.02em'],
@@ -91,13 +148,66 @@ export const LUCIDE = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   shieldCheck: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   alertTri: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
-  wand: '<path d="m15 4-1 1 4 4 1-1a2.83 2.83 0 1 0-4-4z"/><path d="m13 6-9 9a2.83 2.83 0 1 0 4 4l9-9"/><path d="M2 22l5-5"/>'
+  wand: '<path d="m15 4-1 1 4 4 1-1a2.83 2.83 0 1 0-4-4z"/><path d="m13 6-9 9a2.83 2.83 0 1 0 4 4l9-9"/><path d="M2 22l5-5"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  alignCenter: '<line x1="21" y1="6" x2="3" y2="6"/><line x1="17" y1="12" x2="7" y2="12"/><line x1="19" y1="18" x2="5" y2="18"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+  sync: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
+  monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+  tablet: '<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><line x1="12" x2="12.01" y1="18" y2="18"/>',
+  smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  rotateCw: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>'
 };
 
 export const THEME_PALETTES = {
   dark: { label: 'Dark', bg: '#09090b', surface: '#141419', text: '#f4f4f5', muted: '#a1a1aa', border: '#27272f', header: 'rgba(15, 15, 20, 0.92)', scheme: 'dark' },
   light: { label: 'Light', bg: '#ffffff', surface: '#f4f4f5', text: '#09090b', muted: '#52525b', border: '#e4e4e7', header: 'rgba(255, 255, 255, 0.92)', scheme: 'light' }
 };
+
+export const DESIGN_STYLE_PRESETS = [
+  {
+    id: 'flat-minimal',
+    name: 'Flat Minimal',
+    tag: 'Inter · Clean',
+    colors: ['#ffffff', '#f8fafc', '#2563eb', '#0f172a'],
+    md: `# Flat Minimal Design System\n- Primary: #2563eb\n- Background: #ffffff\n- Surface: #f8fafc\n- Text: #0f172a\n- Muted: #64748b\n- Border: #e2e8f0\n- font-family: 'Inter', system-ui, sans-serif\n- border-radius: 8px\n- box-shadow: 0px 0px 0px 0px rgba(0,0,0,0)`
+  },
+  {
+    id: 'neo-brutal',
+    name: 'Neo-Brutalism',
+    tag: 'Space Grotesk · Bold',
+    colors: ['#fef9c3', '#ffffff', '#f97316', '#000000'],
+    md: `# Neo-Brutalism Design System\n- Primary: #f97316\n- Background: #fef9c3\n- Surface: #ffffff\n- Text: #000000\n- Muted: #27272a\n- Border: #000000\n- font-family: 'Space Grotesk', system-ui, sans-serif\n- border-radius: 2px\n- box-shadow: 4px 4px 0px 0px #000000`
+  },
+  {
+    id: 'corporate-pro',
+    name: 'Corporate Pro',
+    tag: 'Jakarta · Executive',
+    colors: ['#f8fafc', '#ffffff', '#1e40af', '#0f172a'],
+    md: `# Corporate Pro Design System\n- Primary: #1e40af\n- Background: #f8fafc\n- Surface: #ffffff\n- Text: #0f172a\n- Muted: #475569\n- Border: #cbd5e1\n- font-family: 'Plus Jakarta Sans', system-ui, sans-serif\n- border-radius: 10px\n- box-shadow: 0px 2px 10px 0px rgba(15,23,42,0.06)`
+  },
+  {
+    id: 'dark-glass-saas',
+    name: 'Dark Glass SaaS',
+    tag: 'Funnel · Modern',
+    colors: ['#09090b', '#14141b', '#0d99ff', '#f4f4f5'],
+    md: `# Dark Glass SaaS Design System\n- Primary: #0d99ff\n- Background: #09090b\n- Surface: #14141b\n- Text: #f4f4f5\n- Muted: #a1a1aa\n- Border: #272733\n- font-family: 'Funnel Display', system-ui, sans-serif\n- border-radius: 16px\n- box-shadow: 0px 12px 32px 0px rgba(0,0,0,0.45)`
+  },
+  {
+    id: 'editorial-serif',
+    name: 'Editorial Serif',
+    tag: 'Playfair · Luxury',
+    colors: ['#faf7f2', '#ffffff', '#b45309', '#1c1917'],
+    md: `# Editorial Serif Design System\n- Primary: #b45309\n- Background: #faf7f2\n- Surface: #ffffff\n- Text: #1c1917\n- Muted: #57534e\n- Border: #e7e5e4\n- font-family: 'Playfair Display', Georgia, serif\n- border-radius: 4px\n- box-shadow: 0px 4px 16px 0px rgba(28,25,23,0.05)`
+  },
+  {
+    id: 'soft-bento',
+    name: 'Soft Bento',
+    tag: 'DM Sans · Rounded',
+    colors: ['#f4f4f7', '#ffffff', '#7c3aed', '#18181b'],
+    md: `# Soft Bento Design System\n- Primary: #7c3aed\n- Background: #f4f4f7\n- Surface: #ffffff\n- Text: #18181b\n- Muted: #71717a\n- Border: #e4e4e7\n- font-family: 'DM Sans', system-ui, sans-serif\n- border-radius: 20px\n- box-shadow: 0px 8px 24px 0px rgba(15,23,42,0.07)`
+  }
+];
 
 export const GRID_PRESETS = {
   desktop: { id: 'desktop', label: 'Desktop 12', cols: 12, gutter: 24, margin: 32, maxWidth: 1200 },
@@ -120,7 +230,7 @@ export const VIDEO_BG_PRESETS = [
   { id: 'ocean', name: 'Deep Pulse', cssBg: 'radial-gradient(65% 65% at 30% 70%, rgba(16,185,129,.45), transparent 65%), radial-gradient(60% 60% at 75% 25%, rgba(56,189,248,.5), transparent 65%), #07111a', desc: 'Smooth emerald-to-cyan deep gradient wave loop' }
 ];
 
-export const BLOCK_CATEGORIES = ['Hero', 'Navbar', 'Features', 'Pricing', 'Loaders', 'Testimonials', 'Stats', 'FAQ', 'CTA', 'Footer'];
+export const BLOCK_CATEGORIES = ['Hero', 'Navbar', 'Features', 'Patterns', 'Pricing', 'Loaders', 'Testimonials', 'Stats', 'FAQ', 'CTA', 'Footer'];
 
 export const BLOCK_TEMPLATES = [
   // HERO
@@ -402,6 +512,73 @@ export const BLOCK_TEMPLATES = [
     desc: 'Clean single-row footer with brand left and links right',
     svg: '<rect x="4" y="10" width="12" height="3" rx="1" fill="currentColor" opacity=".5"/><rect x="28" y="10" width="16" height="3" rx="1" fill="currentColor" opacity=".3"/>',
     layout: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '16px', textAlign: 'left', reverseKids: false }
+  },
+  // EXTRA STYLED COMPONENT PATTERNS (Real visual component swaps!)
+  {
+    id: 'nav-dark-neon',
+    cat: 'Navbar',
+    name: 'Dark Glass Pill',
+    desc: 'Dark floating glass pill navbar with subtle neon border glow over Hero',
+    svg: '<rect x="4" y="6" width="40" height="12" rx="6" fill="#09090b" stroke="#0d99ff" stroke-width="1.2"/><rect x="9" y="10" width="8" height="4" rx="1.5" fill="#fff"/><rect x="20" y="11" width="10" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="33" y="9.5" width="8" height="5" rx="2.5" fill="#0d99ff"/>',
+    layout: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '16px', reverseKids: false },
+    sectionStyle: { position: 'fixed', top: '14px', left: '0px', right: '0px', zIndex: '900', width: 'calc(100% - 32px)', maxWidth: '980px', margin: '0px auto', borderRadius: '999px', padding: '6px 22px', backgroundColor: 'rgba(9,9,11,0.82)', color: '#f8fafc', border: '1px solid rgba(13,153,255,0.45)', boxShadow: '0 14px 36px rgba(0,0,0,0.42)', backdropFilter: 'blur(16px)' }
+  },
+  {
+    id: 'feat-glass-cards',
+    cat: 'Features',
+    name: 'Glass Bento Cards',
+    desc: 'Frosted dark glass cards with subtle luminous border & generous depth',
+    svg: '<rect x="3" y="4" width="12" height="16" rx="3" fill="#0d99ff" opacity=".2" stroke="#0d99ff"/><rect x="18" y="4" width="12" height="16" rx="3" fill="#0d99ff" opacity=".2" stroke="#0d99ff"/><rect x="33" y="4" width="12" height="16" rx="3" fill="#0d99ff" opacity=".2" stroke="#0d99ff"/>',
+    layout: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', alignItems: 'stretch', gap: '20px', textAlign: 'left', reverseKids: false },
+    sectionStyle: { padding: '24px', borderRadius: '22px', backgroundImage: 'linear-gradient(135deg, rgba(13,153,255,0.12), rgba(139,92,246,0.10))', border: '1px solid rgba(13,153,255,0.28)', backdropFilter: 'blur(12px)' }
+  },
+  {
+    id: 'pat-kpi-strip',
+    cat: 'Patterns',
+    name: 'KPI Metrics Strip',
+    desc: 'Live 4-stat KPI dashboard strip with accent badges & clean dividers',
+    svg: '<rect x="3" y="6" width="9" height="12" rx="2" fill="currentColor" opacity=".28"/><rect x="14" y="6" width="9" height="12" rx="2" fill="currentColor" opacity=".28"/><rect x="25" y="6" width="9" height="12" rx="2" fill="currentColor" opacity=".28"/><rect x="36" y="6" width="9" height="12" rx="2" fill="#0d99ff" opacity=".55"/>',
+    loaderHtml: `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;width:100%"><div style="padding:16px;border-radius:14px;background:rgba(15,23,42,.06);border:1px solid rgba(148,163,184,.25)"><div style="font-size:11px;opacity:.7;font-weight:600">CONVERSION</div><div style="font-size:26px;font-weight:800;margin-top:4px">+42.8%</div><div style="font-size:11px;color:#10b981;font-weight:600;margin-top:2px">▲ +6.4% this week</div></div><div style="padding:16px;border-radius:14px;background:rgba(15,23,42,.06);border:1px solid rgba(148,163,184,.25)"><div style="font-size:11px;opacity:.7;font-weight:600">ACTIVE USERS</div><div style="font-size:26px;font-weight:800;margin-top:4px">18.4k</div><div style="font-size:11px;color:#0d99ff;font-weight:600;margin-top:2px">● Live telemetry</div></div><div style="padding:16px;border-radius:14px;background:rgba(15,23,42,.06);border:1px solid rgba(148,163,184,.25)"><div style="font-size:11px;opacity:.7;font-weight:600">RESPONSE TIME</div><div style="font-size:26px;font-weight:800;margin-top:4px">38ms</div><div style="font-size:11px;color:#10b981;font-weight:600;margin-top:2px">99.98% uptime</div></div></div>`
+  },
+  {
+    id: 'pat-callout-glass',
+    cat: 'Patterns',
+    name: 'Feature Callout Banner',
+    desc: 'High-contrast announcement banner with badge, copy & primary CTA',
+    svg: '<rect x="3" y="5" width="42" height="14" rx="4" fill="#0d99ff" opacity=".22" stroke="#0d99ff"/><rect x="7" y="9" width="20" height="3" rx="1" fill="currentColor"/><rect x="7" y="13.5" width="14" height="2" rx="1" fill="currentColor" opacity=".5"/><rect x="33" y="9" width="9" height="6" rx="3" fill="#0d99ff"/>',
+    loaderHtml: `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 24px;border-radius:16px;background:linear-gradient(135deg,rgba(13,153,255,.16),rgba(139,92,246,.14));border:1px solid rgba(13,153,255,.4);width:100%"><div><span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#0d99ff;color:#fff;font-size:10px;font-weight:700;margin-bottom:6px">NEW PATTERN</span><div style="font-size:17px;font-weight:800">Ship pixel-perfect components 3× faster</div><div style="font-size:13px;opacity:.78;margin-top:2px">Replace this container with a clean announcement callout using your :root tokens.</div></div><span style="padding:9px 16px;border-radius:10px;background:#0d99ff;color:#fff;font-size:13px;font-weight:700">Get Started →</span></div>`
+  },
+  {
+    id: 'pat-cmd-bar',
+    cat: 'Patterns',
+    name: 'Command Search Bar',
+    desc: 'Spotlight / Cmd+K quick search & action bar component',
+    svg: '<rect x="4" y="6" width="40" height="12" rx="6" fill="currentColor" opacity=".18" stroke="currentColor" stroke-opacity=".4"/><circle cx="10" cy="12" r="2.2" stroke="#0d99ff" stroke-width="1.2"/><rect x="15" y="11" width="16" height="2" rx="1" fill="currentColor" opacity=".6"/><rect x="35" y="9.5" width="6" height="5" rx="1.5" fill="currentColor" opacity=".3"/>',
+    loaderHtml: `<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:rgba(15,23,42,.08);border:1px solid rgba(148,163,184,.35);box-shadow:0 10px 28px rgba(0,0,0,.1);width:100%"><span style="color:#0d99ff;font-weight:800;font-size:15px">⌘</span><span style="flex:1;font-size:14px;opacity:.65">Search components, actions, or jump to page…</span><kbd style="padding:3px 7px;border-radius:6px;border:1px solid rgba(148,163,184,.4);font-size:11px;font-weight:700">⌘K</kbd></div>`
+  },
+  {
+    id: 'pat-tabs-card',
+    cat: 'Patterns',
+    name: 'Segmented Tabs Card',
+    desc: 'Clean tabbed content card with pill tab bar & active panel',
+    svg: '<rect x="4" y="3" width="40" height="18" rx="3" fill="currentColor" opacity=".14" stroke="currentColor" stroke-opacity=".3"/><rect x="7" y="5.5" width="10" height="3.5" rx="1.5" fill="#0d99ff"/><rect x="19" y="5.5" width="10" height="3.5" rx="1.5" fill="currentColor" opacity=".3"/><rect x="7" y="12" width="32" height="2" rx="1" fill="currentColor" opacity=".5"/><rect x="7" y="15.5" width="22" height="2" rx="1" fill="currentColor" opacity=".35"/>',
+    loaderHtml: `<div style="padding:18px;border-radius:16px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.04);width:100%"><div style="display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:rgba(148,163,184,.16);margin-bottom:14px"><span style="padding:5px 12px;border-radius:7px;background:#0d99ff;color:#fff;font-size:12px;font-weight:700">Overview</span><span style="padding:5px 12px;font-size:12px;opacity:.7;font-weight:600">Analytics</span><span style="padding:5px 12px;font-size:12px;opacity:.7;font-weight:600">Settings</span></div><div style="font-size:15px;font-weight:700;margin-bottom:4px">Structured Tabbed Pattern</div><div style="font-size:13px;opacity:.75">Clean segmented tabs ready to be wired into your React / Tailwind component.</div></div>`
+  },
+  {
+    id: 'pat-empty-state',
+    cat: 'Patterns',
+    name: 'Empty State Card',
+    desc: 'Dashed empty state pattern with icon badge, copy & primary CTA',
+    svg: '<rect x="4" y="3" width="40" height="18" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="2 2"/><circle cx="24" cy="9" r="2.5" fill="#0d99ff" opacity=".7"/><rect x="15" y="13.5" width="18" height="2" rx="1" fill="currentColor" opacity=".55"/><rect x="19" y="17" width="10" height="2.5" rx="1.2" fill="#0d99ff"/>',
+    loaderHtml: `<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:28px 20px;border-radius:16px;border:1.5px dashed rgba(148,163,184,.45);width:100%"><div style="width:40px;height:40px;border-radius:12px;background:rgba(13,153,255,.15);color:#0d99ff;display:grid;place-items:center;font-weight:800;font-size:18px">+</div><div style="font-size:15px;font-weight:700">No items created yet</div><div style="font-size:12.5px;opacity:.72;max-width:280px">Start by creating your first item or importing an existing template.</div><span style="margin-top:4px;padding:7px 14px;border-radius:9px;background:#0d99ff;color:#fff;font-size:12px;font-weight:700">+ Create First Item</span></div>`
+  },
+  {
+    id: 'pat-toast-bar',
+    cat: 'Patterns',
+    name: 'Status Alert Banner',
+    desc: 'Compact inline status / notification strip with action link',
+    svg: '<rect x="3" y="8" width="42" height="8" rx="4" fill="#10b981" opacity=".22" stroke="#10b981"/><circle cx="8" cy="12" r="1.8" fill="#10b981"/><rect x="12" y="11" width="20" height="2" rx="1" fill="currentColor" opacity=".7"/><rect x="36" y="10.5" width="6" height="3" rx="1" fill="#10b981"/>',
+    loaderHtml: `<div style="display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:12px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);width:100%"><span style="width:8px;height:8px;border-radius:50%;background:#10b981;flex:none"></span><span style="flex:1;font-size:13px;font-weight:600">All systems operational — Design System synced cleanly.</span><span style="font-size:12px;font-weight:700;color:#10b981">Details →</span></div>`
   }
 ];
 
@@ -643,7 +820,19 @@ export const polygonToRoundedSvgPath = (polyStr, roundPct = 20) => {
   return segs.join(' ');
 };
 
-// Smart DESIGN.md parser — works with CSS --vars, dot-tokens (radius.md=6px), Markdown key: #hex lines, AND raw hex palettes!
+// Returns #09090b or #ffffff for maximum WCAG legibility on top of any hex background
+export const contrastTextFor = hex => {
+  const clean = (hex || '#0d99ff').replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean.padEnd(6, '0');
+  const [r, g, b] = [0, 2, 4].map(i => {
+    const c = (parseInt(full.slice(i, i + 2), 16) || 0) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.36 ? '#09090b' : '#ffffff';
+};
+
+// Smart DESIGN.md parser — fixes neutral-as-primary bugs (e.g. Orange Maroc), supports --vars & dot-tokens!
 export const parseDesignMd = text => {
   const raw = String(text || '');
   const vars = [];
@@ -656,7 +845,6 @@ export const parseDesignMd = text => {
       vars.push({ n: k, v });
     }
   }
-  // Support dot-notation design tokens e.g. `radius.md=6px`, `color.primary=#e11d48`, `space.4=16px`
   const dotTokens = {};
   for (const m of raw.matchAll(/`?([a-z][a-z0-9_-]*\.[a-z0-9_.-]+)\s*[:=]\s*([^`,;\n|]+)`?/gi)) {
     const k = m[1].trim().toLowerCase();
@@ -670,41 +858,63 @@ export const parseDesignMd = text => {
       }
     }
   }
-  const semantic = {};
-  const semRules = [
-    ['primary', /(?:primary|brand|accent|cta)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['secondary', /(?:secondary|accent-2|purple|highlight)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['bg', /(?:background|bg[.\-_ ]?(?:page|canvas|base|primary)|canvas|dark\s*bg|fond)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['surface', /(?:surface|card|panel|elevated|bg[.\-_ ]?secondary)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['text', /(?:text[.\-_ ]?(?:primary|main)?|foreground|ink|body\s*color)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['muted', /(?:muted|subtle|caption|text[.\-_ ]?secondary)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['border', /(?:border|stroke|divider|line)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i]
-  ];
-  semRules.forEach(([role, re]) => {
-    const m = raw.match(re);
-    if (m) semantic[role] = normalizeColor(m[1]);
-  });
-
   const hexes = [];
   for (const m of raw.matchAll(/#([0-9a-f]{6})\b/gi)) {
     const h = '#' + m[1].toLowerCase();
     if (!hexes.includes(h)) hexes.push(h);
-    if (hexes.length >= 12) break;
+    if (hexes.length >= 16) break;
   }
 
-  // Smart fallback inference from hex list or theme keywords
-  if (!semantic.primary && hexes.length) {
-    const vivid = hexes.find(h => hexToHsv(h).s > 0.35);
+  const isChromatic = h => {
+    const hsv = hexToHsv(h);
+    return hsv.s >= 0.28 && hsv.v >= 0.18;
+  };
+  const semantic = {};
+  const semRules = [
+    ['primary', /(?<![a-z-])(?:brand|accent|cta|action|primary(?!\s*(?:text|fg|bg|background|surface|ink)))[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, true],
+    ['secondary', /(?<![a-z-])(?:secondary(?!\s*(?:text|fg|bg|surface))|accent-2|highlight|hover)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, true],
+    ['bg', /(?:background|bg[.\-_ ]?(?:page|canvas|base|primary)|canvas|dark\s*bg|fond)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, false],
+    ['surface', /(?:surface|card|panel|elevated|bg[.\-_ ]?secondary)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, false],
+    ['text', /(?:text[.\-_ ]?(?:primary|main)?|foreground|ink|body\s*color)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, false],
+    ['muted', /(?:muted|subtle|caption|text[.\-_ ]?secondary)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, false],
+    ['border', /(?:border|stroke|divider|line)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, false]
+  ];
+  semRules.forEach(([role, re, requireChromatic]) => {
+    for (const m of raw.matchAll(re)) {
+      const col = normalizeColor(m[1]);
+      if (requireChromatic && !isChromatic(col)) continue;
+      semantic[role] = col;
+      break;
+    }
+  });
+
+  // Always prefer vivid chromatic brand color for primary (never white/black!)
+  if (!semantic.primary || !isChromatic(semantic.primary)) {
+    const vivid = hexes.find(isChromatic);
     if (vivid) semantic.primary = vivid;
   }
-  if (!semantic.bg && hexes.length >= 2) {
-    const sortedLum = [...hexes].sort((a, b) => hexToHsv(a).v - hexToHsv(b).v);
-    semantic.bg = sortedLum[0];
-    if (!semantic.surface && sortedLum[1]) semantic.surface = sortedLum[1];
-    if (!semantic.text) semantic.text = sortedLum[sortedLum.length - 1];
+  if (!semantic.secondary) {
+    const vivid2 = hexes.find(h => isChromatic(h) && h !== semantic.primary);
+    if (vivid2) semantic.secondary = vivid2;
+  }
+  // Ensure bg / surface / text never collide or become invisible
+  const neutrals = hexes.filter(h => !isChromatic(h)).sort((a, b) => hexToHsv(a).v - hexToHsv(b).v);
+  if (!semantic.bg && neutrals.length >= 2) {
+    const wantsDark = /\b(dark\s*mode|dark\s*theme|obsidian|noir|midnight|#000000|#09090b)\b/i.test(raw) && !/\b(light\s*theme|light\s*mode|white\s*background)\b/i.test(raw);
+    semantic.bg = wantsDark ? neutrals[0] : neutrals[neutrals.length - 1];
+    semantic.text = wantsDark ? neutrals[neutrals.length - 1] : neutrals[0];
+    if (!semantic.surface && neutrals.length >= 3) semantic.surface = wantsDark ? neutrals[1] : neutrals[neutrals.length - 2];
+  }
+  if (semantic.bg && semantic.text && semantic.bg === semantic.text) {
+    semantic.text = contrastTextFor(semantic.bg);
+  }
+  if (semantic.bg && !semantic.text) {
+    semantic.text = contrastTextFor(semantic.bg);
   }
   if (!semantic.primary && !vars.length) {
-    if (/dexter|crimson|blood|red|rouge|netflix|cinema|thriller/i.test(raw)) {
+    if (/orange/i.test(raw)) {
+      semantic.primary = '#ff7900'; semantic.bg = '#000000'; semantic.surface = '#141414'; semantic.text = '#ffffff';
+    } else if (/dexter|crimson|blood|red|rouge|netflix|cinema|thriller/i.test(raw)) {
       semantic.primary = '#e11d48'; semantic.bg = '#09090b'; semantic.surface = '#141418'; semantic.text = '#f4f4f5';
     } else if (/emerald|green|eco|nature|spotify/i.test(raw)) {
       semantic.primary = '#10b981'; semantic.bg = '#07110d'; semantic.surface = '#101d17'; semantic.text = '#ecfdf5';
@@ -716,14 +926,16 @@ export const parseDesignMd = text => {
   }
 
   const fontMatch =
-    raw.match(/font(?:-family|\.display|\.sans|\.body)?\s*[:=]\s*['"`]?([A-Za-z0-9 ,'-]{3,60})/i) ||
+    raw.match(/font(?:-family|\.family\.(?:primary|stack|base|sans|display)|\.display|\.sans|\.body)?\s*[:=]\s*['"`]?([A-Za-z0-9 ,'-]{3,60})/i) ||
     raw.match(/(?:typography|typeface|police)[^:\n]{0,20}:\s*['"`]?([A-Za-z0-9 ,'-]{3,50})/i);
+  const dotFont = dotTokens['font.family.primary'] || dotTokens['font.family.stack'] || dotTokens['font.family.base'] || '';
   const radiusVal =
     dotTokens['radius.md'] ||
     dotTokens['radius.base'] ||
     dotTokens['radius.lg'] ||
     dotTokens['radius.sm'] ||
-    (raw.match(/(?:border-)?radius(?:\.(?:md|sm|lg|base))?\s*[:=]\s*['"`]?(\d+(?:\.\d+)?(?:px|rem))/i)?.[1] || '');
+    dotTokens['radius.xs'] ||
+    (raw.match(/(?:border-)?radius(?:\.(?:md|sm|lg|xs|base))?\s*[:=]\s*['"`]?(\d+(?:\.\d+)?(?:px|rem))/i)?.[1] || '');
   const shadowVal =
     dotTokens['shadow.md'] ||
     dotTokens['shadow.card'] ||
@@ -732,7 +944,7 @@ export const parseDesignMd = text => {
     vars: vars.slice(0, 32),
     semantic,
     hexes,
-    font: fontMatch ? fontMatch[1].trim().replace(/['"`]+$/, '') : '',
+    font: (dotFont || (fontMatch ? fontMatch[1] : '')).trim().replace(/['"`]+$/, ''),
     radius: radiusVal ? radiusVal.trim() : '',
     shadow: shadowVal ? shadowVal.trim() : ''
   };

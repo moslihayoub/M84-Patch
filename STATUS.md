@@ -1,10 +1,11 @@
 # M84 Patch — Project Status
 
-> **Dernière mise à jour** : 2026-11-29 12:58 UTC
-> **Version** : `3.2.1` (Open Source · Licence MIT)
+> **Dernière mise à jour** : 2026-12-06 00:50 UTC
+> **Version** : `v2.1` (*Swift & Master Studio* · Open Source · Licence MIT)
+> **Règle de Versioning Officielle** : `v<Big>.<Small>` — Small update : `.1` → `.9` (après `.9` passe automatiquement à `v<Big+1>.1`) ; Big update sur demande : passe directement à `v<Big+1>.1`.
 > **Auteur** : [Moslih84](https://moslih84.vercel.app)
 > **Site Live** : https://m84patch.vercel.app · **Changelog** : https://m84patch.vercel.app/changelog · **GitHub** : https://github.com/moslihayoub/M84-Patch · **Product Hunt** : https://www.producthunt.com/posts/m84-patch · **Muzli** : https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders
-> **Statut** : `v3.2.1` (*Designer Studio UX Polish*) compilée, poussée sur `main` et déployée en production sur https://m84patch.vercel.app.
+> **Statut** : `v2.1` (*Swift & Master Studio*) auditée (0 secret, 0 erreur console), SEO optimisé (JSON-LD `SoftwareApplication`, OG/Twitter, Sitemap), compilée, poussée sur `main` et déployée en production sur https://m84patch.vercel.app.
 
 ## Architecture du projet (`standalone_projects/m84-patch`)
 - `src/` : Code modulaire (`styles.js`, `utils.js`, `state.js`, `export.js`, `panel.js`, `app.js`), interface isolée dans un **Shadow DOM fermé (`mode: 'closed'`)**.
@@ -17,6 +18,21 @@
 - Documentation : `README.md`, `HISTORY.md`, `STATUS.md`, `LICENSE` (MIT).
 
 ## Changelog
+- **2026-12-05** : **M84 Patch `v2.1` (*Precision Studio*) — QA Polish 2 (8 PJs) + Breakpoints + Panneau déplaçable (local `http://localhost:4173`, sans déploiement)** :
+  - **Toggles unifiés (zéro checkbox)** : composant `.ax-tog-row` à cadre bleu translucide avec icône `(i)` devant le texte et Toggle Switch à droite partout (`Preview on all matching`, `Full-Site Restyle`, `Keep my existing content`, `Grid`, `Theme`, `WCAG`).
+  - **Fixes UI** : Shadow Color aligné sur les mêmes pastilles que `Fill & Border` (PJ 2), bloc complexe `Draw Guide / Real shape` supprimé de `Shapes & Masks` (PJ 3), lignes WCAG alignées sans texte coupé (`flex: none; align-items: center;`, PJ 4), clamp du resize manuel sur le parent/viewport (PJ 8).
+  - **Toolbar Breakpoints + Panneau déplaçable** : `Layout Grid`, `Theme (Light / Dark)` et `WCAG` regroupés dans le panneau (retirés de la toolbar), remplacés dans la toolbar par **Desktop / Tablet / Mobile + Rotation Portrait/Paysage**, et panneau inspecteur déplaçable librement via la poignée `data-pan-grip` (PJ 7).
+  - **Style Reference simplifié** : 2 sources (`Screenshot / Image` avec bouton `×` pour supprimer l'image + sélecteur `Corner Style` live ; `DESIGN.md / Website URL` avec champ URL `Extract` qui remplace le `DESIGN.md` en place — PJ 5 & PJ 6).
+  - **Blocks enrichis** : choix **`Replace Section`** vs **`+ Insert Below`** (insère une nouvelle section héritant du Design System de la page) + toggle **`Keep my existing content`**.
+  - **Voice QA Polish (4 ajouts validés E2E 4/4 PASS · 0 erreur console)** : panneau **`Alignment`** toujours ouvert avec auto-flex au clic ; fermeture automatique du `#demo-fullmenu` au retour Desktop ; **Google Fonts auto-loader** + mapping des typos propriétaires (ex. `PayPal Open` → `Plus Jakarta Sans`) + bibliothèque enrichie Sans/Serif/Mono ; accordéon **`Design Styles`** avec 6 presets visuels 1-clic (`Flat Minimal`, `Neo-Brutalism`, `Corporate Pro`, `Dark Glass SaaS`, `Editorial Serif`, `Soft Bento`).
+  - **Mask Border/Shadow Preservation + Inspector Grid View & Live Search** : wrapper `data-apexui-shwrap` à `filter: drop-shadow()` chaîné préservant le **contour (`border`) ET l'ombre (`box-shadow`)** sur tout élément masqué (`clip-path`) + bascule **`List | Grid`** (grille 2 colonnes compacte) + barre de **recherche autocomplete live** dans l'onglet `Design`.
+  - **Simple Mode vs. Pro Designer + Smart Optical Radius + Sticky Color Studio Footer** : bascule **`Simple | Pro`** en tête du panneau ; mode **Simple** global 1-panneau (`Quick Style Presets`, `Brand Color`, `Appearance`, **`Smart Corners`** harmonisant optiquement Buttons `999px` / Cards `26px` / Media `18px`, `Typography` + sliders H1–H3/Body, `Site Spacing & Density`) exporté sous `## Global Visual Direction (Simple Mode)` + barre **`Reset | Cancel | Apply`** sticky en bas du Floating Color Studio.
+  - **Inputs avec icônes + Padding/Margin séparés (`T/R/B/L`) + Highlight Live propre** : préfixes visuels dans chaque input (`.ax-iw`), surlignage rose (Padding) / bleu (Margin) sur le bord actif directement sur le canvas sans aucune étiquette `px` parasite.
+  - **Toolbar & Accordéons** : compteur `• N edits` aligné (`30px`, `7px`), panneau **`Alignment`** séparé sous `Layout`, sous-accordéons pliables dans **`Effects`**, et **Drop Shadow Color** unifié avec le **Floating Color Studio** déplaçable hors panneau.
+  - **Style Reference & Fix `DESIGN.md` (Orange Maroc)** : Toggle Switch `Full-Site Restyle` + icône info `i`, dropdown unique `Reference Source`, boutons **`Apply Colors Live`** + **`Save`** avec **Toast Shadow DOM**, et filtrage chromatique strict dans `parseDesignMd()` (zéro bouton blanc-sur-blanc).
+  - **Design System Visual Sync & Export/Import Presets (`.json`)** : toggle **`Preview on all matching`** qui reflète visuellement les éditions sur tous les éléments du même rôle sans dupliquer le prompt `# Visual UI Patch`, plus export/import `m84-style-preset.json` réutilisable entre projets.
+  - **Blocks enrichis (`Patterns`)** : 8 nouveaux patterns UI réels (`KPI Metrics Strip`, `Feature Callout Banner`, `Command Search Bar`, `Segmented Tabs Card`, `Empty State Card`, `Status Alert Banner`, `Navbar Dark Glass Pill`, `Features Glass Bento Cards`).
+  - **LP/Changelog + 3 visuels sociaux générés** : `docs/index.html` & `docs/changelog.html` mis à jour en local (EN + الدارجة) + visuels LinkedIn (`16:9`), Instagram Mobile (`9:16`) et X (`16:9`) dans `docs/assets/`.
 - **2026-11-25** : Création v2.0.0 — Refactoring modulaire + Shadow DOM, Undo/Redo transactionnel, sélecteurs CSS uniques, mode Preview (`P` / `Espace`), Formes & Masques (`Guide`/`Réel` + 9 presets `clip-path` %), Bloc Code `{ }` (CSS live scopé + spec JS sans `eval`), build dual Extension Chrome MV3 + Skill `.zip`.
 - **2026-11-26** : Fix build cross-platform (`build.mjs` ZIP pur Node.js sans PowerShell + sync skill conditionnel) pour déploiement Linux/Vercel CI sur `m84patch.vercel.app`.
 - **2026-11-26** : Audit sécurité & confidentialité complet — suppression de toute référence projet/client, suppression des chemins locaux Windows, durcissement XSS (validation stricte MIME/DataURL images collées + DOM API sans `insertAdjacentHTML`, validation stricte `localStorage`), ajout CSP/HSTS/Permissions-Policy dans `vercel.json`, purge de l'historique Git (commit unique propre avec email noreply).

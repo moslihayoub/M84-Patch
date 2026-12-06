@@ -14,11 +14,11 @@
   <meta property="og:url" content="https://m84patch.vercel.app/demo">
   <meta property="og:title" content="M84 Patch — Interactive Visual Playground">
   <meta property="og:description" content="Live sandbox to test M84 Patch (Shadow DOM Visual UI Editor) and export clean # Visual UI Patch prompts for any AI tool.">
-  <meta property="og:image" content="https://m84patch.vercel.app/assets/linkedin-launch.jpg">
+  <meta property="og:image" content="https://m84patch.vercel.app/assets/social-linkedin-v33.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="M84 Patch — Interactive Visual Playground">
-  <meta name="twitter:description" content="Test M84 Patch live: :root tokens, clip-path masks, DOM reordering, and clean # Visual UI Patch export.">
-  <meta name="twitter:image" content="https://m84patch.vercel.app/assets/linkedin-launch.jpg">
+  <meta name="twitter:title" content="M84 Patch v2.1 — Interactive Visual Playground">
+  <meta name="twitter:description" content="Test M84 Patch v2.1 live: Swift & Master modes, Smart Radius, Breakpoints 12/8/4, Mask Shadows & clean # Visual UI Patch export.">
+  <meta name="twitter:image" content="https://m84patch.vercel.app/assets/social-linkedin-v33.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -53,6 +53,15 @@
     .btn-primary:hover { background: #0284c7; transform: translateY(-1px); }
     .btn-ghost { background: transparent; border: 1px solid var(--border-soft); color: var(--brand-900); }
     .btn-ghost:hover { background: #f1f5f9; }
+    .hero .btn-ghost:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.65); transform: translateY(-1px); }
+    .burger-btn { display: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border-soft); background: var(--bg-surface); color: var(--text-main); align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .fullmenu { position: fixed; inset: 0; z-index: 9999; background: rgba(9,9,11,.97); backdrop-filter: blur(18px); color: #f4f4f5; display: none; flex-direction: column; padding: 20px 24px 32px; }
+    .fullmenu.open { display: flex; }
+    .fullmenu-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .fullmenu-close { width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; font-size: 20px; cursor: pointer; display: grid; place-items: center; }
+    .fullmenu-links { display: flex; flex-direction: column; gap: 14px; margin: 32px 0 auto; }
+    .fullmenu-links a { font-size: 26px; font-weight: 700; color: #f4f4f5; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .fullmenu-links a:hover { color: #38bdf8; }
     .hero { background: radial-gradient(circle at 20% 20%, #1e293b, var(--bg-dark) 70%); color: #fff; padding: 80px 0 92px; }
     .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
     .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(13,153,255,.15); color: #7dd3fc; font-size: 12px; font-weight: 600; margin-bottom: 18px; border: 1px solid rgba(13,153,255,.3); }
@@ -83,8 +92,26 @@
     .checklist { list-style: none; padding: 0; margin: 16px 0 24px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--text-muted); }
     footer { border-top: 1px solid var(--border-soft); padding: 32px 0; color: var(--text-muted); font-size: 13px; }
     .foot-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    @media (max-width: 860px) { .hero-grid, .bento, .pricing { grid-template-columns: 1fr; } .hero h1 { font-size: 34px; } nav { display: none; } }
-    @media (max-width: 520px) { .container { padding: 0 16px; } .topbar-inner { gap: 10px; } .logo { font-size: 14px; } .btn { padding: 9px 13px; font-size: 13px; } }
+    @media (max-width: 860px) { .hero-grid, .bento, .pricing { grid-template-columns: 1fr; } .hero h1 { font-size: 34px; } nav { display: none; } .burger-btn { display: inline-flex; } }
+    @media (min-width: 861px) { html:not([data-ax-vp="mobile"]):not([data-ax-vp="tablet"]) .fullmenu { display: none !important; } }
+    @media (max-width: 520px) { .container { padding: 0 16px; } .topbar-inner { gap: 10px; height: 60px; } .logo { font-size: 14px; } .btn { padding: 9px 13px; font-size: 13px; } #demo-cta-top { display: none; } }
+    /* Responsive preview hooks for M84 Patch Breakpoints (Tablet & Mobile) */
+    html[data-ax-vp="tablet"] .hero-grid, html[data-ax-vp="tablet"] .bento, html[data-ax-vp="tablet"] .pricing { grid-template-columns: 1fr; }
+    html[data-ax-vp="tablet"] nav { display: none; }
+    html[data-ax-vp="tablet"] .burger-btn { display: inline-flex; }
+    html[data-ax-vp="mobile"] .container { padding: 0 16px; }
+    html[data-ax-vp="mobile"] .topbar-inner { height: 58px; gap: 10px; }
+    html[data-ax-vp="mobile"] .logo { font-size: 14px; }
+    html[data-ax-vp="mobile"] nav, html[data-ax-vp="mobile"] #demo-cta-top { display: none; }
+    html[data-ax-vp="mobile"] .burger-btn { display: inline-flex; }
+    html[data-ax-vp="mobile"] .hero { padding: 40px 0 48px; }
+    html[data-ax-vp="mobile"] .hero-grid, html[data-ax-vp="mobile"] .bento, html[data-ax-vp="mobile"] .pricing { grid-template-columns: 1fr; gap: 20px; }
+    html[data-ax-vp="mobile"] .hero h1 { font-size: 30px; line-height: 1.15; }
+    html[data-ax-vp="mobile"] .hero p { font-size: 15px; margin-bottom: 20px; }
+    html[data-ax-vp="mobile"] .hero-actions { flex-direction: column; }
+    html[data-ax-vp="mobile"] .hero-actions .btn { width: 100%; justify-content: center; }
+    html[data-ax-vp="mobile"] .section { padding: 40px 0; }
+    html[data-ax-vp="mobile"] .fullmenu { position: sticky; top: 0; height: 100%; min-height: 520px; }
     .m84-mobile-gate {
       position: fixed; inset: 0; z-index: 999999;
       background: #09090b; color: #f4f4f5;
@@ -167,8 +194,27 @@
         <a href="../docs/index.html">Landing Page</a>
       </nav>
       <button class="btn btn-primary" id="demo-cta-top" onclick="window.__apexuiToggle && window.__apexuiToggle(true)">Open M84 Patch</button>
+      <button type="button" class="burger-btn" id="demo-burger" aria-label="Open menu" onclick="document.getElementById('demo-fullmenu').classList.add('open')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     </div>
   </header>
+
+  <div class="fullmenu" id="demo-fullmenu" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="fullmenu-head">
+      <span class="logo" style="color:#fff">
+        <span class="logo-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4l14 6.5-6 2.5-2.5 7z"/></svg></span>
+        <span>M84 Patch</span>
+      </span>
+      <button type="button" class="fullmenu-close" id="demo-fullmenu-close" aria-label="Close menu" onclick="document.getElementById('demo-fullmenu').classList.remove('open')">×</button>
+    </div>
+    <div class="fullmenu-links">
+      <a href="#features" onclick="document.getElementById('demo-fullmenu').classList.remove('open')">Components</a>
+      <a href="#pricing" onclick="document.getElementById('demo-fullmenu').classList.remove('open')">Cards &amp; Order</a>
+      <a href="../docs/index.html">Landing Page</a>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px" onclick="document.getElementById('demo-fullmenu').classList.remove('open');window.__apexuiToggle && window.__apexuiToggle(true)">Open M84 Patch</button>
+  </div>
 
   <section class="hero" id="demo-hero">
     <div class="container hero-grid">
@@ -285,6 +331,8 @@ html.apexui-on[data-apexm="text"] body *:not(#apexui-host):not(#apexui-host *){c
 .ax-pdot{width:10px;height:10px;border-radius:50%;background:#0d99ff;display:inline-block;animation:ax-pdot 1.1s ease-in-out infinite}
 .ax-prog-track{width:100%;height:6px;border-radius:999px;background:rgba(148,163,184,.22);overflow:hidden}
 .ax-prog-bar{width:42%;height:100%;border-radius:999px;background:linear-gradient(90deg,#0d99ff,#38bdf8);animation:ax-prog 1.3s ease-in-out infinite}
+html.ax-bp-active{background:#0b0b0f!important;overflow:hidden!important}
+html.ax-bp-active body{margin:60px auto 16px!important;width:var(--ax-bp-w,390px)!important;max-width:var(--ax-bp-w,390px)!important;height:min(var(--ax-bp-h,844px),calc(100vh - 80px))!important;max-height:calc(100vh - 80px)!important;overflow-y:auto!important;overflow-x:hidden!important;box-shadow:0 0 0 1px rgba(13,153,255,.45),0 24px 72px rgba(0,0,0,.75)!important;border-radius:16px!important;transition:width .22s cubic-bezier(.22,1,.36,1),height .22s cubic-bezier(.22,1,.36,1)}
 `;
 const SHADOW_CSS = `
 :host{all:initial;position:fixed;inset:0;z-index:2147483640;pointer-events:none;font:12px/1.4 'Funnel Display',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4f4f5}
@@ -333,11 +381,33 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ax-top .ax-ic{width:16px;height:16px}
 .ax-sep{width:1px;height:18px;background:#3f3f46;margin:0 3px;flex:none}
 
-/* High-visibility Edits badge + Popover */
-.ax-n{padding:4px 10px;background:#27272a;border:1px solid #3f3f46;border-radius:999px;color:#a1a1aa;font:600 11px/1.2 'Funnel Display',system-ui;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
+/* High-visibility Edits badge aligned with toolbar buttons (PJ 2) */
+.ax-n{height:30px;padding:0 10px;background:#27272a;border:1px solid #3f3f46;border-radius:7px;color:#a1a1aa;font:600 11.5px/1 'Funnel Display',system-ui;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
 .ax-n.has{background:rgba(13,153,255,.18);border-color:#0d99ff;color:#7dd3fc;box-shadow:0 0 0 1px rgba(13,153,255,.3)}
 .ax-n.has:hover{background:#0d99ff;color:#fff}
 .ax-n .ax-ndot{width:6px;height:6px;border-radius:50%;background:currentColor}
+/* Input icon wrapper & 4-side split spacing (PJ 1) */
+.ax-iw{position:relative;display:flex;align-items:center;width:100%}
+.ax-iw-ic{position:absolute;left:7px;top:50%;transform:translateY(-50%);pointer-events:none;color:#71717a;font:700 10px/1 ui-monospace,monospace;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px}
+.ax-iw-ic .ax-ic{width:12px;height:12px}
+.ax-iw .ax-i{padding-left:24px}
+.ax-sp4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
+/* Collapsible Effects sub-accordions (PJ 5) */
+.ax-fx-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;user-select:none}
+.ax-fx-hd strong{font-size:12px;font-weight:700;color:#f4f4f5;display:inline-flex;align-items:center;min-width:0;flex:1}
+.ax-fx-act{display:inline-flex;align-items:center;gap:4px;flex:none}
+.ax-fx-chev{display:inline-flex;color:#7dd3fc;transition:transform .16s ease}
+.ax-fx-chev .ax-ic{width:14px;height:14px}
+.ax-fx.shut .ax-fx-chev{transform:rotate(-90deg)}
+.ax-fx-bd{margin-top:8px}
+.ax-fx.shut .ax-fx-bd{display:none}
+.ax-bp-dim{font:600 10.5px/1 ui-monospace,monospace;color:#7dd3fc;background:rgba(13,153,255,.14);border:1px solid rgba(13,153,255,.32);border-radius:6px;padding:4px 6px;white-space:nowrap}
+/* Info badge & Shadow DOM Toast (PJ 6 & PJ 9) */
+.ax-info-ic{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;color:#7dd3fc;cursor:help;flex:none}
+.ax-info-ic .ax-ic{width:14px;height:14px}
+.ax-toast{pointer-events:none;position:fixed;bottom:18px;left:50%;transform:translate(-50%,14px);opacity:0;z-index:2147483647;padding:8px 14px;border-radius:10px;background:rgba(24,24,29,.96);border:1px solid #0d99ff;color:#f4f4f5;font:600 12px/1.3 'Funnel Display',system-ui;box-shadow:0 12px 32px rgba(0,0,0,.6);display:inline-flex;align-items:center;gap:7px;transition:opacity .18s ease,transform .18s ease}
+.ax-toast.show{opacity:1;transform:translate(-50%,0)}
+.ax-toast .ax-ic{width:14px;height:14px;color:#38bdf8}
 .ax-edpop{pointer-events:auto;position:fixed;top:56px;left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));max-height:340px;overflow:auto;z-index:2147483644;display:none;flex-direction:column;gap:6px;padding:10px;background:#18181b;border:1px solid #3f3f46;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
 .ax-edpop.show{display:flex;animation:ax-pop-in .16s ease}
 .ax-editem{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#232329;border:1px solid #2e2e36;border-radius:8px;font-size:11px;cursor:pointer;transition:border-color .12s}
@@ -345,10 +415,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ax-editem .ax-edcat{padding:2px 6px;border-radius:5px;font:700 9.5px/1 system-ui;text-transform:uppercase;background:rgba(13,153,255,.16);color:#7dd3fc;flex:none}
 .ax-editem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.ax-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px 8px 12px;border-bottom:1px solid #27272a;position:sticky;top:0;background:#141418;z-index:5}
-.ax-tabs{display:flex;background:#27272a;border:1px solid #3f3f46;border-radius:8px;padding:2px;gap:2px}
-.ax-tabs button{border:0;background:transparent;color:#a1a1aa;font:600 11px/1 'Funnel Display',system-ui;padding:5px 10px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s,color .15s}
-.ax-tabs button.act{background:#0d99ff;color:#fff}
+.ax-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 8px 8px 10px;border-bottom:1px solid #27272a;position:sticky;top:0;background:#141418;z-index:5}
+.ax-tabs{display:flex;flex:1;background:#202027;border:1px solid #3f3f46;border-radius:9px;padding:3px;gap:3px}
+.ax-tabs button{flex:1;border:0;background:transparent;color:#a1a1aa;font:700 12px/1 'Funnel Display',system-ui;padding:7px 10px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .15s,color .15s,box-shadow .15s}
+.ax-tabs button:hover{color:#fff}
+.ax-tabs button.act{background:#0d99ff;color:#fff;box-shadow:0 2px 10px rgba(13,153,255,.35)}
+.ax-hide-btn{padding:6px 8px!important;font:600 11px/1 'Funnel Display',system-ui!important;background:#202027!important;border-color:#3f3f46!important}
+.ax-hide-btn.act{background:#0d99ff!important;border-color:#0d99ff!important;color:#fff!important}
 
 /* Smooth Animated Open Accordion with Blue Accent Highlight (PJ 9 + Modern Motion) */
 .ax-s{padding:10px 12px}
@@ -371,8 +444,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ax-ab{padding:11px;min-width:0;max-width:100%}
 /* Sticky Top WCAG Dashboard Accordion */
 .ax-s.ax-a11y-sticky:not(.shut){position:sticky;top:43px;z-index:4;background:#141418;box-shadow:0 10px 26px rgba(0,0,0,.55)}
-/* Sleek Toggle Switch replacing all checkboxes */
-.ax-tog-row{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#d4d4d8;font-size:11px;cursor:pointer;user-select:none}
+/* Sleek Toggle Switch replacing all checkboxes — unified translucent blue frame (PJ 1) */
+.ax-tog-row{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e4e4e7;font-size:11.5px;font-weight:500;cursor:pointer;user-select:none;padding:7px 9px;border-radius:9px;background:rgba(13,153,255,.07);border:1px solid rgba(13,153,255,.24);transition:border-color .15s,background .15s}
+.ax-tog-row:hover{border-color:rgba(13,153,255,.48);background:rgba(13,153,255,.11)}
+.ax-tog-lbl{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:1;line-height:1.25}
 .ax-sw-tog{position:relative;display:inline-flex;align-items:center;flex:none;width:32px;height:18px}
 .ax-sw-tog input{position:absolute;opacity:0;width:0;height:0}
 .ax-sw-track{width:32px;height:18px;border-radius:999px;background:#32323c;border:1px solid #4b4b58;transition:background .16s,border-color .16s;position:relative}
@@ -460,7 +535,7 @@ input[type=number]{-moz-appearance:textfield}
 .ax-cr{display:flex;align-items:center;gap:5px}
 .ax-cur{position:relative;flex:none;width:28px;height:28px;border-radius:7px;border:2px solid #0d99ff;box-shadow:inset 0 0 0 2px #18181b;cursor:pointer;overflow:hidden;padding:0;background:transparent}
 .ax-cur.tr,.ax-c.ax-none{background:conic-gradient(#3f3f46 25%,#27272a 0 50%,#3f3f46 0 75%,#27272a 0) 0 0/8px 8px}
-.ax-chips{display:flex;gap:5px;flex:1;min-width:0;overflow:hidden;padding-left:6px;margin-left:1px;border-left:1px solid #3f3f46}
+.ax-chips{display:flex;align-items:center;gap:5px;flex:1;min-width:0;overflow:visible;padding:3px 2px 3px 6px;margin-left:1px;border-left:1px solid #3f3f46}
 .ax-c{width:22px;height:22px;flex:none;border-radius:6px;border:1px solid #52525b;cursor:grab;padding:0;transition:transform .12s,outline-color .12s}
 .ax-c:hover{transform:scale(1.08)}
 .ax-c.act{outline:2px solid #0d99ff;outline-offset:1px}
@@ -481,6 +556,15 @@ input[type=number]{-moz-appearance:textfield}
 .ax-cpop-float .ax-ftabs:active{cursor:grabbing}
 .ax-cpop-float .ax-sv{height:128px;flex:none}
 .ax-cpop-float .ax-hue{flex:none;margin:2px 0}
+.ax-cpop-foot{position:sticky;bottom:-12px;z-index:5;background:rgba(24,24,29,.98);backdrop-filter:blur(8px);border-top:1px solid #32323a;margin:6px -12px -12px;padding:9px 12px;display:flex;align-items:center;gap:6px}
+.ax-mode-sw{display:flex;background:#18181d;border:1px solid #32323a;border-radius:8px;padding:2px;gap:2px;margin:8px 10px 0}
+.ax-mode-sw button{flex:1;border:0;background:transparent;color:#a1a1aa;padding:6px 8px;border-radius:6px;cursor:pointer;font:700 11px/1 'Funnel Display',system-ui;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .14s,color .14s}
+.ax-mode-sw button:hover{color:#fff}
+.ax-mode-sw button.act{background:#0d99ff;color:#fff}
+.ax-simple-wrap{padding:10px;display:flex;flex-direction:column;gap:10px}
+.ax-simple-card{background:#1d1d24;border:1px solid #32323c;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.ax-simple-card h4{margin:0;font:700 11.5px/1.2 'Funnel Display',system-ui;color:#f4f4f5;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ax-simple-card h4 em{font-style:normal;font-weight:600;color:#7dd3fc;font-size:10.5px}
 .ax-cpop .ax-r,.ax-cpop-float .ax-r{display:flex;gap:6px;align-items:center}
 .ax-prev{height:24px;border-radius:7px;border:1px solid #52525b}
 .ax-sv{position:relative;width:100%;height:112px;border-radius:8px;border:1px solid #52525b;cursor:crosshair;overflow:hidden;user-select:none;touch-action:none}
@@ -533,6 +617,28 @@ input[type=number]{-moz-appearance:textfield}
 .ax-bsvg{width:100%;height:46px;background:#121217;border:1px solid #2b2b34;border-radius:6px;padding:4px;color:#e4e4e7}
 .ax-bcard strong{font-size:11px;line-height:1.2}
 .ax-bcard span{font-size:9.5px;color:#a1a1aa;line-height:1.3}
+.ax-dsgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ax-dscard{background:#1d1d24;border:1px solid #32323c;border-radius:10px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:5px;text-align:left;color:#e4e4e7;transition:border-color .15s,background .15s,transform .12s}
+.ax-dscard:hover{border-color:#0d99ff;background:#252530;transform:translateY(-1px)}
+.ax-dscard.act{border-color:#0d99ff;background:rgba(13,153,255,.16);color:#fff}
+.ax-dsdots{display:flex;gap:4px;align-items:center}
+.ax-dsdots i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.18);display:inline-block}
+.ax-dscard strong{font-size:11.5px;line-height:1.2}
+.ax-dscard span{font-size:9.5px;color:#a1a1aa;line-height:1.2}
+/* Design Tab List / Grid View Switcher & 2-col Tool Grid */
+.ax-dview-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 0;gap:6px}
+.ax-dview-bar span{font:600 10.5px/1 'Funnel Display',system-ui;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+.ax-dview-sw{display:inline-flex;background:#23232a;border:1px solid #383842;border-radius:7px;padding:2px;gap:2px}
+.ax-dview-sw button{border:0;background:transparent;color:#a1a1aa;padding:4px 7px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font:600 10.5px/1 'Funnel Display',system-ui;transition:background .12s,color .12s}
+.ax-dview-sw button .ax-ic{width:13px;height:13px}
+.ax-dview-sw button:hover{color:#fff}
+.ax-dview-sw button.act{background:#0d99ff;color:#fff}
+.ax-dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px 10px}
+.ax-dtile{background:#1d1d24;border:1px solid #32323c;border-radius:10px;padding:9px 9px;cursor:pointer;display:flex;align-items:center;gap:7px;color:#e4e4e7;font:600 11.5px/1.2 'Funnel Display',system-ui;text-align:left;transition:border-color .14s,background .14s,transform .1s}
+.ax-dtile:hover{border-color:#0d99ff;background:#252530;transform:translateY(-1px);color:#fff}
+.ax-dtile.act{border-color:#0d99ff;background:rgba(13,153,255,.18);color:#fff;box-shadow:0 0 0 1px rgba(13,153,255,.3)}
+.ax-dtile .ax-ic{width:15px;height:15px;color:#5cb8ff;flex:none}
+.ax-dtile span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Custom CSS 1-click example chips */
 .ax-css-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
 .ax-css-chip{border:1px solid #3f3f46;background:#23232a;color:#7dd3fc;padding:3px 7px;border-radius:6px;font:600 10.5px/1.2 'Funnel Display',system-ui;cursor:pointer;transition:all .12s}
@@ -618,13 +724,13 @@ input[type=number]{-moz-appearance:textfield}
 .ax-a11y-toggle .ax-ic{width:14px;height:14px;transition:transform .2s ease}
 .ax-a11y-toggle.open{border-color:#0d99ff;background:rgba(13,153,255,.14);color:#fff}
 .ax-a11y-toggle.open .ax-ic{transform:rotate(180deg)}
-.ax-a11y-row{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;background:#23232b;border:1px solid #32323c;border-radius:9px;cursor:pointer;transition:border-color .12s;width:100%;min-width:0;max-width:100%;overflow:hidden}
+.ax-a11y-row{flex:none;display:flex;align-items:center;gap:8px;padding:9px 10px;background:#23232b;border:1px solid #32323c;border-radius:9px;cursor:pointer;transition:border-color .12s;width:100%;min-width:0;max-width:100%}
 .ax-a11y-row:hover{border-color:#0d99ff}
-.ax-a11y-sev{width:8px;height:8px;border-radius:50%;flex:none;background:#ef4444;margin-top:4px}
+.ax-a11y-sev{width:8px;height:8px;border-radius:50%;flex:none;background:#ef4444}
 .ax-a11y-sev.warn{background:#f59e0b}
-.ax-a11y-info{flex:1;min-width:0;overflow:hidden}
-.ax-a11y-info strong{display:block;font-size:11.5px;color:#f4f4f5;line-height:1.3;font-weight:700;white-space:normal;overflow-wrap:anywhere}
-.ax-a11y-info span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:10.5px;color:#a1a1aa;line-height:1.35;margin-top:2px;overflow:hidden;overflow-wrap:anywhere}
+.ax-a11y-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ax-a11y-info strong{display:block;font-size:11.5px;color:#f4f4f5;line-height:1.35;font-weight:700;white-space:normal;overflow-wrap:anywhere}
+.ax-a11y-info span{display:block;font-size:10.5px;color:#a1a1aa;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 .ax-n.open{box-shadow:0 0 0 1px #0d99ff;background:rgba(13,153,255,.22);color:#7dd3fc}
 .ax-seg-sm{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;background:#18181d;border:1px solid #32323a;border-radius:8px;padding:2px}
 .ax-seg-sm .ax-b{padding:5px 4px;font-size:10.5px;justify-content:center;background:transparent;border-color:transparent}
@@ -634,7 +740,11 @@ input[type=number]{-moz-appearance:textfield}
 .ax-mottag{font-size:9.5px;color:#7dd3fc;opacity:.85;font-weight:500}
 
 .ax-refbox{margin-top:8px;padding:9px;background:#23232a;border:1px dashed #52525b;border-radius:9px;display:flex;flex-direction:column;gap:8px}
-.ax-refimg{width:100%;max-height:110px;object-fit:cover;border-radius:6px;border:1px solid #3f3f46}
+.ax-refimg-wrap{position:relative;width:100%}
+.ax-refimg{width:100%;max-height:110px;object-fit:cover;border-radius:6px;border:1px solid #3f3f46;display:block}
+.ax-refimg-rm{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:6px;border:1px solid rgba(239,68,68,.65);background:rgba(24,24,27,.9);color:#fca5a5;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .12s,color .12s}
+.ax-refimg-rm:hover{background:#ef4444;color:#fff}
+.ax-refimg-rm .ax-ic{width:13px;height:13px}
 
 /* Selection & Smart Auto-Hide Outline */
 .ax-hov,.ax-box,.ax-zone,.ax-frame{position:fixed;pointer-events:none;display:none}
@@ -669,14 +779,70 @@ input[type=number]{-moz-appearance:textfield}
 const NOISE_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")`;
 const FUNNEL_FONT_URL = 'https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap';
 const FONTS = [
-  ['Funnel Display', "'Funnel Display', system-ui, sans-serif"],
-  ['Inter', 'Inter, Arial, sans-serif'],
+  ['Funnel Display (Sans)', "'Funnel Display', system-ui, sans-serif"],
+  ['Inter (Sans)', "'Inter', system-ui, sans-serif"],
+  ['Plus Jakarta Sans (Sans)', "'Plus Jakarta Sans', system-ui, sans-serif"],
+  ['DM Sans (Sans)', "'DM Sans', system-ui, sans-serif"],
+  ['Space Grotesk (Display)', "'Space Grotesk', system-ui, sans-serif"],
+  ['Poppins (Sans)', "'Poppins', system-ui, sans-serif"],
+  ['Montserrat (Sans)', "'Montserrat', system-ui, sans-serif"],
+  ['Playfair Display (Serif)', "'Playfair Display', Georgia, serif"],
+  ['Merriweather (Serif)', "'Merriweather', Georgia, serif"],
+  ['Lora (Serif)', "'Lora', Georgia, serif"],
+  ['Instrument Serif (Serif)', "'Instrument Serif', Georgia, serif"],
   ['Noto Sans Arabic', "'Noto Sans Arabic', sans-serif"],
   ['Noto Sans Tifinagh', "'Noto Sans Tifinagh', sans-serif"],
-  ['Georgia (serif)', 'Georgia, serif'],
-  ['Mono', 'ui-monospace, SFMono-Regular, Menlo, monospace'],
+  ['JetBrains Mono (Mono)', "'JetBrains Mono', ui-monospace, monospace"],
+  ['Georgia (System Serif)', 'Georgia, serif'],
+  ['Times New Roman (Serif)', "'Times New Roman', Times, serif"],
   ['System UI', 'system-ui, -apple-system, sans-serif']
 ];
+
+const BRAND_FONT_MAP = [
+  [/paypal/i, 'Plus Jakarta Sans', 'sans-serif'],
+  [/sf\s*pro|san\s*francisco|apple-system|helvetica\s*neue|neue\s*haas|sego(e)?\s*ui/i, 'Inter', 'sans-serif'],
+  [/circular|cereal|graphik|uber\s*move|airbnb|spotify/i, 'DM Sans', 'sans-serif'],
+  [/sohne|söhne|styrene|gt\s*walsheim|euclid|gilroy|avenir|proxima|gotham/i, 'Space Grotesk', 'sans-serif'],
+  [/product\s*sans|google\s*sans|manrope|jakarta/i, 'Plus Jakarta Sans', 'sans-serif'],
+  [/canela|editorial\s*new|garamond|didot|bodoni|baskerville|caslon/i, 'Playfair Display', 'serif'],
+  [/tiempos|charter|freight|newsreader|recife/i, 'Lora', 'serif'],
+  [/mono|fira\s*code|sf\s*mono|consolas|menlo|berkeley/i, 'JetBrains Mono', 'monospace']
+];
+
+const SYSTEM_ONLY_FONTS = /^(system-ui|-apple-system|arial|helvetica|verdana|tahoma|georgia|times new roman|times|courier new|ui-monospace|ui-sans-serif|ui-serif|sans-serif|serif|monospace|inherit)$/i;
+const resolveAndLoadGoogleFont = rawFont => {
+  const clean = String(rawFont || '').trim();
+  if (!clean) return '';
+  const first = clean.split(',')[0].replace(/['"]/g, '').trim();
+  if (!first || SYSTEM_ONLY_FONTS.test(first)) return clean;
+
+  let googleName = first;
+  let generic = /serif/i.test(clean) && !/sans-serif/i.test(clean) ? 'serif' : /mono/i.test(clean) ? 'monospace' : 'sans-serif';
+  let mapped = false;
+  for (const [re, gName, gen] of BRAND_FONT_MAP) {
+    if (re.test(first)) {
+      googleName = gName;
+      generic = gen;
+      mapped = true;
+      break;
+    }
+  }
+  const safeG = googleName.replace(/[^A-Za-z0-9 ]/g, '').trim();
+  if (safeG && !SYSTEM_ONLY_FONTS.test(safeG) && typeof document !== 'undefined') {
+    const key = safeG.toLowerCase();
+    if (!document.querySelector(`link[data-apexui-gfont="${key}"]`)) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.setAttribute('data-apexui', '');
+      link.setAttribute('data-apexui-gfont', key);
+      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(safeG).replace(/%20/g, '+')}:wght@400;500;600;700&display=swap`;
+      document.head.appendChild(link);
+    }
+  }
+  if (mapped) return `'${safeG}', '${first}', ${generic}`;
+  const restStack = clean.includes(',') ? clean.split(',').slice(1).map(s => s.trim()).filter(Boolean).join(', ') : generic;
+  return `'${safeG}', ${restStack || generic}`;
+};
 const TEXT_STYLES = {
   h1: ['48px', '700', '1.15', '-0.02em'],
   h2: ['28px', '700', '1.2', '-0.015em'],
@@ -755,12 +921,64 @@ const LUCIDE = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   shieldCheck: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   alertTri: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
-  wand: '<path d="m15 4-1 1 4 4 1-1a2.83 2.83 0 1 0-4-4z"/><path d="m13 6-9 9a2.83 2.83 0 1 0 4 4l9-9"/><path d="M2 22l5-5"/>'
+  wand: '<path d="m15 4-1 1 4 4 1-1a2.83 2.83 0 1 0-4-4z"/><path d="m13 6-9 9a2.83 2.83 0 1 0 4 4l9-9"/><path d="M2 22l5-5"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  alignCenter: '<line x1="21" y1="6" x2="3" y2="6"/><line x1="17" y1="12" x2="7" y2="12"/><line x1="19" y1="18" x2="5" y2="18"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+  sync: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
+  monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+  tablet: '<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><line x1="12" x2="12.01" y1="18" y2="18"/>',
+  smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  rotateCw: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>'
 };
 const THEME_PALETTES = {
   dark: { label: 'Dark', bg: '#09090b', surface: '#141419', text: '#f4f4f5', muted: '#a1a1aa', border: '#27272f', header: 'rgba(15, 15, 20, 0.92)', scheme: 'dark' },
   light: { label: 'Light', bg: '#ffffff', surface: '#f4f4f5', text: '#09090b', muted: '#52525b', border: '#e4e4e7', header: 'rgba(255, 255, 255, 0.92)', scheme: 'light' }
 };
+const DESIGN_STYLE_PRESETS = [
+  {
+    id: 'flat-minimal',
+    name: 'Flat Minimal',
+    tag: 'Inter · Clean',
+    colors: ['#ffffff', '#f8fafc', '#2563eb', '#0f172a'],
+    md: `# Flat Minimal Design System\n- Primary: #2563eb\n- Background: #ffffff\n- Surface: #f8fafc\n- Text: #0f172a\n- Muted: #64748b\n- Border: #e2e8f0\n- font-family: 'Inter', system-ui, sans-serif\n- border-radius: 8px\n- box-shadow: 0px 0px 0px 0px rgba(0,0,0,0)`
+  },
+  {
+    id: 'neo-brutal',
+    name: 'Neo-Brutalism',
+    tag: 'Space Grotesk · Bold',
+    colors: ['#fef9c3', '#ffffff', '#f97316', '#000000'],
+    md: `# Neo-Brutalism Design System\n- Primary: #f97316\n- Background: #fef9c3\n- Surface: #ffffff\n- Text: #000000\n- Muted: #27272a\n- Border: #000000\n- font-family: 'Space Grotesk', system-ui, sans-serif\n- border-radius: 2px\n- box-shadow: 4px 4px 0px 0px #000000`
+  },
+  {
+    id: 'corporate-pro',
+    name: 'Corporate Pro',
+    tag: 'Jakarta · Executive',
+    colors: ['#f8fafc', '#ffffff', '#1e40af', '#0f172a'],
+    md: `# Corporate Pro Design System\n- Primary: #1e40af\n- Background: #f8fafc\n- Surface: #ffffff\n- Text: #0f172a\n- Muted: #475569\n- Border: #cbd5e1\n- font-family: 'Plus Jakarta Sans', system-ui, sans-serif\n- border-radius: 10px\n- box-shadow: 0px 2px 10px 0px rgba(15,23,42,0.06)`
+  },
+  {
+    id: 'dark-glass-saas',
+    name: 'Dark Glass SaaS',
+    tag: 'Funnel · Modern',
+    colors: ['#09090b', '#14141b', '#0d99ff', '#f4f4f5'],
+    md: `# Dark Glass SaaS Design System\n- Primary: #0d99ff\n- Background: #09090b\n- Surface: #14141b\n- Text: #f4f4f5\n- Muted: #a1a1aa\n- Border: #272733\n- font-family: 'Funnel Display', system-ui, sans-serif\n- border-radius: 16px\n- box-shadow: 0px 12px 32px 0px rgba(0,0,0,0.45)`
+  },
+  {
+    id: 'editorial-serif',
+    name: 'Editorial Serif',
+    tag: 'Playfair · Luxury',
+    colors: ['#faf7f2', '#ffffff', '#b45309', '#1c1917'],
+    md: `# Editorial Serif Design System\n- Primary: #b45309\n- Background: #faf7f2\n- Surface: #ffffff\n- Text: #1c1917\n- Muted: #57534e\n- Border: #e7e5e4\n- font-family: 'Playfair Display', Georgia, serif\n- border-radius: 4px\n- box-shadow: 0px 4px 16px 0px rgba(28,25,23,0.05)`
+  },
+  {
+    id: 'soft-bento',
+    name: 'Soft Bento',
+    tag: 'DM Sans · Rounded',
+    colors: ['#f4f4f7', '#ffffff', '#7c3aed', '#18181b'],
+    md: `# Soft Bento Design System\n- Primary: #7c3aed\n- Background: #f4f4f7\n- Surface: #ffffff\n- Text: #18181b\n- Muted: #71717a\n- Border: #e4e4e7\n- font-family: 'DM Sans', system-ui, sans-serif\n- border-radius: 20px\n- box-shadow: 0px 8px 24px 0px rgba(15,23,42,0.07)`
+  }
+];
 const GRID_PRESETS = {
   desktop: { id: 'desktop', label: 'Desktop 12', cols: 12, gutter: 24, margin: 32, maxWidth: 1200 },
   tablet: { id: 'tablet', label: 'Tablet 8', cols: 8, gutter: 20, margin: 24, maxWidth: 768 },
@@ -778,7 +996,7 @@ const VIDEO_BG_PRESETS = [
   { id: 'aurora', name: 'Aurora Mesh', cssBg: 'radial-gradient(60% 60% at 20% 25%, rgba(13,153,255,.55), transparent 65%), radial-gradient(55% 55% at 80% 70%, rgba(139,92,246,.5), transparent 65%), #09090b', desc: 'Ambient animated blue/violet aurora mesh loop' },
   { id: 'ocean', name: 'Deep Pulse', cssBg: 'radial-gradient(65% 65% at 30% 70%, rgba(16,185,129,.45), transparent 65%), radial-gradient(60% 60% at 75% 25%, rgba(56,189,248,.5), transparent 65%), #07111a', desc: 'Smooth emerald-to-cyan deep gradient wave loop' }
 ];
-const BLOCK_CATEGORIES = ['Hero', 'Navbar', 'Features', 'Pricing', 'Loaders', 'Testimonials', 'Stats', 'FAQ', 'CTA', 'Footer'];
+const BLOCK_CATEGORIES = ['Hero', 'Navbar', 'Features', 'Patterns', 'Pricing', 'Loaders', 'Testimonials', 'Stats', 'FAQ', 'CTA', 'Footer'];
 const BLOCK_TEMPLATES = [
   // HERO
   {
@@ -1059,6 +1277,73 @@ const BLOCK_TEMPLATES = [
     desc: 'Clean single-row footer with brand left and links right',
     svg: '<rect x="4" y="10" width="12" height="3" rx="1" fill="currentColor" opacity=".5"/><rect x="28" y="10" width="16" height="3" rx="1" fill="currentColor" opacity=".3"/>',
     layout: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '16px', textAlign: 'left', reverseKids: false }
+  },
+  // EXTRA STYLED COMPONENT PATTERNS (Real visual component swaps!)
+  {
+    id: 'nav-dark-neon',
+    cat: 'Navbar',
+    name: 'Dark Glass Pill',
+    desc: 'Dark floating glass pill navbar with subtle neon border glow over Hero',
+    svg: '<rect x="4" y="6" width="40" height="12" rx="6" fill="#09090b" stroke="#0d99ff" stroke-width="1.2"/><rect x="9" y="10" width="8" height="4" rx="1.5" fill="#fff"/><rect x="20" y="11" width="10" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="33" y="9.5" width="8" height="5" rx="2.5" fill="#0d99ff"/>',
+    layout: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '16px', reverseKids: false },
+    sectionStyle: { position: 'fixed', top: '14px', left: '0px', right: '0px', zIndex: '900', width: 'calc(100% - 32px)', maxWidth: '980px', margin: '0px auto', borderRadius: '999px', padding: '6px 22px', backgroundColor: 'rgba(9,9,11,0.82)', color: '#f8fafc', border: '1px solid rgba(13,153,255,0.45)', boxShadow: '0 14px 36px rgba(0,0,0,0.42)', backdropFilter: 'blur(16px)' }
+  },
+  {
+    id: 'feat-glass-cards',
+    cat: 'Features',
+    name: 'Glass Bento Cards',
+    desc: 'Frosted dark glass cards with subtle luminous border & generous depth',
+    svg: '<rect x="3" y="4" width="12" height="16" rx="3" fill="#0d99ff" opacity=".2" stroke="#0d99ff"/><rect x="18" y="4" width="12" height="16" rx="3" fill="#0d99ff" opacity=".2" stroke="#0d99ff"/><rect x="33" y="4" width="12" height="16" rx="3" fill="#0d99ff" opacity=".2" stroke="#0d99ff"/>',
+    layout: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', alignItems: 'stretch', gap: '20px', textAlign: 'left', reverseKids: false },
+    sectionStyle: { padding: '24px', borderRadius: '22px', backgroundImage: 'linear-gradient(135deg, rgba(13,153,255,0.12), rgba(139,92,246,0.10))', border: '1px solid rgba(13,153,255,0.28)', backdropFilter: 'blur(12px)' }
+  },
+  {
+    id: 'pat-kpi-strip',
+    cat: 'Patterns',
+    name: 'KPI Metrics Strip',
+    desc: 'Live 4-stat KPI dashboard strip with accent badges & clean dividers',
+    svg: '<rect x="3" y="6" width="9" height="12" rx="2" fill="currentColor" opacity=".28"/><rect x="14" y="6" width="9" height="12" rx="2" fill="currentColor" opacity=".28"/><rect x="25" y="6" width="9" height="12" rx="2" fill="currentColor" opacity=".28"/><rect x="36" y="6" width="9" height="12" rx="2" fill="#0d99ff" opacity=".55"/>',
+    loaderHtml: `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;width:100%"><div style="padding:16px;border-radius:14px;background:rgba(15,23,42,.06);border:1px solid rgba(148,163,184,.25)"><div style="font-size:11px;opacity:.7;font-weight:600">CONVERSION</div><div style="font-size:26px;font-weight:800;margin-top:4px">+42.8%</div><div style="font-size:11px;color:#10b981;font-weight:600;margin-top:2px">▲ +6.4% this week</div></div><div style="padding:16px;border-radius:14px;background:rgba(15,23,42,.06);border:1px solid rgba(148,163,184,.25)"><div style="font-size:11px;opacity:.7;font-weight:600">ACTIVE USERS</div><div style="font-size:26px;font-weight:800;margin-top:4px">18.4k</div><div style="font-size:11px;color:#0d99ff;font-weight:600;margin-top:2px">● Live telemetry</div></div><div style="padding:16px;border-radius:14px;background:rgba(15,23,42,.06);border:1px solid rgba(148,163,184,.25)"><div style="font-size:11px;opacity:.7;font-weight:600">RESPONSE TIME</div><div style="font-size:26px;font-weight:800;margin-top:4px">38ms</div><div style="font-size:11px;color:#10b981;font-weight:600;margin-top:2px">99.98% uptime</div></div></div>`
+  },
+  {
+    id: 'pat-callout-glass',
+    cat: 'Patterns',
+    name: 'Feature Callout Banner',
+    desc: 'High-contrast announcement banner with badge, copy & primary CTA',
+    svg: '<rect x="3" y="5" width="42" height="14" rx="4" fill="#0d99ff" opacity=".22" stroke="#0d99ff"/><rect x="7" y="9" width="20" height="3" rx="1" fill="currentColor"/><rect x="7" y="13.5" width="14" height="2" rx="1" fill="currentColor" opacity=".5"/><rect x="33" y="9" width="9" height="6" rx="3" fill="#0d99ff"/>',
+    loaderHtml: `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 24px;border-radius:16px;background:linear-gradient(135deg,rgba(13,153,255,.16),rgba(139,92,246,.14));border:1px solid rgba(13,153,255,.4);width:100%"><div><span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#0d99ff;color:#fff;font-size:10px;font-weight:700;margin-bottom:6px">NEW PATTERN</span><div style="font-size:17px;font-weight:800">Ship pixel-perfect components 3× faster</div><div style="font-size:13px;opacity:.78;margin-top:2px">Replace this container with a clean announcement callout using your :root tokens.</div></div><span style="padding:9px 16px;border-radius:10px;background:#0d99ff;color:#fff;font-size:13px;font-weight:700">Get Started →</span></div>`
+  },
+  {
+    id: 'pat-cmd-bar',
+    cat: 'Patterns',
+    name: 'Command Search Bar',
+    desc: 'Spotlight / Cmd+K quick search & action bar component',
+    svg: '<rect x="4" y="6" width="40" height="12" rx="6" fill="currentColor" opacity=".18" stroke="currentColor" stroke-opacity=".4"/><circle cx="10" cy="12" r="2.2" stroke="#0d99ff" stroke-width="1.2"/><rect x="15" y="11" width="16" height="2" rx="1" fill="currentColor" opacity=".6"/><rect x="35" y="9.5" width="6" height="5" rx="1.5" fill="currentColor" opacity=".3"/>',
+    loaderHtml: `<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:rgba(15,23,42,.08);border:1px solid rgba(148,163,184,.35);box-shadow:0 10px 28px rgba(0,0,0,.1);width:100%"><span style="color:#0d99ff;font-weight:800;font-size:15px">⌘</span><span style="flex:1;font-size:14px;opacity:.65">Search components, actions, or jump to page…</span><kbd style="padding:3px 7px;border-radius:6px;border:1px solid rgba(148,163,184,.4);font-size:11px;font-weight:700">⌘K</kbd></div>`
+  },
+  {
+    id: 'pat-tabs-card',
+    cat: 'Patterns',
+    name: 'Segmented Tabs Card',
+    desc: 'Clean tabbed content card with pill tab bar & active panel',
+    svg: '<rect x="4" y="3" width="40" height="18" rx="3" fill="currentColor" opacity=".14" stroke="currentColor" stroke-opacity=".3"/><rect x="7" y="5.5" width="10" height="3.5" rx="1.5" fill="#0d99ff"/><rect x="19" y="5.5" width="10" height="3.5" rx="1.5" fill="currentColor" opacity=".3"/><rect x="7" y="12" width="32" height="2" rx="1" fill="currentColor" opacity=".5"/><rect x="7" y="15.5" width="22" height="2" rx="1" fill="currentColor" opacity=".35"/>',
+    loaderHtml: `<div style="padding:18px;border-radius:16px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.04);width:100%"><div style="display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:rgba(148,163,184,.16);margin-bottom:14px"><span style="padding:5px 12px;border-radius:7px;background:#0d99ff;color:#fff;font-size:12px;font-weight:700">Overview</span><span style="padding:5px 12px;font-size:12px;opacity:.7;font-weight:600">Analytics</span><span style="padding:5px 12px;font-size:12px;opacity:.7;font-weight:600">Settings</span></div><div style="font-size:15px;font-weight:700;margin-bottom:4px">Structured Tabbed Pattern</div><div style="font-size:13px;opacity:.75">Clean segmented tabs ready to be wired into your React / Tailwind component.</div></div>`
+  },
+  {
+    id: 'pat-empty-state',
+    cat: 'Patterns',
+    name: 'Empty State Card',
+    desc: 'Dashed empty state pattern with icon badge, copy & primary CTA',
+    svg: '<rect x="4" y="3" width="40" height="18" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="2 2"/><circle cx="24" cy="9" r="2.5" fill="#0d99ff" opacity=".7"/><rect x="15" y="13.5" width="18" height="2" rx="1" fill="currentColor" opacity=".55"/><rect x="19" y="17" width="10" height="2.5" rx="1.2" fill="#0d99ff"/>',
+    loaderHtml: `<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:28px 20px;border-radius:16px;border:1.5px dashed rgba(148,163,184,.45);width:100%"><div style="width:40px;height:40px;border-radius:12px;background:rgba(13,153,255,.15);color:#0d99ff;display:grid;place-items:center;font-weight:800;font-size:18px">+</div><div style="font-size:15px;font-weight:700">No items created yet</div><div style="font-size:12.5px;opacity:.72;max-width:280px">Start by creating your first item or importing an existing template.</div><span style="margin-top:4px;padding:7px 14px;border-radius:9px;background:#0d99ff;color:#fff;font-size:12px;font-weight:700">+ Create First Item</span></div>`
+  },
+  {
+    id: 'pat-toast-bar',
+    cat: 'Patterns',
+    name: 'Status Alert Banner',
+    desc: 'Compact inline status / notification strip with action link',
+    svg: '<rect x="3" y="8" width="42" height="8" rx="4" fill="#10b981" opacity=".22" stroke="#10b981"/><circle cx="8" cy="12" r="1.8" fill="#10b981"/><rect x="12" y="11" width="20" height="2" rx="1" fill="currentColor" opacity=".7"/><rect x="36" y="10.5" width="6" height="3" rx="1" fill="#10b981"/>',
+    loaderHtml: `<div style="display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:12px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);width:100%"><span style="width:8px;height:8px;border-radius:50%;background:#10b981;flex:none"></span><span style="flex:1;font-size:13px;font-weight:600">All systems operational — Design System synced cleanly.</span><span style="font-size:12px;font-weight:700;color:#10b981">Details →</span></div>`
   }
 ];
 const MASK_PRESETS = [
@@ -1292,7 +1577,19 @@ const polygonToRoundedSvgPath = (polyStr, roundPct = 20) => {
   return segs.join(' ');
 };
 
-// Smart DESIGN.md parser — works with CSS --vars, dot-tokens (radius.md=6px), Markdown key: #hex lines, AND raw hex palettes!
+// Returns #09090b or #ffffff for maximum WCAG legibility on top of any hex background
+const contrastTextFor = hex => {
+  const clean = (hex || '#0d99ff').replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean.padEnd(6, '0');
+  const [r, g, b] = [0, 2, 4].map(i => {
+    const c = (parseInt(full.slice(i, i + 2), 16) || 0) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.36 ? '#09090b' : '#ffffff';
+};
+
+// Smart DESIGN.md parser — fixes neutral-as-primary bugs (e.g. Orange Maroc), supports --vars & dot-tokens!
 const parseDesignMd = text => {
   const raw = String(text || '');
   const vars = [];
@@ -1305,7 +1602,6 @@ const parseDesignMd = text => {
       vars.push({ n: k, v });
     }
   }
-  // Support dot-notation design tokens e.g. `radius.md=6px`, `color.primary=#e11d48`, `space.4=16px`
   const dotTokens = {};
   for (const m of raw.matchAll(/`?([a-z][a-z0-9_-]*\.[a-z0-9_.-]+)\s*[:=]\s*([^`,;\n|]+)`?/gi)) {
     const k = m[1].trim().toLowerCase();
@@ -1319,41 +1615,63 @@ const parseDesignMd = text => {
       }
     }
   }
-  const semantic = {};
-  const semRules = [
-    ['primary', /(?:primary|brand|accent|cta)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['secondary', /(?:secondary|accent-2|purple|highlight)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['bg', /(?:background|bg[.\-_ ]?(?:page|canvas|base|primary)|canvas|dark\s*bg|fond)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['surface', /(?:surface|card|panel|elevated|bg[.\-_ ]?secondary)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['text', /(?:text[.\-_ ]?(?:primary|main)?|foreground|ink|body\s*color)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['muted', /(?:muted|subtle|caption|text[.\-_ ]?secondary)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i],
-    ['border', /(?:border|stroke|divider|line)[^#\n]{0,48}(#[0-9a-f]{3,6})\b/i]
-  ];
-  semRules.forEach(([role, re]) => {
-    const m = raw.match(re);
-    if (m) semantic[role] = normalizeColor(m[1]);
-  });
-
   const hexes = [];
   for (const m of raw.matchAll(/#([0-9a-f]{6})\b/gi)) {
     const h = '#' + m[1].toLowerCase();
     if (!hexes.includes(h)) hexes.push(h);
-    if (hexes.length >= 12) break;
+    if (hexes.length >= 16) break;
   }
 
-  // Smart fallback inference from hex list or theme keywords
-  if (!semantic.primary && hexes.length) {
-    const vivid = hexes.find(h => hexToHsv(h).s > 0.35);
+  const isChromatic = h => {
+    const hsv = hexToHsv(h);
+    return hsv.s >= 0.28 && hsv.v >= 0.18;
+  };
+  const semantic = {};
+  const semRules = [
+    ['primary', /(?<![a-z-])(?:brand|accent|cta|action|primary(?!\s*(?:text|fg|bg|background|surface|ink)))[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, true],
+    ['secondary', /(?<![a-z-])(?:secondary(?!\s*(?:text|fg|bg|surface))|accent-2|highlight|hover)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, true],
+    ['bg', /(?:background|bg[.\-_ ]?(?:page|canvas|base|primary)|canvas|dark\s*bg|fond)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, false],
+    ['surface', /(?:surface|card|panel|elevated|bg[.\-_ ]?secondary)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, false],
+    ['text', /(?:text[.\-_ ]?(?:primary|main)?|foreground|ink|body\s*color)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, false],
+    ['muted', /(?:muted|subtle|caption|text[.\-_ ]?secondary)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, false],
+    ['border', /(?:border|stroke|divider|line)[^#\n]{0,44}(#[0-9a-f]{3,6})\b/gi, false]
+  ];
+  semRules.forEach(([role, re, requireChromatic]) => {
+    for (const m of raw.matchAll(re)) {
+      const col = normalizeColor(m[1]);
+      if (requireChromatic && !isChromatic(col)) continue;
+      semantic[role] = col;
+      break;
+    }
+  });
+
+  // Always prefer vivid chromatic brand color for primary (never white/black!)
+  if (!semantic.primary || !isChromatic(semantic.primary)) {
+    const vivid = hexes.find(isChromatic);
     if (vivid) semantic.primary = vivid;
   }
-  if (!semantic.bg && hexes.length >= 2) {
-    const sortedLum = [...hexes].sort((a, b) => hexToHsv(a).v - hexToHsv(b).v);
-    semantic.bg = sortedLum[0];
-    if (!semantic.surface && sortedLum[1]) semantic.surface = sortedLum[1];
-    if (!semantic.text) semantic.text = sortedLum[sortedLum.length - 1];
+  if (!semantic.secondary) {
+    const vivid2 = hexes.find(h => isChromatic(h) && h !== semantic.primary);
+    if (vivid2) semantic.secondary = vivid2;
+  }
+  // Ensure bg / surface / text never collide or become invisible
+  const neutrals = hexes.filter(h => !isChromatic(h)).sort((a, b) => hexToHsv(a).v - hexToHsv(b).v);
+  if (!semantic.bg && neutrals.length >= 2) {
+    const wantsDark = /\b(dark\s*mode|dark\s*theme|obsidian|noir|midnight|#000000|#09090b)\b/i.test(raw) && !/\b(light\s*theme|light\s*mode|white\s*background)\b/i.test(raw);
+    semantic.bg = wantsDark ? neutrals[0] : neutrals[neutrals.length - 1];
+    semantic.text = wantsDark ? neutrals[neutrals.length - 1] : neutrals[0];
+    if (!semantic.surface && neutrals.length >= 3) semantic.surface = wantsDark ? neutrals[1] : neutrals[neutrals.length - 2];
+  }
+  if (semantic.bg && semantic.text && semantic.bg === semantic.text) {
+    semantic.text = contrastTextFor(semantic.bg);
+  }
+  if (semantic.bg && !semantic.text) {
+    semantic.text = contrastTextFor(semantic.bg);
   }
   if (!semantic.primary && !vars.length) {
-    if (/dexter|crimson|blood|red|rouge|netflix|cinema|thriller/i.test(raw)) {
+    if (/orange/i.test(raw)) {
+      semantic.primary = '#ff7900'; semantic.bg = '#000000'; semantic.surface = '#141414'; semantic.text = '#ffffff';
+    } else if (/dexter|crimson|blood|red|rouge|netflix|cinema|thriller/i.test(raw)) {
       semantic.primary = '#e11d48'; semantic.bg = '#09090b'; semantic.surface = '#141418'; semantic.text = '#f4f4f5';
     } else if (/emerald|green|eco|nature|spotify/i.test(raw)) {
       semantic.primary = '#10b981'; semantic.bg = '#07110d'; semantic.surface = '#101d17'; semantic.text = '#ecfdf5';
@@ -1365,14 +1683,16 @@ const parseDesignMd = text => {
   }
 
   const fontMatch =
-    raw.match(/font(?:-family|\.display|\.sans|\.body)?\s*[:=]\s*['"`]?([A-Za-z0-9 ,'-]{3,60})/i) ||
+    raw.match(/font(?:-family|\.family\.(?:primary|stack|base|sans|display)|\.display|\.sans|\.body)?\s*[:=]\s*['"`]?([A-Za-z0-9 ,'-]{3,60})/i) ||
     raw.match(/(?:typography|typeface|police)[^:\n]{0,20}:\s*['"`]?([A-Za-z0-9 ,'-]{3,50})/i);
+  const dotFont = dotTokens['font.family.primary'] || dotTokens['font.family.stack'] || dotTokens['font.family.base'] || '';
   const radiusVal =
     dotTokens['radius.md'] ||
     dotTokens['radius.base'] ||
     dotTokens['radius.lg'] ||
     dotTokens['radius.sm'] ||
-    (raw.match(/(?:border-)?radius(?:\.(?:md|sm|lg|base))?\s*[:=]\s*['"`]?(\d+(?:\.\d+)?(?:px|rem))/i)?.[1] || '');
+    dotTokens['radius.xs'] ||
+    (raw.match(/(?:border-)?radius(?:\.(?:md|sm|lg|xs|base))?\s*[:=]\s*['"`]?(\d+(?:\.\d+)?(?:px|rem))/i)?.[1] || '');
   const shadowVal =
     dotTokens['shadow.md'] ||
     dotTokens['shadow.card'] ||
@@ -1381,7 +1701,7 @@ const parseDesignMd = text => {
     vars: vars.slice(0, 32),
     semantic,
     hexes,
-    font: fontMatch ? fontMatch[1].trim().replace(/['"`]+$/, '') : '',
+    font: (dotFont || (fontMatch ? fontMatch[1] : '')).trim().replace(/['"`]+$/, ''),
     radius: radiusVal ? radiusVal.trim() : '',
     shadow: shadowVal ? shadowVal.trim() : ''
   };
@@ -1848,6 +2168,14 @@ function createState() {
   darkStyleEl.setAttribute('data-apexui-dark', '');
   document.head.appendChild(darkStyleEl);
 
+  const syncStyleEl = document.createElement('style');
+  syncStyleEl.setAttribute('data-apexui-sync', '');
+  document.head.appendChild(syncStyleEl);
+
+  const simpleStyleEl = document.createElement('style');
+  simpleStyleEl.setAttribute('data-apexui-simple', '');
+  document.head.appendChild(simpleStyleEl);
+
   const clipsSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   clipsSvg.setAttribute('data-apexui', '');
   clipsSvg.setAttribute('data-apexui-clips', '');
@@ -1873,17 +2201,36 @@ function createState() {
     lock: false,
     hideOutline: false,
     panelTab: 'design', // design | blocks | layers
+    uiMode: 'pro', // simple | pro (Designer)
+    simple: {
+      brandColor: '',
+      radius: '', // '' | sharp | balanced | soft | pill
+      density: '', // '' | compact | normal | airy
+      font: '',
+      headingScale: 100,
+      bodyScale: 100
+    },
+    designView: 'list', // list | grid (2-col visual launcher in Design tab)
+    designFilter: '',
+    activeGridSec: null,
     blockCat: 'Hero',
+    blockMode: 'replace', // replace | insert
+    blockKeepContent: true,
+    viewport: { mode: 'desktop', landscape: false }, // desktop | tablet | mobile
     libView: 'grid', // grid | list
     layerFilter: '',
     collapsedLayers: new WeakSet(),
     activeState: 'default', // default | hover | focus
-    shut: new Set(['Effects', 'Motion & Code', 'Style Reference', 'Accessibility (WCAG)', 'Layer']),
+    shut: new Set(['Selected Element', 'Alignment', 'Effects', 'Motion & Code', 'Style Reference', 'Accessibility (WCAG)', 'Layout Grid', 'Theme (Light / Dark)', 'Design Styles', 'Layer']),
+    fxOpen: new Set(['sh']),
+    syncSameType: false,
+    spacingHighlight: null, // { prop, side } for clean live padding/margin bands (PJ 1 & PJ 8)
     cgx: new Set(),
     cpop: null, // { prop, tab:'custom'|'libraries', mode:'solid'|'grad'|'image'|'video', ... }
     shPop: false,
     openDropdown: null,
     livePreviewCss: '',
+    fillTab: 'fill', // fill | border
     codeTab: 'presets',
     motionCat: 'All',
     motionEngine: 'css', // css | gsap | framer
@@ -1898,7 +2245,7 @@ function createState() {
     a11yReport: null,
     refScope: 'section',
     refTab: 'image',
-    refDraft: { url: '', note: '', img: '', extractedColors: [], designMd: '' },
+    refDraft: { url: '', note: '', img: '', extractedColors: [], designMd: '', styleRadius: 'soft', styleSurface: 'elevated' },
     designMdApplied: null,
     maskDepth: 12,
     radiusUnit: 'px',
@@ -2045,6 +2392,38 @@ function createState() {
     syncStatePreviewAttr();
     const chunks = [];
 
+    // 0. Mirror EXISTING stylesheet :hover / :focus rules live when inspecting a state (PJ 6!)
+    if (st.on && st.sel && st.activeState !== 'default' && document.contains(st.sel)) {
+      const id = ensureApexId(st.sel);
+      const stateName = st.activeState;
+      const stateRe = stateName === 'focus' ? /:(?:focus-visible|focus-within|focus)\b/g : /:hover\b/g;
+      const matchedDecls = [];
+      for (const sheet of document.styleSheets) {
+        let rules;
+        try { rules = sheet.cssRules; } catch (_) { continue; }
+        if (!rules) continue;
+        for (const r of rules) {
+          if (r.type !== 1 || !r.selectorText || !stateRe.test(r.selectorText)) continue;
+          stateRe.lastIndex = 0;
+          const parts = r.selectorText.split(',');
+          for (const part of parts) {
+            if (!stateRe.test(part)) continue;
+            stateRe.lastIndex = 0;
+            const baseSel = part.replace(stateRe, '').trim();
+            if (!baseSel || baseSel.includes('data-apex-state-preview')) continue;
+            try {
+              if (st.sel.matches(baseSel) && r.style?.cssText) {
+                matchedDecls.push(r.style.cssText);
+              }
+            } catch (_) {}
+          }
+        }
+      }
+      if (matchedDecls.length) {
+        chunks.push(`[data-apex-id="${id}"][data-apex-state-preview="${stateName}"] { ${matchedDecls.join(' ')} }`);
+      }
+    }
+
     // 1. Interactive states (:hover / :focus) — works live while editing AND on real mouse hover!
     st.stateDiffs.forEach((statesObj, el) => {
       const id = ensureApexId(el);
@@ -2094,6 +2473,123 @@ function createState() {
 
     liveStyleEl.textContent = chunks.join('\n');
     syncDarkCss();
+    syncSameTypeCss();
+    syncSimpleCss();
+  };
+
+  // Simple Mode Global Stylesheet (Smart Optical Radius + Brand Color + Typography Scale + Density)
+  const SMART_RADIUS_SCALES = {
+    sharp: { btn: '2px', card: '4px', media: '2px', pill: '4px' },
+    balanced: { btn: '8px', card: '14px', media: '10px', pill: '999px' },
+    soft: { btn: '12px', card: '20px', media: '14px', pill: '999px' },
+    pill: { btn: '9999px', card: '26px', media: '18px', pill: '9999px' }
+  };
+  const DENSITY_SCALES = {
+    compact: { sec: '36px 0', card: '16px', gap: '14px' },
+    normal: { sec: '64px 0', card: '24px', gap: '22px' },
+    airy: { sec: '96px 0', card: '34px', gap: '32px' }
+  };
+  const hasSimpleChanges = () => {
+    const s = st.simple;
+    return !!(s.brandColor || s.radius || s.density || s.font || s.headingScale !== 100 || s.bodyScale !== 100);
+  };
+  const syncSimpleCss = () => {
+    const s = st.simple;
+    if (!hasSimpleChanges()) {
+      simpleStyleEl.textContent = '';
+      return;
+    }
+    const rules = [];
+    if (s.brandColor && /^#[0-9a-f]{6}$/i.test(s.brandColor)) {
+      const ink = contrastTextFor(s.brandColor);
+      rules.push(`.btn-primary:not(#apexui-host *), button.primary:not(#apexui-host *), a.primary:not(#apexui-host *), .btn:not(#apexui-host *):not(.btn-ghost):not(.btn-secondary) { background-color: ${s.brandColor} !important; border-color: ${s.brandColor} !important; color: ${ink} !important; }`);
+      rules.push(`.plan.featured:not(#apexui-host *), .pill:not(#apexui-host *), .badge:not(#apexui-host *), .tag:not(#apexui-host *) { border-color: ${s.brandColor} !important; }`);
+      rules.push(`.pill:not(#apexui-host *), a:not(.btn):not(.logo):not(#apexui-host *):hover { color: ${s.brandColor} !important; }`);
+    }
+    if (s.radius && SMART_RADIUS_SCALES[s.radius]) {
+      const r = SMART_RADIUS_SCALES[s.radius];
+      rules.push(`button:not(#apexui-host *):not(.burger-btn), .btn:not(#apexui-host *), input:not(#apexui-host *), select:not(#apexui-host *) { border-radius: ${r.btn} !important; }`);
+      rules.push(`.card:not(#apexui-host *), .plan:not(#apexui-host *), .hero-card:not(#apexui-host *), article:not(#apexui-host *) { border-radius: ${r.card} !important; }`);
+      rules.push(`.media:not(#apexui-host *), .kpi:not(#apexui-host *), img:not(#apexui-host *) { border-radius: ${r.media} !important; }`);
+      rules.push(`.pill:not(#apexui-host *), .badge:not(#apexui-host *), .tag:not(#apexui-host *) { border-radius: ${r.pill} !important; }`);
+    }
+    if (s.density && DENSITY_SCALES[s.density]) {
+      const d = DENSITY_SCALES[s.density];
+      rules.push(`.section:not(#apexui-host *), section:not(#apexui-host *):not(.hero) { padding: ${d.sec} !important; }`);
+      rules.push(`.card:not(#apexui-host *), .plan:not(#apexui-host *), .hero-card:not(#apexui-host *) { padding: ${d.card} !important; }`);
+      rules.push(`.bento:not(#apexui-host *), .pricing:not(#apexui-host *), .kpi-grid:not(#apexui-host *) { gap: ${d.gap} !important; }`);
+    }
+    if (s.font) {
+      const resolved = resolveAndLoadGoogleFont(s.font);
+      if (resolved) {
+        rules.push(`body, h1:not(#apexui-host *), h2:not(#apexui-host *), h3:not(#apexui-host *), p:not(#apexui-host *), button:not(#apexui-host *) { font-family: ${resolved} !important; }`);
+      }
+    }
+    if (s.headingScale !== 100) {
+      const f = (s.headingScale / 100).toFixed(2);
+      rules.push(`h1:not(#apexui-host *) { font-size: calc(46px * ${f}) !important; } h2:not(#apexui-host *) { font-size: calc(30px * ${f}) !important; } h3:not(#apexui-host *) { font-size: calc(18px * ${f}) !important; }`);
+    }
+    if (s.bodyScale !== 100) {
+      const f = (s.bodyScale / 100).toFixed(2);
+      rules.push(`p:not(#apexui-host *), li:not(#apexui-host *) { font-size: calc(15.5px * ${f}) !important; }`);
+    }
+    simpleStyleEl.textContent = rules.join('\n');
+  };
+  const setSimpleProp = (key, val) => {
+    const prev = st.simple[key];
+    if (prev === val) return;
+    const apply = v => { st.simple[key] = v; syncSimpleCss(); };
+    apply(val);
+    pushOp({ undo: () => apply(prev), redo: () => apply(val) });
+    st.onChange();
+  };
+  const resetSimple = () => {
+    const prev = { ...st.simple };
+    const blank = { brandColor: '', radius: '', density: '', font: '', headingScale: 100, bodyScale: 100 };
+    const apply = obj => { Object.assign(st.simple, obj); syncSimpleCss(); };
+    apply(blank);
+    pushOp({ undo: () => apply(prev), redo: () => apply(blank) });
+    st.onChange();
+  };
+
+  // Visual Design System Sync: preview edits on ALL matching peer components without polluting exported AI prompt!
+  const SYNCABLE_PROPS = new Set([
+    'borderRadius', 'backgroundColor', 'backgroundImage', 'color',
+    'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight',
+    'borderWidth', 'borderStyle', 'borderColor', 'boxShadow',
+    'padding', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'
+  ]);
+  const getRoleSyncSelector = el => {
+    if (!el || el.nodeType !== 1) return '';
+    const tag = el.tagName.toLowerCase();
+    const clsList = [...el.classList].filter(c => c && !/^ax-/.test(c) && /^[a-zA-Z_-][a-zA-Z0-9_-]*$/.test(c));
+    const roleCls = clsList.find(c => /^(btn-primary|btn-secondary|btn|button|card|plan|badge|pill|tag|chip|nav-link|cta)/i.test(c));
+    if (roleCls) return `.${roleCls}:not(#apexui-host *)`;
+    if (/^h[1-4]$/.test(tag)) return `${tag}:not(#apexui-host *)`;
+    if (clsList.length) return `${tag}.${clsList[0]}:not(#apexui-host *)`;
+    if (tag === 'button' || tag === 'a') return `${tag}:not(#apexui-host *)`;
+    return '';
+  };
+  const syncSameTypeCss = () => {
+    if (!st.syncSameType || !st.styleDiffs.size) {
+      syncStyleEl.textContent = '';
+      return;
+    }
+    const rules = [];
+    st.styleDiffs.forEach((ps, el) => {
+      const sel = getRoleSyncSelector(el);
+      if (!sel) return;
+      const decls = [];
+      Object.entries(ps).forEach(([prop, d]) => {
+        if (!SYNCABLE_PROPS.has(prop)) return;
+        const val = el.style[prop] || d.raw || d.a;
+        if (!val || /var\(.+\)\s*\(/.test(val)) return;
+        const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+        decls.push(`${cssProp}: ${val} !important;`);
+      });
+      if (decls.length) rules.push(`${sel} { ${decls.join(' ')} }`);
+    });
+    syncStyleEl.textContent = rules.join('\n');
   };
 
   const syncDarkCss = () => {
@@ -2222,6 +2718,55 @@ function createState() {
     return true;
   };
 
+  // Mask-aware Border Contour + Drop Shadow: clip-path clips border & box-shadow on the same node,
+  // so wrap with chained CSS filter: drop-shadow() for contour + drop-shadow() for shadow!
+  const syncMaskShadow = (el, overrideShadow = null) => {
+    if (!el || !el.isConnected) return;
+    const cs = getComputedStyle(el);
+    const hasMask = st.masks.has(el) || (el.style.clipPath && el.style.clipPath !== 'none') || (cs.clipPath && cs.clipPath !== 'none');
+    const shStr = overrideShadow !== null ? overrideShadow : (el.style.boxShadow || cs.boxShadow);
+    const hasSh = !!(shStr && shStr !== 'none');
+    const bw = cs.borderTopStyle !== 'none' ? Math.round(parseFloat(cs.borderTopWidth) || 0) : 0;
+    const bc = cs.borderTopColor || '';
+    const hasBorder = bw > 0 && bc && bc !== 'transparent' && !/rgba\([^)]*,\s*0\)/.test(bc);
+    const existingWrap = el.parentElement?.hasAttribute('data-apexui-shwrap') ? el.parentElement : null;
+
+    if (hasMask && (hasSh || hasBorder)) {
+      const filters = [];
+      if (hasBorder) {
+        const w = Math.min(4, Math.max(1, bw));
+        filters.push(
+          `drop-shadow(${w}px 0 0 ${bc})`,
+          `drop-shadow(-${w}px 0 0 ${bc})`,
+          `drop-shadow(0 ${w}px 0 ${bc})`,
+          `drop-shadow(0 -${w}px 0 ${bc})`
+        );
+      }
+      if (hasSh) {
+        const sd = parseShadow(shStr);
+        const blurPx = Math.max(0, Math.round(sd.b + Math.max(0, sd.s)));
+        filters.push(`drop-shadow(${sd.x}px ${sd.y}px ${blurPx}px ${hexToRgba(sd.c, sd.o)})`);
+      }
+      let wrap = existingWrap;
+      if (!wrap && el.parentElement && el.parentElement !== document.documentElement) {
+        wrap = document.createElement('div');
+        wrap.setAttribute('data-apexui-shwrap', '1');
+        const isInline = /^inline/.test(cs.display) || /^(A|BUTTON|SPAN|IMG)$/.test(el.tagName);
+        wrap.style.display = isInline ? 'inline-block' : 'block';
+        if (!isInline) wrap.style.width = '100%';
+        wrap.style.boxSizing = 'border-box';
+        if (cs.flex && cs.flex !== '0 1 auto') wrap.style.flex = cs.flex;
+        if (cs.alignSelf && cs.alignSelf !== 'auto') wrap.style.alignSelf = cs.alignSelf;
+        el.parentElement.insertBefore(wrap, el);
+        wrap.appendChild(el);
+      }
+      if (wrap) wrap.style.filter = filters.join(' ');
+    } else if (existingWrap && existingWrap.parentElement) {
+      existingWrap.parentElement.insertBefore(el, existingWrap);
+      existingWrap.remove();
+    }
+  };
+
   const applyStyleRaw = (el, prop, val, label) => {
     if (!isValidStyleVal(prop, val)) return false;
     getTargetSelector(el);
@@ -2236,8 +2781,11 @@ function createState() {
         ? 'noise feTurbulence (bruit, opacité .18)'
         : val;
     rec[prop].a = displayVal || rec[prop].b;
+    rec[prop].vp = st.viewport?.mode || 'desktop';
     if (rec[prop].a === rec[prop].b || val === '') delete rec[prop];
     if (!Object.keys(rec).length) st.styleDiffs.delete(el);
+    if (/^(boxShadow|clipPath|borderWidth|borderColor|borderStyle|border)$/.test(prop)) syncMaskShadow(el);
+    syncSameTypeCss();
     return true;
   };
 
@@ -2412,15 +2960,23 @@ function createState() {
 
     // Build visible live preview CSS with strict sanitization against CSS injection
     const safeHex = v => (typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v.trim()) ? v.trim() : '');
-    const safeFont = typeof parsed.font === 'string' && /^[a-z0-9\s,'"._-]{1,120}$/i.test(parsed.font.trim()) ? parsed.font.trim() : '';
+    const rawSafeFont = typeof parsed.font === 'string' && /^[a-z0-9\s,'"._-]{1,120}$/i.test(parsed.font.trim()) ? parsed.font.trim() : '';
+    const safeFont = rawSafeFont ? resolveAndLoadGoogleFont(rawSafeFont) : '';
     const safeRadius = typeof parsed.radius === 'string' && /^\d+(\.\d+)?(px|rem|em|%)$/i.test(parsed.radius.trim()) ? parsed.radius.trim() : '';
     const safeShadow = typeof parsed.shadow === 'string' && /^[a-z0-9\s,().#%_-]{4,100}$/i.test(parsed.shadow.trim()) ? parsed.shadow.trim() : '';
-    const sBg = safeHex(sem.bg);
+    let sBg = safeHex(sem.bg);
     const sTxt = safeHex(sem.text);
     const sMuted = safeHex(sem.muted);
     const sSurf = safeHex(sem.surface);
     const sBord = safeHex(sem.border);
     const sPri = safeHex(sem.primary);
+    // Contrast guard: if sBg and sTxt are both dark or both light (e.g. surface.base=#000000 with text=#333333), pick contrasting surface
+    if (sBg && sTxt && contrastTextFor(sBg) === contrastTextFor(sTxt)) {
+      const txtIsDark = contrastTextFor(sTxt) === '#ffffff';
+      const altLight = [sSurf, ...parsed.hexes].find(h => h && contrastTextFor(h) === '#09090b');
+      const altDark = [sSurf, ...parsed.hexes].find(h => h && contrastTextFor(h) === '#ffffff');
+      sBg = txtIsDark ? (altLight || '#ffffff') : (altDark || '#09090b');
+    }
     const rules = [];
     if (sBg || sTxt || safeFont) {
       rules.push(`html, body { ${sBg ? `background-color: ${sBg} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} ${safeFont ? `font-family: ${safeFont} !important;` : ''} }`);
@@ -2438,7 +2994,8 @@ function createState() {
       rules.push(`header:not(#apexui-host *), .card:not(#apexui-host *), .plan:not(#apexui-host *), article:not(#apexui-host *) { ${sSurf ? `background-color: ${sSurf} !important;` : ''} ${sBord ? `border-color: ${sBord} !important;` : ''} ${sTxt ? `color: ${sTxt} !important;` : ''} ${safeShadow ? `box-shadow: ${safeShadow} !important;` : ''} }`);
     }
     if (sPri) {
-      rules.push(`.btn-primary:not(#apexui-host *), button.primary:not(#apexui-host *), a.primary:not(#apexui-host *), .btn:not(#apexui-host *):not(.btn-secondary) { background-color: ${sPri} !important; border-color: ${sPri} !important; }`);
+      const priInk = contrastTextFor(sPri);
+      rules.push(`.btn-primary:not(#apexui-host *), button.primary:not(#apexui-host *), a.primary:not(#apexui-host *), .btn:not(#apexui-host *):not(.btn-secondary) { background-color: ${sPri} !important; border-color: ${sPri} !important; color: ${priInk} !important; }`);
       rules.push(`.badge:not(#apexui-host *), .pill:not(#apexui-host *), .tag:not(#apexui-host *) { border-color: ${sPri} !important; color: ${sPri} !important; }`);
     }
     if (safeRadius) {
@@ -2448,15 +3005,23 @@ function createState() {
     const appliedCount = varWrites.size + (Object.keys(sem).length && !varWrites.size ? Object.keys(sem).length : 0) + (parsed.font ? 1 : 0) + (parsed.radius ? 1 : 0);
 
     const applyFn = () => {
+      // Cleanly reset any previous DESIGN.md :root vars & font so ZERO old styles leak (PJ 4!)
+      if (prevApplied?.prevVars) {
+        prevApplied.prevVars.forEach((v, k) => {
+          if (v) rootEl.style.setProperty(k, v);
+          else rootEl.style.removeProperty(k);
+        });
+        document.body.style.fontFamily = prevApplied.prevFont || '';
+      }
       varWrites.forEach((v, n) => { try { rootEl.style.setProperty(n, v); } catch (_) {} });
-      if (parsed.font) document.body.style.fontFamily = parsed.font;
+      if (safeFont) document.body.style.fontFamily = safeFont;
       designMdStyleEl.textContent = cssText;
       st.designMdApplied = {
         raw: rawText.trim().slice(0, 3000),
         parsed,
         varWrites,
-        prevVars,
-        prevFont,
+        prevVars: prevApplied?.prevVars ? new Map([...prevApplied.prevVars, ...prevVars]) : prevVars,
+        prevFont: prevApplied ? prevApplied.prevFont : prevFont,
         prevCss,
         cssText,
         appliedCount: Math.max(appliedCount, Object.keys(sem).length)
@@ -2464,11 +3029,15 @@ function createState() {
       getPalette(true);
     };
     const revertFn = () => {
-      prevVars.forEach((v, k) => {
-        if (v) rootEl.style.setProperty(k, v);
+      varWrites.forEach((_, k) => {
+        const orig = prevVars.get(k);
+        if (orig) rootEl.style.setProperty(k, orig);
         else rootEl.style.removeProperty(k);
       });
-      document.body.style.fontFamily = prevFont;
+      if (prevApplied?.varWrites) {
+        prevApplied.varWrites.forEach((v, n) => { try { rootEl.style.setProperty(n, v); } catch (_) {} });
+      }
+      document.body.style.fontFamily = prevApplied?.parsed?.font || prevFont;
       designMdStyleEl.textContent = prevCss;
       st.designMdApplied = prevApplied;
       getPalette(true);
@@ -2504,6 +3073,160 @@ function createState() {
     doClear();
     pushOp({ undo: doRestore, redo: doClear });
     st.onChange();
+  };
+
+  // Responsive Breakpoint Preview (Desktop 12 / Tablet 8 / Mobile 4 + Portrait/Landscape)
+  const applyViewport = (mode = 'desktop', landscape = false) => {
+    st.viewport = { mode, landscape: mode === 'desktop' ? false : !!landscape };
+    const gp = GRID_PRESETS[mode];
+    if (gp) {
+      Object.assign(st.grid, { preset: gp.id, cols: gp.cols, gutter: gp.gutter, margin: gp.margin, maxWidth: gp.maxWidth });
+    }
+    const html = document.documentElement;
+    if (mode === 'desktop') {
+      html.classList.remove('ax-bp-active');
+      delete html.dataset.axVp;
+      html.style.removeProperty('--ax-bp-w');
+      html.style.removeProperty('--ax-bp-h');
+      document.querySelectorAll('.fullmenu.open').forEach(n => n.classList.remove('open'));
+    } else {
+      const dims = mode === 'tablet' ? (landscape ? [1024, 768] : [768, 1024]) : (landscape ? [844, 390] : [390, 844]);
+      html.style.setProperty('--ax-bp-w', dims[0] + 'px');
+      html.style.setProperty('--ax-bp-h', dims[1] + 'px');
+      html.dataset.axVp = mode;
+      html.classList.add('ax-bp-active');
+    }
+    st.onChange();
+  };
+
+  // Apply extracted image palette + style specs (radius & surface) LIVE to the page (PJ 5)
+  const applyPaletteLive = (hexes, specs = {}) => {
+    const clean = (hexes || []).filter(h => /^#[0-9a-f]{6}$/i.test(h));
+    if (!clean.length) return 0;
+    const radMap = { sharp: '2px', soft: '12px', pill: '24px' };
+    const rad = radMap[specs.styleRadius || st.refDraft.styleRadius] || '12px';
+    const lines = [
+      '# Extracted Image Theme',
+      ...clean.map((h, i) => `- Color ${i + 1}: ${h}`),
+      `- border-radius: ${rad}`
+    ];
+    const res = applyDesignMdLive(lines.join('\n'));
+    return res ? res.appliedCount : 0;
+  };
+
+  // Extract DESIGN.md from Website URL (replaces previous DESIGN.md content cleanly — PJ 6)
+  const extractDesignMdFromUrl = async rawUrl => {
+    const url = String(rawUrl || '').trim();
+    if (!/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(url)) return { ok: false, error: 'Enter a valid https:// website URL' };
+    let host = url;
+    try { host = new URL(url).hostname; } catch (_) {}
+    try {
+      const ctrl = new AbortController();
+      const tId = setTimeout(() => ctrl.abort(), 5000);
+      const resp = await fetch(url, { mode: 'cors', signal: ctrl.signal });
+      clearTimeout(tId);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const html = await resp.text();
+      const vars = [...html.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;}"'`\n]{2,60})/gi)].slice(0, 12);
+      const hexes = [...new Set((html.match(/#[0-9a-f]{6}\b/gi) || []).map(h => h.toLowerCase()))].slice(0, 8);
+      const fontM = html.match(/fonts\.googleapis\.com\/css2?\?family=([A-Za-z0-9+_-]+)/i);
+      const themeM = html.match(/<meta[^>]+name=["']theme-color["'][^>]+content=["'](#[0-9a-f]{3,6})["']/i);
+      const lines = [`# Design System — ${host}`, `Source URL: ${url}`];
+      if (themeM) lines.push(`- Primary: ${themeM[1]}`);
+      if (fontM) lines.push(`- font-family: '${fontM[1].replace(/\+/g, ' ')}', system-ui, sans-serif`);
+      vars.forEach(m => lines.push(`- ${m[1]}: ${m[2].trim()}`));
+      hexes.forEach((h, i) => lines.push(`- Palette ${i + 1}: ${h}`));
+      const md = lines.join('\n');
+      st.refDraft.designMd = md;
+      const applied = applyDesignMdLive(md);
+      return { ok: true, corsBlocked: false, md, count: applied?.appliedCount || 0 };
+    } catch (_) {
+      const md = `# Design System — ${host}\nSource URL: ${url}\n# (Browser CORS prevented direct CSS read — your AI coder will clone tokens from this URL when you paste the Patch, or paste CSS/hex tokens below)`;
+      st.refDraft.designMd = md;
+      st.designMdApplied = { raw: md, parsed: { vars: [], hexes: [], semantic: {}, font: '', radius: '' }, appliedCount: 1 };
+      st.onChange();
+      return { ok: true, corsBlocked: true, md, count: 1 };
+    }
+  };
+
+  // Export / Import Reusable Style Presets (.json Design Reference Packs)
+  const exportStylePreset = () => {
+    const roleStyles = {};
+    st.styleDiffs.forEach((ps, el) => {
+      const role = getRoleSyncSelector(el);
+      if (!role) return;
+      if (!roleStyles[role]) roleStyles[role] = {};
+      Object.entries(ps).forEach(([prop, d]) => {
+        if (!SYNCABLE_PROPS.has(prop)) return;
+        const val = el.style[prop] || d.raw || d.a;
+        if (val && !/var\(.+\)\s*\(/.test(val)) roleStyles[role][prop] = val;
+      });
+    });
+    return JSON.stringify({
+      type: 'm84-style-preset',
+      version: '2.1',
+      exportedAt: new Date().toISOString(),
+      themeTarget: st.themeTarget,
+      darkMode: st.darkMode,
+      grid: { preset: st.grid.preset, cols: st.grid.cols, gutter: st.grid.gutter, margin: st.grid.margin, maxWidth: st.grid.maxWidth },
+      customColors: st.customColors.slice(0, 40),
+      designMd: st.designMdApplied?.raw || '',
+      roleStyles
+    }, null, 2);
+  };
+
+  const importStylePreset = rawJson => {
+    let data;
+    try { data = JSON.parse(String(rawJson || '')); } catch (_) { return { ok: false, error: 'Invalid JSON file' }; }
+    if (!data || data.type !== 'm84-style-preset') return { ok: false, error: 'Not a valid M84 Style Preset (.json)' };
+    let applied = 0;
+    if (Array.isArray(data.customColors)) {
+      data.customColors.slice(0, 40).forEach(c => {
+        if (c && typeof c.n === 'string' && typeof c.v === 'string' && SAFE_COLOR_NAME.test(c.n) && SAFE_COLOR_VAL.test(c.v)) {
+          if (!st.customColors.some(x => x.n === c.n)) st.customColors.push({ n: c.n, v: c.v, g: c.g ? 1 : 0 });
+          st.sessionColors.add(c.n);
+          applied++;
+        }
+      });
+      persistColors();
+      getPalette(true);
+    }
+    if (data.grid && typeof data.grid === 'object') {
+      const cols = Math.max(1, Math.min(24, parseInt(data.grid.cols, 10) || 12));
+      const gutter = Math.max(0, Math.min(80, parseInt(data.grid.gutter, 10) || 24));
+      const margin = Math.max(0, Math.min(160, parseInt(data.grid.margin, 10) || 32));
+      const maxWidth = Math.max(320, Math.min(1920, parseInt(data.grid.maxWidth, 10) || 1200));
+      Object.assign(st.grid, { cols, gutter, margin, maxWidth });
+    }
+    if (data.themeTarget === 'light' || data.themeTarget === 'dark') {
+      st.themeTarget = data.themeTarget;
+      if (data.darkMode) { st.darkMode = true; st.darkIncludeInPatch = true; syncDarkCss(); applied++; }
+    }
+    if (typeof data.designMd === 'string' && data.designMd.trim()) {
+      const res = applyDesignMdLive(data.designMd);
+      if (res) applied += res.appliedCount || 1;
+    }
+    if (data.roleStyles && typeof data.roleStyles === 'object') {
+      const extraRules = [];
+      Object.entries(data.roleStyles).slice(0, 20).forEach(([sel, props]) => {
+        if (!/^[a-z0-9._\-\s:*()#>+~[\]="']+$/i.test(sel) || sel.includes('apexui-host') && !sel.includes(':not(#apexui-host')) return;
+        const decls = [];
+        Object.entries(props || {}).forEach(([prop, val]) => {
+          if (!SYNCABLE_PROPS.has(prop) || typeof val !== 'string' || /[;{}<>]/.test(val)) return;
+          if (!isValidStyleVal(prop, val)) return;
+          const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+          decls.push(`${cssProp}: ${val} !important;`);
+          applied++;
+        });
+        if (decls.length) extraRules.push(`${sel} { ${decls.join(' ')} }`);
+      });
+      if (extraRules.length) {
+        st.syncSameType = true;
+        syncStyleEl.textContent = (syncStyleEl.textContent ? syncStyleEl.textContent + '\n' : '') + extraRules.join('\n');
+      }
+    }
+    st.onChange();
+    return { ok: true, applied, summary: `${applied} items` };
   };
 
   const cloneChildNodes = nodes => nodes.map(n => n.cloneNode(true));
@@ -2951,8 +3674,89 @@ function createState() {
 
   const SECTION_STYLE_PROPS = ['position', 'top', 'left', 'right', 'zIndex', 'width', 'maxWidth', 'margin', 'borderRadius', 'padding', 'backgroundColor', 'border', 'boxShadow', 'backdropFilter', 'backgroundImage', 'color'];
 
+  // Build Design-System-native HTML content for new/replaced pattern blocks
+  const buildDsPatternHtml = tpl => {
+    const bodyCs = getComputedStyle(document.body);
+    const sampleBtn = document.querySelector('button:not([data-apexui]):not(#apexui-host *), .btn-primary, a.btn');
+    const accent = sampleBtn ? normalizeColor(getComputedStyle(sampleBtn).backgroundColor) : '#0d99ff';
+    const ink = contrastTextFor(accent);
+    const textCol = bodyCs.color || '#f4f4f5';
+    const font = bodyCs.fontFamily || 'inherit';
+    const isDark = contrastTextFor(normalizeColor(bodyCs.backgroundColor || '#ffffff')) === '#ffffff';
+    const surf = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.04)';
+    const brd = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.12)';
+    const cardSt = `background:${surf};border:1px solid ${brd};border-radius:14px;padding:18px;color:${textCol};font-family:${font}`;
+    const btnSt = `background:${accent};color:${ink};border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer`;
+    const id = tpl.id || '';
+    if (id === 'pat-kpi-strip' || tpl.cat === 'Stats') {
+      return [['99.9%', 'Uptime SLA'], ['4.8×', 'Faster handoff'], ['12.4K', 'Active teams'], ['0ms', 'Layout shift']]
+        .map(([v, l]) => `<div style="${cardSt}"><div style="font-size:26px;font-weight:800;color:${accent};line-height:1.1">${v}</div><div style="font-size:12.5px;opacity:.72;margin-top:6px">${l}</div></div>`).join('');
+    }
+    if (id === 'pat-cmd-bar') {
+      return `<div style="display:flex;align-items:center;gap:10px;flex:1"><span style="opacity:.6">⌘K</span><span style="font-size:14px;opacity:.78">Search components, tokens, or actions…</span></div><button type="button" style="${btnSt}">Run Action</button>`;
+    }
+    if (id === 'pat-tabs-card') {
+      return `<div style="display:flex;gap:6px;flex-wrap:wrap"><span style="${btnSt};padding:6px 12px;font-size:12px">Overview</span><span style="${cardSt};padding:6px 12px;font-size:12px">Tokens</span><span style="${cardSt};padding:6px 12px;font-size:12px">Accessibility</span></div><p style="margin:0;opacity:.8;font-size:14px;line-height:1.55">Switch tabs to inspect live layout tokens, spacing rules, and interactive states matched to your page Design System.</p>`;
+    }
+    if (id === 'pat-empty-state') {
+      return `<div style="width:44px;height:44px;border-radius:12px;background:${accent};color:${ink};display:grid;place-items:center;font-weight:800;font-size:18px">+</div><h3 style="margin:0;font-size:18px">No items added yet</h3><p style="margin:0;opacity:.75;font-size:13.5px;max-width:360px">Create your first item or import a reusable preset to populate this section.</p><button type="button" style="${btnSt}">Create First Item</button>`;
+    }
+    if (id === 'pat-toast-bar') {
+      return `<div style="display:flex;align-items:center;gap:10px"><span style="width:9px;height:9px;border-radius:50%;background:${accent};display:inline-block"></span><strong style="font-size:13.5px">Design System synced</strong><span style="opacity:.75;font-size:13px">All tokens match your active stylesheet.</span></div><button type="button" style="${btnSt};padding:6px 12px;font-size:12px">View Details</button>`;
+    }
+    return `<div style="display:flex;flex-direction:column;gap:8px;max-width:520px"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${accent}">${tpl.cat} · ${tpl.name}</span><h3 style="margin:0;font-size:22px;line-height:1.2">${tpl.name}</h3><p style="margin:0;opacity:.78;font-size:14px;line-height:1.5">${tpl.desc}</p></div><button type="button" style="${btnSt}">Primary Action</button>`;
+  };
+
+  // Insert a brand-new Pattern/Block section directly below anchorEl inheriting page Design System
+  const insertBlockAfter = (anchorEl, tpl) => {
+    if (!anchorEl || !anchorEl.parentNode || !tpl) return null;
+    const sec = document.createElement('section');
+    sec.setAttribute('data-m84-inserted', tpl.id);
+    const bodyCs = getComputedStyle(document.body);
+    const isDark = contrastTextFor(normalizeColor(bodyCs.backgroundColor || '#ffffff')) === '#ffffff';
+    const lay = tpl.layout || { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '20px', padding: '24px 28px', borderRadius: '16px' };
+    Object.assign(sec.style, {
+      width: '100%',
+      maxWidth: '1120px',
+      margin: '24px auto',
+      boxSizing: 'border-box',
+      background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(15,23,42,0.03)',
+      border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)'}`,
+      color: bodyCs.color || 'inherit',
+      fontFamily: bodyCs.fontFamily || 'inherit'
+    });
+    Object.entries(lay).forEach(([k, v]) => {
+      if (k !== 'reverseKids' && v !== undefined) sec.style[k] = v;
+    });
+    if (tpl.sectionStyle) {
+      Object.entries(tpl.sectionStyle).forEach(([k, v]) => {
+        if (k !== 'position' && k !== 'top' && k !== 'left' && k !== 'right') sec.style[k] = v;
+      });
+    }
+    sec.innerHTML = tpl.loaderHtml || buildDsPatternHtml(tpl);
+    const parent = anchorEl.parentNode;
+    const nextSib = anchorEl.nextSibling;
+    const doInsert = () => {
+      if (parent.isConnected) parent.insertBefore(sec, nextSib && nextSib.parentNode === parent ? nextSib : null);
+      st.blockSwaps.set(sec, { id: tpl.id, cat: tpl.cat, name: `${tpl.name} (Inserted)`, desc: `Inserted new ${tpl.name} section below ${getFriendlyName(anchorEl)} matching page Design System`, targetEl: sec, isInserted: true });
+    };
+    const doRemove = () => {
+      sec.remove();
+      st.blockSwaps.delete(sec);
+    };
+    doInsert();
+    pushOp({ undo: doRemove, redo: doInsert });
+    st.onChange();
+    return sec;
+  };
+
   const applyBlockTemplate = (el, tpl) => {
     if (!el || (!tpl?.layout && !tpl?.loaderHtml)) return;
+    if (st.blockMode === 'insert') {
+      const created = insertBlockAfter(el, tpl);
+      if (created) st.sel = created;
+      return;
+    }
     const prevState = st.activeState;
     const prevDark = st.darkMode;
     st.activeState = 'default';
@@ -3014,7 +3818,12 @@ function createState() {
 
       const wantRev = !!lay.reverseKids;
       const wasRev = !!prevSwap?.reversed;
-      if (wantRev !== wasRev) {
+      if (!st.blockKeepContent) {
+        const prevHtml = container.innerHTML;
+        const nextHtml = buildDsPatternHtml(tpl);
+        container.innerHTML = nextHtml;
+        pushOp({ undo: () => { container.innerHTML = prevHtml; }, redo: () => { container.innerHTML = nextHtml; } });
+      } else if (wantRev !== wasRev) {
         const kids = [...container.children].filter(c => !isApexNode(c) && !SKIP_TAGS.test(c.tagName));
         if (kids.length >= 2) {
           const anchor = kids[kids.length - 1].nextSibling;
@@ -3124,6 +3933,12 @@ function createState() {
     st.grid.on = false;
     st.grid.includeInPatch = false;
     st.textDiffs.clear();
+    document.querySelectorAll('[data-apexui-shwrap]').forEach(w => {
+      if (w.parentElement) {
+        while (w.firstChild) w.parentElement.insertBefore(w.firstChild, w);
+        w.remove();
+      }
+    });
     st.masks.clear();
     st.bgMedia.forEach((_, el) => removeBgVidNode(el));
     st.bgMedia.clear();
@@ -3134,6 +3949,9 @@ function createState() {
     st.codeBlocks.clear();
     st.designMdApplied = null;
     designMdStyleEl.textContent = '';
+    syncStyleEl.textContent = '';
+    simpleStyleEl.textContent = '';
+    st.simple = { brandColor: '', radius: '', density: '', font: '', headingScale: 100, bodyScale: 100 };
     clipsDefs.innerHTML = '';
     st.activeState = 'default';
     st.penPoints.length = 0;
@@ -3142,7 +3960,8 @@ function createState() {
     st.cpop = null;
     st.shPop = false;
     st.openDropdown = null;
-    st.refDraft = { url: '', note: '', img: '', extractedColors: [], designMd: '' };
+    st.refDraft = { url: '', note: '', img: '', extractedColors: [], designMd: '', styleRadius: 'soft', styleSurface: 'elevated' };
+    applyViewport('desktop', false);
     syncLiveCss();
     st.onChange();
   };
@@ -3165,6 +3984,7 @@ function createState() {
     n += st.codeBlocks.size;
     n += st.styleRefs.filter(r => r.active).length;
     if (st.designMdApplied) n += 1;
+    if (hasSimpleChanges()) n += 1;
     return n;
   };
 
@@ -3258,14 +4078,26 @@ function createState() {
     getPalette,
     syncLiveCss,
     syncDarkCss,
+    syncSameTypeCss,
+    syncSimpleCss,
+    setSimpleProp,
+    resetSimple,
+    hasSimpleChanges,
+    syncMaskShadow,
     toggleDarkMode,
-  setThemeTarget,
+    setThemeTarget,
     clearDarkOverrides,
     refreshA11y,
     setLivePreview,
     applyBorderPosition,
     applyDesignMdLive,
     clearDesignMd,
+    applyPaletteLive,
+    extractDesignMdFromUrl,
+    applyViewport,
+    insertBlockAfter,
+    exportStylePreset,
+    importStylePreset,
     withTx,
     setStyle,
     setText,
@@ -3321,6 +4153,24 @@ function generatePatchPrompt(st, freeNote = '', opts = {}) {
     out.push('## Global Instructions', note, '');
   }
 
+  if (st.simple && (st.simple.brandColor || st.simple.radius || st.simple.density || st.simple.font || st.simple.headingScale !== 100 || st.simple.bodyScale !== 100)) {
+    const s = st.simple;
+    const radMap = {
+      sharp: 'Sharp (Buttons 2px, Cards 4px, Media 2px)',
+      balanced: 'Balanced (Buttons 8px, Cards 14px, Media 10px)',
+      soft: 'Soft (Buttons 12px, Cards 20px, Media 14px)',
+      pill: 'Pill Harmony (Buttons 9999px pill, Cards 26px, Media 18px — never oval cards)'
+    };
+    out.push('## Global Visual Direction (Swift Mode)');
+    if (s.brandColor) out.push(`- Brand primary accent: \`${s.brandColor}\` (apply consistently to CTAs, focus rings, badges & links with WCAG contrast)`);
+    if (s.radius) out.push(`- Smart Optical Corner Radius: **${radMap[s.radius] || s.radius}**`);
+    if (s.density) out.push(`- Spacing & Density: **${s.density}** (scale section padding, card padding & grid gaps proportionally)`);
+    if (s.font) out.push(`- Global Font Family: \`${s.font}\``);
+    if (s.headingScale !== 100) out.push(`- Headings Scale (H1–H3): **${s.headingScale}%**`);
+    if (s.bodyScale !== 100) out.push(`- Body & Subtext Scale: **${s.bodyScale}%**`);
+    out.push('');
+  }
+
   if (st.designMdApplied) {
     out.push('## DESIGN.md Spec (Applied Live to :root)');
     const p = st.designMdApplied.parsed;
@@ -3336,18 +4186,38 @@ function generatePatchPrompt(st, freeNote = '', opts = {}) {
   }
 
   if (st.styleDiffs.size) {
-    const lines = [];
+    const groups = { desktop: [], tablet: [], mobile: [] };
     st.styleDiffs.forEach((ps, el) => {
       const entries = Object.entries(ps);
       if (!entries.length) return;
       const bpos = st.borderPos?.get(el);
-      lines.push(`- \`${targetSel(st, el)}\`${bpos ? ` (border placement: ${bpos})` : ''}`);
+      const byVp = { desktop: [], tablet: [], mobile: [] };
       entries.forEach(([prop, diff]) => {
-        const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
-        lines.push(`  - ${cssProp}: ${sanitizeCssUrls(diff.b)} → ${sanitizeCssUrls(diff.a)}`);
+        const vp = diff.vp === 'mobile' || diff.vp === 'tablet' ? diff.vp : 'desktop';
+        byVp[vp].push([prop, diff]);
+      });
+      ['desktop', 'tablet', 'mobile'].forEach(vp => {
+        if (!byVp[vp].length) return;
+        groups[vp].push(`- \`${targetSel(st, el)}\`${bpos ? ` (border placement: ${bpos})` : ''}`);
+        byVp[vp].forEach(([prop, diff]) => {
+          const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+          const maskHint = prop === 'boxShadow' && st.masks?.has(el) ? ' /* masked: apply via wrapper filter: drop-shadow(...) */' : '';
+          groups[vp].push(`  - ${cssProp}: ${sanitizeCssUrls(diff.b)} → ${sanitizeCssUrls(diff.a)}${maskHint}`);
+        });
       });
     });
-    if (lines.length) out.push('## Styles', ...lines, '');
+    const hasResponsive = groups.tablet.length || groups.mobile.length;
+    if (groups.desktop.length || hasResponsive) {
+      out.push('## Styles');
+      if (hasResponsive) {
+        if (groups.desktop.length) out.push('### Desktop (Default)', ...groups.desktop);
+        if (groups.tablet.length) out.push('### Tablet (`@media (max-width: 768px)`)', ...groups.tablet);
+        if (groups.mobile.length) out.push('### Mobile (`@media (max-width: 480px)`)', ...groups.mobile);
+      } else {
+        out.push(...groups.desktop);
+      }
+      out.push('');
+    }
   }
 
   if (st.stateDiffs?.size) {
@@ -3533,6 +4403,7 @@ function generatePatchPrompt(st, freeNote = '', opts = {}) {
 // === src/panel.js ===
 const SECTION_ICONS = {
   Layout: LUCIDE.layout,
+  Alignment: LUCIDE.alignCenter,
   Typography: LUCIDE.type,
   'Fill & Border': LUCIDE.palette,
   'Shapes & Masks': LUCIDE.shapes,
@@ -3540,16 +4411,28 @@ const SECTION_ICONS = {
   'Motion & Code': LUCIDE.activity,
   'Style Reference': LUCIDE.image,
   'Accessibility (WCAG)': LUCIDE.shieldCheck,
+  'Layout Grid': LUCIDE.columnsGrid,
+  'Theme (Light / Dark)': LUCIDE.sunMoon,
+  'Design Styles': LUCIDE.wand,
   Layer: LUCIDE.layers
 };
 
 const CH = icon(LUCIDE.chevronDown);
 const PL = icon(LUCIDE.plus);
 
-const field = (label, prop, val, type = 'text', scrub = false, dirty = false) =>
-  `<label class="ax-f">${esc(label)}<input class="ax-i${scrub ? ' ax-scrub' : ''}${dirty ? ' ax-dirty' : ''}" data-p="${esc(prop)}" type="${esc(type)}" value="${esc(val)}"></label>`;
-const toggleSwitch = (label, attr, checked) =>
-  `<label class="ax-tog-row"><span>${esc(label)}</span><span class="ax-sw-tog"><input type="checkbox" ${attr} ${checked ? 'checked' : ''}><span class="ax-sw-track"></span></span></label>`;
+const INPUT_GLYPHS = {
+  width: 'W', height: 'H', gap: 'G', scale: '%',
+  paddingTop: '↑', paddingRight: '→', paddingBottom: '↓', paddingLeft: '←',
+  marginTop: '↑', marginRight: '→', marginBottom: '↓', marginLeft: '←',
+  fontSize: 'A', lineHeight: '↕', letterSpacing: '↔', borderWidth: '□'
+};
+
+const field = (label, prop, val, type = 'text', scrub = false, dirty = false, extraAttr = '') => {
+  const glyph = INPUT_GLYPHS[prop] || '·';
+  return `<label class="ax-f">${label ? esc(label) : ''}<div class="ax-iw"><span class="ax-iw-ic">${esc(glyph)}</span><input class="ax-i${scrub ? ' ax-scrub' : ''}${dirty ? ' ax-dirty' : ''}" data-p="${esc(prop)}" type="${esc(type)}" value="${esc(val)}" ${extraAttr}></div></label>`;
+};
+const toggleSwitch = (label, attr, checked, infoTip = '') =>
+  `<label class="ax-tog-row"><span class="ax-tog-lbl">${infoTip ? `<span class="ax-info-ic" data-tip="${esc(infoTip)}">${icon(LUCIDE.info)}</span>` : ''}<span>${esc(label)}</span></span><span class="ax-sw-tog"><input type="checkbox" ${attr} ${checked ? 'checked' : ''}><span class="ax-sw-track"></span></span></label>`;
 
 const swatchBtn = (c, prop, active) =>
   `<button type="button" class="ax-c${active ? ' act' : ''}${c.c ? ' cu' : ''}" draggable="true" data-tip="${esc(c.n)}: ${esc(c.v)}${c.c ? ' (right-click delete)' : ''}" data-sp="${esc(prop)}" data-sv="${esc(c.v)}" data-shx="${esc(c.h)}" data-st="${esc(c.n)}"${c.g ? ' data-g="1"' : ''} style="background:${esc(c.v)}"></button>`;
@@ -3650,9 +4533,9 @@ function renderColorStudioFloat(cpopEl, api) {
   const prop = cp.prop;
   const isBg = prop === 'backgroundColor';
   const curMedia = isBg ? st.bgMedia.get(st.sel) : null;
-  const pl = getPalette().filter(c => !c.g || prop !== 'borderColor');
+  const pl = getPalette().filter(c => !c.g || (prop !== 'borderColor' && prop !== 'shadowColor'));
   const activeTab = cp.tab || 'custom';
-  const mode = prop === 'borderColor' ? 'solid' : cp.mode || 'solid';
+  const mode = prop === 'borderColor' || prop === 'shadowColor' ? 'solid' : cp.mode || 'solid';
   const curStop = cp.stops[cp.activeStop] || cp.stops[0];
   const activeHex = mode === 'grad' ? curStop.c : cp.stops[0].c;
   const previewGradCss = buildGradientString({ ...cp, stops: cp.stops.map(s => ({ ...s, a: cp.alpha })) });
@@ -3790,9 +4673,9 @@ function renderColorStudioFloat(cpopEl, api) {
         ${pl.map(c => `<button type="button" class="ax-c${c.c ? ' cu' : ''}" style="cursor:pointer;background:${esc(c.v)}" data-cp-sw="${esc(c.h)}" data-cp-swval="${esc(c.v)}" data-cp-swg="${c.g ? '1' : '0'}" data-shx="${esc(c.h)}" data-tip="${esc(c.n)}: ${esc(c.v)}"></button>`).join('')}
       </div>
       ${cp.saveMode ? `<input class="ax-i" data-cp-tname type="text" placeholder="Token name (e.g. brand-grad)" value="${esc(cp.tokenName || '')}">` : ''}
-      <div class="ax-row" style="gap:5px">
+      <div class="ax-cpop-foot">
         <button type="button" class="ax-b danger" style="padding:5px 8px;font-size:11px" data-cp-reset="${esc(prop)}">${icon(LUCIDE.reset)}Reset</button>
-        <button type="button" class="ax-b" style="padding:5px 7px;font-size:11px" data-cpop-close>Cancel</button>
+        <button type="button" class="ax-b" style="padding:5px 7px;font-size:11px;margin-left:auto" data-cpop-close>Cancel</button>
         <button type="button" class="ax-b pri" style="padding:5px 10px;font-size:11px" data-cp-apply="${esc(prop)}">${cp.saveMode ? 'Save Token' : 'Apply'}</button>
       </div>
     `;
@@ -3812,9 +4695,9 @@ function renderColorStudioFloat(cpopEl, api) {
         ${pl.map(c => `<button type="button" class="ax-c${c.c ? ' cu' : ''}" style="cursor:pointer;background:${esc(c.v)}" data-cp-sw="${esc(c.h)}" data-cp-swval="${esc(c.v)}" data-cp-swg="${c.g ? '1' : '0'}" data-shx="${esc(c.h)}" data-tip="${esc(c.n)}: ${esc(c.v)}"></button>`).join('')}
       </div>
       ${cp.saveMode ? `<input class="ax-i" data-cp-tname type="text" placeholder="Token name (e.g. brand-accent)" value="${esc(cp.tokenName || '')}">` : ''}
-      <div class="ax-row" style="gap:5px">
+      <div class="ax-cpop-foot">
         <button type="button" class="ax-b danger" style="padding:5px 8px;font-size:11px" data-cp-reset="${esc(prop)}">${icon(LUCIDE.reset)}Reset</button>
-        <button type="button" class="ax-b" style="padding:5px 7px;font-size:11px" data-cpop-close>Cancel</button>
+        <button type="button" class="ax-b" style="padding:5px 7px;font-size:11px;margin-left:auto" data-cpop-close>Cancel</button>
         <button type="button" class="ax-b pri" style="padding:5px 10px;font-size:11px" data-cp-apply="${esc(prop)}">${cp.saveMode ? 'Save Token' : 'Apply'}</button>
       </div>
     `;
@@ -3893,11 +4776,8 @@ function renderBlocksView(st) {
           <span>${sel ? esc(getFriendlyName(sel)) : 'Select a section first'}</span>
           ${curSwap ? `<span class="ax-badge real">${esc(curSwap.name)}</span>` : ''}
         </div>
-        <div class="ax-hint" style="margin-top:4px">
-          ${sel
-            ? 'Click any visual layout block below to rearrange this section <strong>live</strong> while keeping your real text, images &amp; Design System.'
-            : 'Click any section on the page (Hero, Features, Pricing, Header, Footer) then pick a structure below.'}
-        </div>
+        <div style="margin-top:8px">${toggleSwitch('Insert as new section below', 'data-bmode-tog', st.blockMode === 'insert', 'OFF: replaces the selected section. ON: inserts a brand-new section directly below inheriting your page Design System.')}</div>
+        ${st.blockMode === 'replace' ? `<div style="margin-top:6px">${toggleSwitch('Keep my existing content', 'data-bkeep', st.blockKeepContent, 'ON: rearranges your real text & images. OFF: replaces with clean pattern content styled to your page Design System.')}</div>` : ''}
         ${curSwap ? `<button type="button" class="ax-b danger ax-wide" style="padding:5px 8px;font-size:11px" data-block-clear>${icon(LUCIDE.trash)}Reset Block Layout</button>` : ''}
       </div>
     </div>
@@ -3915,6 +4795,70 @@ function renderBlocksView(st) {
         )
         .join('')}
     </div>
+  `;
+}
+
+function renderDesignStylesBody(st) {
+  const activeRaw = st.designMdApplied?.raw || '';
+  return `
+    <div class="ax-hint" style="margin-bottom:8px">Pick a ready-made visual style to restyle the entire page live (loads matching Google Fonts automatically):</div>
+    <div class="ax-dsgrid">
+      ${DESIGN_STYLE_PRESETS.map(p => {
+        const isAct = activeRaw.includes(`# ${p.name}`);
+        return `<button type="button" class="ax-dscard${isAct ? ' act' : ''}" data-dstyle="${esc(p.id)}" data-tip="Apply ${esc(p.name)} style live">
+          <div class="ax-dsdots">${p.colors.map(c => `<i style="background:${esc(c)}"></i>`).join('')}</div>
+          <strong>${esc(p.name)}</strong>
+          <span>${esc(p.tag)}</span>
+        </button>`;
+      }).join('')}
+    </div>
+    ${st.designMdApplied ? `<button type="button" class="ax-b danger ax-wide" style="margin-top:8px;padding:5px 8px;font-size:11px" data-dmd-clear>${icon(LUCIDE.trash)}Reset Design Style</button>` : ''}
+  `;
+}
+
+function renderGridBody(st) {
+  const g = st.grid;
+  return `
+    ${toggleSwitch('Show Grid Overlay (G)', 'data-gp-on', g.on, 'Display visual column guides across the page without affecting layout.')}
+    <div class="ax-seg" style="margin-top:8px">
+      ${Object.values(GRID_PRESETS).map(p => `<button type="button" class="ax-b${g.preset === p.id ? ' act' : ''}" data-gp-preset="${esc(p.id)}">${esc(p.label)}</button>`).join('')}
+    </div>
+    <div class="ax-g" style="margin-top:8px">
+      <label class="ax-f">Columns<div class="ax-iw"><span class="ax-iw-ic">#</span><input class="ax-i ax-scrub" type="number" min="1" max="24" value="${g.cols}" data-gp-num="cols"></div></label>
+      <label class="ax-f">Gutter (px)<div class="ax-iw"><span class="ax-iw-ic">↔</span><input class="ax-i ax-scrub" type="number" min="0" max="80" value="${g.gutter}" data-gp-num="gutter"></div></label>
+      <label class="ax-f">Margin (px)<div class="ax-iw"><span class="ax-iw-ic">⇤</span><input class="ax-i ax-scrub" type="number" min="0" max="160" value="${g.margin}" data-gp-num="margin"></div></label>
+      <label class="ax-f">Max Width<div class="ax-iw"><span class="ax-iw-ic">W</span><input class="ax-i ax-scrub" type="number" min="320" max="1920" value="${g.maxWidth}" data-gp-num="maxWidth"></div></label>
+    </div>
+    <div class="ax-row" style="margin-top:8px">
+      <div class="ax-f" style="flex:1">
+        <div class="ax-row"><span>Opacity</span><span style="color:#7dd3fc">${Math.round((g.opacity ?? 0.14) * 100)}%</span></div>
+        <input class="ax-i" type="range" min="0.04" max="0.35" step="0.02" value="${g.opacity ?? 0.14}" data-gp-op>
+      </div>
+      <div style="display:flex;gap:4px;padding-top:14px">
+        ${['#0d99ff', '#ef4444', '#10b981'].map(col => `<button type="button" class="ax-c${g.color === col ? ' act' : ''}" style="cursor:pointer;background:${col}" data-gp-col="${col}"></button>`).join('')}
+      </div>
+    </div>
+    <div style="margin-top:8px">${toggleSwitch('Include Grid spec in Patch', 'data-gp-patch', g.includeInPatch, 'Exports your column/gutter/margin system inside the # Visual UI Patch.')}</div>
+  `;
+}
+
+function renderThemeBody(st) {
+  const ovCnt = st.darkDiffs.size;
+  const isLight = st.themeTarget === 'light';
+  const lbl = isLight ? 'Light Mode' : 'Dark Mode';
+  return `
+    <div class="ax-seg">
+      <button type="button" class="ax-b${!isLight ? ' act' : ''}" data-dp-target="dark">${icon(LUCIDE.moon)}Dark Mode</button>
+      <button type="button" class="ax-b${isLight ? ' act' : ''}" data-dp-target="light">${icon(LUCIDE.sun)}Light Mode</button>
+    </div>
+    <div style="margin-top:8px">${toggleSwitch(`Live ${lbl} preview`, 'data-dp-preview', st.darkMode, 'Simulate Dark or Light mode live on any site. Hide preview anytime without losing your Patch.')}</div>
+    <div style="margin-top:6px">${toggleSwitch(`Include ${lbl} in Patch`, 'data-dp-patch', st.darkIncludeInPatch, 'Keeps theme rules and overrides in # Visual UI Patch even when preview is OFF.')}</div>
+    ${st.darkIncludeInPatch || ovCnt ? `
+      <div class="ax-row" style="margin-top:8px;padding-top:6px;border-top:1px solid #27272a">
+        <span style="font-size:11px;color:#a1a1aa">${ovCnt} theme override${ovCnt === 1 ? '' : 's'}</span>
+        <button type="button" class="ax-b danger" style="padding:4px 8px;font-size:10.5px" data-dp-clear>${icon(LUCIDE.trash)}Clear Theme</button>
+      </div>
+    ` : ''}
   `;
 }
 
@@ -4008,31 +4952,189 @@ function renderA11yBody(api) {
     <div style="margin-top:8px">${toggleSwitch('Include WCAG fixes in Patch', 'data-a11y-patch', st.a11yIncludeInPatch)}</div>
   `;
 }
+
+const SECTION_KEYWORDS = {
+  'Accessibility (WCAG)': 'accessibility wcag a11y contrast audit fix tap target',
+  'Design Styles': 'design styles preset flat minimal brutalism corporate glass editorial serif bento theme',
+  'Layout Grid': 'layout grid columns gutter margin overlay 12 8 4 desktop tablet mobile',
+  'Theme (Light / Dark)': 'theme dark mode light mode invert colors night',
+  Layout: 'layout width height padding margin gap scale aspect ratio order reverse children',
+  Alignment: 'alignment align flex horizontal vertical left center right top bottom stretch space',
+  Typography: 'typography font family google fonts size weight line height tracking letter spacing text color',
+  'Fill & Border': 'fill background color gradient radial linear image video border radius pill stroke outline',
+  'Shapes & Masks': 'shapes masks clip-path arc diagonal wave blob circle hexagon diamond bevel pen polygon roundness',
+  Effects: 'effects drop shadow blur backdrop glass noise grain opacity',
+  'Motion & Code': 'motion animation hover fade spring slide float parallax custom css code',
+  'Style Reference': 'style reference screenshot image url design.md extract tokens export import json preset',
+  Layer: 'layer opacity hide show visibility'
+};
+
+function renderDesignSections(st, sections, topCardHtml = '') {
+  const q = (st.designFilter || '').trim().toLowerCase();
+  const filtered = q
+    ? sections.filter(([title]) => {
+        const hay = `${title} ${SECTION_KEYWORDS[title] || ''}`.toLowerCase();
+        return q.split(/\s+/).every(tok => hay.includes(tok));
+      })
+    : sections;
+
+  const viewBar = `<div class="ax-dview-bar" style="flex-direction:column;align-items:stretch;gap:6px;padding-top:8px">
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="ax-iw" style="flex:1"><span class="ax-iw-ic">⌕</span><input class="ax-i" data-dsearch type="text" placeholder="Search options (shadow, padding, font…)" value="${esc(st.designFilter || '')}"></div>
+      <div class="ax-dview-sw">
+        <button type="button" class="${st.designView !== 'grid' ? 'act' : ''}" data-dview="list" data-tip="Accordion list view">${icon(LUCIDE.listView)}</button>
+        <button type="button" class="${st.designView === 'grid' ? 'act' : ''}" data-dview="grid" data-tip="Compact 2-column grid view">${icon(LUCIDE.gridView)}</button>
+      </div>
+    </div>
+  </div>`;
+
+  if (!filtered.length) {
+    return viewBar + topCardHtml + `<div class="ax-empty" style="padding:18px">No options match "<strong>${esc(q)}</strong>".</div>`;
+  }
+
+  if (st.designView !== 'grid') {
+    return viewBar + topCardHtml + filtered.map(([title, body, extraCls]) => {
+      if (q && filtered.length <= 2) {
+        const ic = SECTION_ICONS[title] || LUCIDE.sparkles;
+        return `<div class="ax-s ax-acc"><button type="button" class="ax-ah" data-acc="${esc(title)}">${icon(ic)}<span>${esc(title)}</span><svg class="ax-ic ax-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${LUCIDE.chevronDown}</svg></button><div class="ax-ab-wrap"><div class="ax-ab-inner"><div class="ax-ab">${body}</div></div></div></div>`;
+      }
+      return renderAccordion(st, title, body, extraCls || '');
+    }).join('');
+  }
+
+  const activeSec = filtered.find(([t]) => t === st.activeGridSec) || (q && filtered.length === 1 ? filtered[0] : null);
+  const gridHtml = `<div class="ax-dgrid">${filtered
+    .map(([title]) => {
+      const ic = SECTION_ICONS[title] || LUCIDE.sparkles;
+      const shortTitle = title === 'Accessibility (WCAG)' ? 'WCAG A11y' : title === 'Theme (Light / Dark)' ? 'Light / Dark' : title;
+      const isAct = activeSec?.[0] === title;
+      return `<button type="button" class="ax-dtile${isAct ? ' act' : ''}" data-gsec="${esc(title)}" data-tip="Open ${esc(title)}">${icon(ic)}<span>${esc(shortTitle)}</span></button>`;
+    })
+    .join('')}</div>`;
+
+  const activeCard = activeSec
+    ? `<div class="ax-s ax-acc" style="margin-top:2px">
+        <div class="ax-ah" style="cursor:default">
+          ${icon(SECTION_ICONS[activeSec[0]] || LUCIDE.sparkles)}
+          <span>${esc(activeSec[0])}</span>
+          <button type="button" class="ax-b ic" style="padding:3px" data-gsec-close data-tip="Close section">${icon(LUCIDE.x)}</button>
+        </div>
+        <div class="ax-ab">${activeSec[1]}</div>
+      </div>`
+    : '';
+
+  return viewBar + topCardHtml + activeCard + gridHtml;
+}
+
+function renderSimpleModeView(api) {
+  const { st } = api;
+  const s = st.simple;
+  const brandSwatches = ['#0d99ff', '#2563eb', '#7c3aed', '#10b981', '#f97316', '#e11d48', '#18181b', '#eab308'];
+  const radHints = {
+    sharp: 'Buttons 2px · Cards 4px · Media 2px',
+    balanced: 'Buttons 8px · Cards 14px · Media 10px',
+    soft: 'Buttons 12px · Cards 20px · Media 14px',
+    pill: 'Buttons Pill (999px) · Cards 26px · Media 18px'
+  };
+  const fontOpts = [{ value: '', label: 'Original site font', icon: LUCIDE.type }, ...FONTS.map(([n, v]) => ({ value: v, label: n, icon: LUCIDE.type, style: `font-family:${v}` }))];
+  const themeState = !st.darkMode ? 'orig' : (st.themeTarget === 'light' ? 'light' : 'dark');
+
+  return `<div class="ax-simple-wrap">
+    <div class="ax-simple-card">
+      <h4><span>Quick Style Presets</span><em>1-click</em></h4>
+      <div class="ax-dsgrid">
+        ${DESIGN_STYLE_PRESETS.map(p => {
+          const isAct = (st.designMdApplied?.raw || '').includes(`# ${p.name}`);
+          return `<button type="button" class="ax-dscard${isAct ? ' act' : ''}" data-dstyle="${esc(p.id)}"><div class="ax-dsdots">${p.colors.map(c => `<i style="background:${esc(c)}"></i>`).join('')}</div><strong>${esc(p.name)}</strong><span>${esc(p.tag)}</span></button>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="ax-simple-card">
+      <h4><span>Brand Color</span><em>${s.brandColor || 'Default'}</em></h4>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        ${brandSwatches.map(hex => `<button type="button" class="ax-c${s.brandColor === hex ? ' act' : ''}" style="width:24px;height:24px;cursor:pointer;background:${hex}" data-sm-col="${hex}" data-tip="Apply ${hex} across all buttons & accents"></button>`).join('')}
+      </div>
+    </div>
+
+    <div class="ax-simple-card">
+      <h4><span>Appearance</span><em>${themeState === 'orig' ? 'Original' : themeState === 'light' ? 'Light' : 'Dark'}</em></h4>
+      <div class="ax-seg">
+        <button type="button" class="ax-b${themeState === 'orig' ? ' act' : ''}" data-sm-theme="orig">Original</button>
+        <button type="button" class="ax-b${themeState === 'light' ? ' act' : ''}" data-sm-theme="light">${icon(LUCIDE.sun)}Light</button>
+        <button type="button" class="ax-b${themeState === 'dark' ? ' act' : ''}" data-sm-theme="dark">${icon(LUCIDE.moon)}Dark</button>
+      </div>
+    </div>
+
+    <div class="ax-simple-card">
+      <h4><span>Smart Corners (Radius)</span><em>${s.radius || 'Original'}</em></h4>
+      <div class="ax-seg-sm">
+        ${[['sharp', 'Sharp'], ['balanced', 'Balanced'], ['soft', 'Soft'], ['pill', 'Pill']].map(([k, lbl]) => `<button type="button" class="ax-b${s.radius === k ? ' act' : ''}" data-sm-rad="${k}">${lbl}</button>`).join('')}
+      </div>
+      <div class="ax-hint">${s.radius ? radHints[s.radius] : 'Optically harmonizes Buttons, Inputs, Cards & Media automatically.'}</div>
+    </div>
+
+    <div class="ax-simple-card">
+      <h4><span>Typography</span><em>Global</em></h4>
+      ${renderDropdown(st.openDropdown, 'simpleFont', s.font || '', fontOpts, { placeholder: 'Original site font' })}
+      <label class="ax-f" style="margin-top:4px">
+        <div class="ax-row"><span>Headings (H1–H3)</span><span data-sm-hlbl style="color:#7dd3fc">${s.headingScale}%</span></div>
+        <input class="ax-i" type="range" min="75" max="135" step="5" value="${s.headingScale}" data-sm-hscale>
+      </label>
+      <label class="ax-f">
+        <div class="ax-row"><span>Body &amp; Subtext</span><span data-sm-blbl style="color:#7dd3fc">${s.bodyScale}%</span></div>
+        <input class="ax-i" type="range" min="80" max="125" step="5" value="${s.bodyScale}" data-sm-bscale>
+      </label>
+    </div>
+
+    <div class="ax-simple-card">
+      <h4><span>Site Spacing &amp; Density</span><em>${s.density || 'Default'}</em></h4>
+      <div class="ax-seg">
+        ${[['compact', 'Compact'], ['normal', 'Balanced'], ['airy', 'Airy']].map(([k, lbl]) => `<button type="button" class="ax-b${s.density === k ? ' act' : ''}" data-sm-den="${k}">${lbl}</button>`).join('')}
+      </div>
+    </div>
+
+    ${api.hasSimpleChanges() || st.designMdApplied ? `<button type="button" class="ax-b danger ax-wide" style="margin-top:0" data-sm-reset>${icon(LUCIDE.reset)}Reset Swift Styles</button>` : ''}
+  </div>`;
+}
 function renderPanel(pan, api) {
   const { st, siblings } = api;
   if (!st.on || st.suppressRender) return;
   const scrollTop = pan.scrollTop;
 
+  const isSimple = st.uiMode === 'simple';
   const header = `<div class="ax-hd">
+    <span class="ax-grip" data-pan-grip data-tip="Drag inspector panel">${icon(LUCIDE.grip)}</span>
     <div class="ax-tabs">
-      <button type="button" class="${st.panelTab === 'design' ? 'act' : ''}" data-ptab="design" style="padding:5px 7px">${icon(LUCIDE.palette)}Design</button>
-      <button type="button" class="${st.panelTab === 'blocks' ? 'act' : ''}" data-ptab="blocks" style="padding:5px 7px">${icon(LUCIDE.blocks)}Blocks</button>
-      <button type="button" class="${st.panelTab === 'layers' ? 'act' : ''}" data-ptab="layers" style="padding:5px 7px">${icon(LUCIDE.layers)}Layers</button>
+      <button type="button" class="${isSimple ? 'act' : ''}" data-uimode="simple" data-tip="Swift Mode — Fast global styling (colors, radius, fonts & spacing) for rapid iteration">${icon(LUCIDE.wand)}Swift</button>
+      <button type="button" class="${!isSimple ? 'act' : ''}" data-uimode="pro" data-tip="Master Mode — Full Designer inspector with element-level CSS, Blocks, Layers & Masks">${icon(LUCIDE.palette)}Master</button>
     </div>
-    <div style="display:flex;align-items:center;gap:2px">
-      <button type="button" class="ax-b ic${st.hideOutline ? ' act' : ''}" data-act="toggle-outline" data-tip="${st.hideOutline ? 'Show selection outline (H)' : 'Hide selection outline (H)'}">${icon(st.hideOutline ? LUCIDE.eyeOff : LUCIDE.eye)}</button>
-      <button type="button" class="ax-b ic" data-act="hidepan" data-tip="Hide panel">${icon(LUCIDE.x)}</button>
+    <div style="display:flex;align-items:center;gap:3px;flex:none">
+      <button type="button" class="ax-b ax-hide-btn${st.hideOutline ? ' act' : ''}" data-act="toggle-outline" data-tip="${st.hideOutline ? 'Show blue selection outline on page (H)' : 'Hide blue selection outline on page (H)'}">${icon(st.hideOutline ? LUCIDE.eyeOff : LUCIDE.eye)}<span>${st.hideOutline ? 'Show' : 'Hide'}</span></button>
+      <button type="button" class="ax-b ic" data-act="hidepan" data-tip="Close inspector panel">${icon(LUCIDE.x)}</button>
     </div>
   </div>`;
 
+  if (isSimple) {
+    pan.innerHTML = header + renderSimpleModeView(api);
+    pan.scrollTop = scrollTop;
+    return;
+  }
+
+  const modeSw = `<div class="ax-mode-sw">
+    <button type="button" class="${st.panelTab === 'design' ? 'act' : ''}" data-ptab="design">${icon(LUCIDE.palette)}Design</button>
+    <button type="button" class="${st.panelTab === 'blocks' ? 'act' : ''}" data-ptab="blocks">${icon(LUCIDE.blocks)}Blocks</button>
+    <button type="button" class="${st.panelTab === 'layers' ? 'act' : ''}" data-ptab="layers">${icon(LUCIDE.layers)}Layers</button>
+  </div>`;
+
   if (st.panelTab === 'blocks') {
-    pan.innerHTML = header + renderBlocksView(st);
+    pan.innerHTML = header + modeSw + renderBlocksView(st);
     pan.scrollTop = scrollTop;
     return;
   }
 
   if (st.panelTab === 'layers') {
-    pan.innerHTML = header + renderLayersView(st);
+    pan.innerHTML = header + modeSw + renderLayersView(st);
     pan.scrollTop = scrollTop;
     return;
   }
@@ -4048,7 +5150,13 @@ function renderPanel(pan, api) {
       : '';
     pan.innerHTML =
       header +
-      renderAccordion(st, 'Accessibility (WCAG)', renderA11yBody(api), 'ax-a11y-sticky') +
+      modeSw +
+      renderDesignSections(st, [
+        ['Accessibility (WCAG)', renderA11yBody(api), 'ax-a11y-sticky'],
+        ['Design Styles', renderDesignStylesBody(st)],
+        ['Layout Grid', renderGridBody(st)],
+        ['Theme (Light / Dark)', renderThemeBody(st)]
+      ]) +
       `<div class="ax-empty">
         <svg class="ax-art" viewBox="0 0 160 120" fill="none" aria-hidden="true">
           <rect x="34" y="26" width="92" height="62" rx="10" stroke="#52525b" stroke-width="1.5" stroke-dasharray="4 4"/>
@@ -4094,20 +5202,43 @@ function renderPanel(pan, api) {
     const opts = [[names[0], 'flex-start'], [names[1], 'center'], [names[2], 'flex-end'], prop === 'justifyContent' ? ['Space', 'space-between'] : ['Stretch', 'stretch']];
     return `<div class="ax-f"><span>${esc(label)}</span><div class="ax-seg-sm">${opts.map(([n, v]) => `<button type="button" class="ax-b${cur === v ? ' act' : ''}" data-p="${prop}" data-v="${v}">${n}</button>`).join('')}</div></div>`;
   };
-  const alignHtml = isFlexGrid
-    ? `<div class="ax-mvh" style="margin-top:10px"><span>Align content inside</span><span>${isColDir ? 'column' : 'row'}</span></div>
-       <div style="display:flex;flex-direction:column;gap:8px">
-         ${alignRow('Horizontal', isColDir ? 'alignItems' : 'justifyContent', ['Left', 'Center', 'Right'])}
-         ${alignRow('Vertical', isColDir ? 'justifyContent' : 'alignItems', ['Top', 'Center', 'Bottom'])}
-       </div>`
-    : `<button type="button" class="ax-b ax-wide" style="margin-top:10px" data-p="display" data-v="flex" data-tip="Switch to flex so you can align children left / center / right & top / center / bottom">${icon(LUCIDE.layout)}Enable alignment (flex)</button>`;
+  const alignHtml = `
+    <div class="ax-mvh" style="margin-top:0">
+      <span>Align content inside</span>
+      <span>${isFlexGrid ? (isColDir ? 'flex · column' : 'flex · row') : 'auto-flex on click'}</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${alignRow('Horizontal', isColDir ? 'alignItems' : 'justifyContent', ['Left', 'Center', 'Right'])}
+      ${alignRow('Vertical', isColDir ? 'justifyContent' : 'alignItems', ['Top', 'Center', 'Bottom'])}
+    </div>`;
+
+  const spField = (glyph, prop, val, hlKey, tip, isDirty) =>
+    `<div class="ax-iw" data-tip="${esc(tip)}"><span class="ax-iw-ic">${glyph}</span><input class="ax-i ax-scrub${isDirty ? ' ax-dirty' : ''}" data-p="${prop}" data-sp-hl="${hlKey}" type="text" value="${esc(val)}"></div>`;
 
   const layoutHtml = `
     <div class="ax-g">
       ${field('Width', 'width', Math.round(r.width) + 'px', 'text', true, !!diffs.width)}
       ${field('Height', 'height', Math.round(r.height) + 'px', 'text', true, !!diffs.height)}
-      ${field('Padding', 'padding', cs.padding, 'text', true, !!diffs.padding)}
-      ${field('Margin', 'margin', cs.margin, 'text', true, !!diffs.margin)}
+    </div>
+    <div class="ax-f" style="margin-top:8px">
+      <span>Padding (T · R · B · L)</span>
+      <div class="ax-sp4">
+        ${spField('↑', 'paddingTop', cs.paddingTop, 'padding-top', 'Padding Top (drag up/down)', !!diffs.paddingTop || !!diffs.padding)}
+        ${spField('→', 'paddingRight', cs.paddingRight, 'padding-right', 'Padding Right (drag up/down)', !!diffs.paddingRight || !!diffs.padding)}
+        ${spField('↓', 'paddingBottom', cs.paddingBottom, 'padding-bottom', 'Padding Bottom (drag up/down)', !!diffs.paddingBottom || !!diffs.padding)}
+        ${spField('←', 'paddingLeft', cs.paddingLeft, 'padding-left', 'Padding Left (drag up/down)', !!diffs.paddingLeft || !!diffs.padding)}
+      </div>
+    </div>
+    <div class="ax-f" style="margin-top:8px">
+      <span>Margin (T · R · B · L)</span>
+      <div class="ax-sp4">
+        ${spField('↑', 'marginTop', cs.marginTop, 'margin-top', 'Margin Top (drag up/down)', !!diffs.marginTop || !!diffs.margin)}
+        ${spField('→', 'marginRight', cs.marginRight, 'margin-right', 'Margin Right (drag up/down)', !!diffs.marginRight || !!diffs.margin)}
+        ${spField('↓', 'marginBottom', cs.marginBottom, 'margin-bottom', 'Margin Bottom (drag up/down)', !!diffs.marginBottom || !!diffs.margin)}
+        ${spField('←', 'marginLeft', cs.marginLeft, 'margin-left', 'Margin Left (drag up/down)', !!diffs.marginLeft || !!diffs.margin)}
+      </div>
+    </div>
+    <div class="ax-g" style="margin-top:8px">
       ${isFlexGrid ? field('Gap', 'gap', cs.gap, 'text', true, !!diffs.gap) : ''}
       ${field('Scale (%)', 'scale', cs.scale === 'none' ? 100 : Math.round(parseFloat(cs.scale) * 100), 'number', true, !!diffs.scale)}
     </div>
@@ -4118,7 +5249,6 @@ function renderPanel(pan, api) {
       <button type="button" class="ax-b" data-mv="1" ${sibIdx >= sibs.length - 1 ? 'disabled' : ''} data-tip="Move after (Alt+${isHoriz ? '→' : '↓'})">After ${isHoriz ? '→' : '↓'}</button>
     </div>
     <button type="button" class="ax-b ax-wide" data-mvf ${kidCount < 2 ? 'disabled' : ''}>${icon(LUCIDE.swap)}Reverse ${kidCount} children</button>
-    ${alignHtml}
   `;
 
   // Typography
@@ -4172,36 +5302,43 @@ function renderPanel(pan, api) {
   ];
 
   const fillHtml = `
-    ${renderColorGroup(api, 'backgroundColor', 'Background Fill')}
-    <div class="ax-f" style="margin-top:10px">
-      <div class="ax-row"><span>Border Radius</span><span data-rad-lbl style="color:#7dd3fc;font-weight:600">${radNum}${radUnit}</span></div>
-      <div class="ax-radrow" style="margin-top:3px">
-        <input class="ax-i ax-scrub${diffs.borderRadius ? ' ax-dirty' : ''}" data-rad-num type="number" min="0" max="${radUnit === '%' ? 50 : 9999}" value="${radNum}">
-        <div class="ax-unit">
-          <button type="button" class="${radUnit === 'px' ? 'act' : ''}" data-rad-unit="px">px</button>
-          <button type="button" class="${radUnit === '%' ? 'act' : ''}" data-rad-unit="%">%</button>
+    <div class="ax-seg" style="margin-bottom:8px">
+      <button type="button" class="ax-b${st.fillTab !== 'border' ? ' act' : ''}" data-ftab="fill">Fill</button>
+      <button type="button" class="ax-b${st.fillTab === 'border' ? ' act' : ''}" data-ftab="border">Border</button>
+    </div>
+    ${st.fillTab !== 'border' ? `
+      ${renderColorGroup(api, 'backgroundColor', 'Background Fill')}
+      <div class="ax-f" style="margin-top:10px">
+        <div class="ax-row"><span>Border Radius</span><span data-rad-lbl style="color:#7dd3fc;font-weight:600">${radNum}${radUnit}</span></div>
+        <div class="ax-radrow" style="margin-top:3px">
+          <div class="ax-iw" style="flex:1"><span class="ax-iw-ic">╭</span><input class="ax-i ax-scrub${diffs.borderRadius ? ' ax-dirty' : ''}" data-rad-num type="number" min="0" max="${radUnit === '%' ? 50 : 9999}" value="${radNum}"></div>
+          <div class="ax-unit">
+            <button type="button" class="${radUnit === 'px' ? 'act' : ''}" data-rad-unit="px">px</button>
+            <button type="button" class="${radUnit === '%' ? 'act' : ''}" data-rad-unit="%">%</button>
+          </div>
+          ${radUnit === 'px' ? `<button type="button" class="ax-b${radNum >= 999 ? ' act' : ''}" style="background:${radNum >= 999 ? '#0d99ff' : '#27272a'};border-color:#3f3f46;padding:5px 7px;font-size:10.5px" data-rad-pill data-tip="Set 9999px pill radius">Pill</button>` : ''}
         </div>
-        ${radUnit === 'px' ? `<button type="button" class="ax-b${radNum >= 999 ? ' act' : ''}" style="background:${radNum >= 999 ? '#0d99ff' : '#27272a'};border-color:#3f3f46;padding:5px 7px;font-size:10.5px" data-rad-pill data-tip="Set 9999px pill radius">Pill</button>` : ''}
+        <input class="ax-i" type="range" min="0" max="${radMax}" value="${radSliderVal}" data-rad-slider style="margin-top:4px">
       </div>
-      <input class="ax-i" type="range" min="0" max="${radMax}" value="${radSliderVal}" data-rad-slider style="margin-top:4px">
-    </div>
-    <div class="ax-g" style="margin-top:8px">
-      ${field('Border (px)', 'borderWidth', bWidthVal, 'number', true, !!diffs.borderWidth || !!diffs.outline)}
-      <div class="ax-f"><span>Border Style</span>${renderDropdown(st.openDropdown, 'borderStyle', bStyleVal, borderStyleOpts, { dirty: !!diffs.borderStyle || !!diffs.outline })}</div>
-    </div>
-    <div class="ax-f" style="margin-top:8px">
-      <span>Border Position</span>
-      <div class="ax-seg">
-        ${[
-          ['inside', 'Inside', 'Border inside box (border-box)'],
-          ['center', 'Center', 'Standard centered border'],
-          ['outside', 'Outside', 'Outer stroke (zero layout shift)']
-        ]
-          .map(([k, lbl, tip]) => `<button type="button" class="ax-b${bPos === k ? ' act' : ''}" data-bpos="${k}" data-tip="${tip}">${lbl}</button>`)
-          .join('')}
+    ` : `
+      <div class="ax-g">
+        ${field('Border (px)', 'borderWidth', bWidthVal, 'number', true, !!diffs.borderWidth || !!diffs.outline)}
+        <div class="ax-f"><span>Border Style</span>${renderDropdown(st.openDropdown, 'borderStyle', bStyleVal, borderStyleOpts, { dirty: !!diffs.borderStyle || !!diffs.outline })}</div>
       </div>
-    </div>
-    ${renderColorGroup(api, 'borderColor', 'Border Color')}
+      <div class="ax-f" style="margin-top:8px">
+        <span>Border Position</span>
+        <div class="ax-seg">
+          ${[
+            ['inside', 'Inside', 'Border inside box (border-box)'],
+            ['center', 'Center', 'Standard centered border'],
+            ['outside', 'Outside', 'Outer stroke (zero layout shift)']
+          ]
+            .map(([k, lbl, tip]) => `<button type="button" class="ax-b${bPos === k ? ' act' : ''}" data-bpos="${k}" data-tip="${tip}">${lbl}</button>`)
+            .join('')}
+        </div>
+      </div>
+      ${renderColorGroup(api, 'borderColor', 'Border Color')}
+    `}
   `;
 
   // Shapes & Masks
@@ -4244,15 +5381,6 @@ function renderPanel(pan, api) {
     ${canRound ? `<div class="ax-f" style="margin-top:8px"><div class="ax-row"><span>Corner Roundness</span><span data-mround-lbl style="color:#7dd3fc;font-weight:600">${curRound}%</span></div><input class="ax-i" type="range" min="0" max="48" value="${curRound}" data-mround></div>` : ''}
     <div class="ax-refbox" style="margin-top:10px">
       <div class="ax-row">
-        <strong style="font-size:11.5px;color:#f4f4f5;display:inline-flex;align-items:center;gap:5px">${icon(LUCIDE.shapes)}Draw Guide / Real shape</strong>
-        <button type="button" class="ax-b ${st.mode === 'shape' ? 'danger' : 'pri'}" style="padding:4px 8px;font-size:11px" data-shape-draw>${st.mode === 'shape' ? `${icon(LUCIDE.x)}Stop` : `${icon(LUCIDE.pointer)}Draw`}</button>
-      </div>
-      <div class="ax-seg-sm">${['rect:Frame', 'arrow:Arrow', 'line:Line', 'ellipse:Ellipse'].map(s => { const [k, n] = s.split(':'); return `<button type="button" class="ax-b${st.shapeKind === k ? ' act' : ''}" data-sk="${k}">${n}</button>`; }).join('')}</div>
-      <div class="ax-seg-sm">${['guide:Guide', 'real:Real'].map(s => { const [k, n] = s.split(':'); return `<button type="button" class="ax-b${st.shapeRole === k ? ' act' : ''}" data-sr="${k}">${n}</button>`; }).join('')}</div>
-      ${st.mode === 'shape' ? '<div class="ax-hint">Drag on the page to draw. Press <kbd>S</kbd> or Stop to exit.</div>' : ''}
-    </div>
-    <div class="ax-refbox" style="margin-top:10px">
-      <div class="ax-row">
         <strong style="font-size:11.5px;color:#f4f4f5;display:inline-flex;align-items:center;gap:5px">${icon(LUCIDE.penTool)}Pen Polygon (%)</strong>
         <button type="button" class="ax-b ${isPenActive ? 'danger' : 'pri'}" style="padding:4px 8px;font-size:11px" data-pen-toggle>${isPenActive ? `${icon(LUCIDE.x)}Stop (${st.penPoints.length})` : `${icon(LUCIDE.penTool)}Draw Shape`}</button>
       </div>
@@ -4263,7 +5391,7 @@ function renderPanel(pan, api) {
     ${activeShapes.length ? `<div class="ax-mvh" style="margin-top:12px"><span>Drawn overlays (${activeShapes.length})</span><span>Guide / Real</span></div>${activeShapes.map((sh, i) => `<div class="ax-shitem"><span>#${i + 1} ${esc(sh.kind)}${sh.label ? ' · ' + esc(sh.label) : ''}</span><button type="button" class="ax-badge ${esc(sh.role)}" data-shrole="${esc(sh.id)}" data-tip="Toggle Guide / Real">${sh.role === 'real' ? 'Real' : 'Guide'}</button><button type="button" class="ax-b ic danger" style="padding:4px" data-shrm="${esc(sh.id)}" data-tip="Remove shape">${icon(LUCIDE.trash)}</button></div>`).join('')}` : ''}
   `;
 
-  // Effects
+  // Effects (collapsible sub-accordions + shared Floating Color Studio for Drop Shadow)
   const hasSh = cs.boxShadow !== 'none';
   const bl = parseFloat((cs.filter.match(/blur\(([\d.]+)/) || [0, 0])[1]);
   const bb = parseFloat(((cs.backdropFilter || '').match(/blur\(([\d.]+)/) || [0, 0])[1]);
@@ -4275,34 +5403,65 @@ function renderPanel(pan, api) {
     ...(bb ? [] : [{ value: 'bb', label: 'Backdrop Blur', icon: LUCIDE.glass }]),
     ...(nz ? [] : [{ value: 'nz', label: 'SVG Noise', icon: LUCIDE.grain }])
   ];
-  const sws = `<div class="ax-sw">${readRootTokens().map(([k, v]) => `<button type="button" class="ax-swb" data-tip="${esc(k)}" data-ssw="${esc(normalizeColor(v))}" style="background:${esc(v)}"></button>`).join('')}</div>`;
-  const fxCard = (title, key, body) =>
-    `<div class="ax-fx"><div class="ax-row"><strong>${esc(title)}</strong><button type="button" class="ax-b ic danger" style="padding:4px" data-rm="${esc(key)}" data-tip="Remove ${esc(title)}">${icon(LUCIDE.trash)}</button></div>${body}</div>`;
+  const shTokens = [
+    ...readRootTokens(),
+    ...st.customColors.filter(c => !c.g && !/^linear-|^radial-|^conic-/i.test(c.v || '')).map(c => [c.n, c.v])
+  ];
+  const shOpen = st.cpop && st.cpop.prop === 'shadowColor';
+  const shExpanded = st.cgx.has('shadowColor');
+  const shShown = shExpanded ? [] : shTokens.slice(0, 4);
+  const shColorHtml = `
+    <div class="ax-cg" style="margin-top:8px">
+      <div class="ax-ch"><span>Shadow Color</span><em>${esc(sd.c)} · ${Math.round(sd.o * 100)}%</em></div>
+      <div class="ax-cr">
+        <button type="button" class="ax-cur${shOpen ? ' act' : ''}" style="background:${esc(sd.c)}" data-cpop-open="shadowColor" data-tip="Open Floating Color Studio (outside panel)"></button>
+        <div class="ax-chips">
+          ${shShown.map(([k, v]) => `<button type="button" class="ax-c${normalizeColor(v) === normalizeColor(sd.c) ? ' act' : ''}" data-tip="${esc(k)}: ${esc(v)}" data-ssw="${esc(normalizeColor(v))}" style="background:${esc(v)}"></button>`).join('')}
+        </div>
+        <button type="button" class="ax-cb pl" data-cadd="shadowColor" data-tip="Pick & save custom shadow color">${PL}</button>
+        ${shTokens.length > 4 ? `<button type="button" class="ax-cb${shExpanded ? ' open' : ''}" data-cx="shadowColor" data-tip="${shExpanded ? 'Collapse palette' : 'Show all colors'}">${CH}</button>` : ''}
+      </div>
+      ${shExpanded ? `<div class="ax-cgrid">${shTokens.map(([k, v]) => `<button type="button" class="ax-c${normalizeColor(v) === normalizeColor(sd.c) ? ' act' : ''}" data-tip="${esc(k)}: ${esc(v)}" data-ssw="${esc(normalizeColor(v))}" style="background:${esc(v)}"></button>`).join('')}</div>` : ''}
+    </div>
+  `;
+  const fxCard = (title, key, summary, body) => {
+    const isOpen = st.fxOpen.has(key);
+    return `<div class="ax-fx${isOpen ? '' : ' shut'}">
+      <div class="ax-fx-hd" data-fx-tog="${esc(key)}">
+        <strong>${esc(title)}${!isOpen && summary ? `<span style="color:#71717a;font-weight:400;font-size:10.5px;margin-left:5px">${esc(summary)}</span>` : ''}</strong>
+        <div class="ax-fx-act">
+          <button type="button" class="ax-b ic danger" style="padding:3px" data-rm="${esc(key)}" data-tip="Remove ${esc(title)}">${icon(LUCIDE.trash)}</button>
+          <span class="ax-fx-chev">${icon(LUCIDE.chevronDown)}</span>
+        </div>
+      </div>
+      <div class="ax-fx-bd">
+        ${body}
+        <div class="ax-row" style="margin-top:10px;padding-top:8px;border-top:1px solid #32323a">
+          <button type="button" class="ax-b danger" style="padding:4px 8px;font-size:11px" data-rm="${esc(key)}">${icon(LUCIDE.trash)}Remove</button>
+          <button type="button" class="ax-b pri" style="padding:4px 10px;font-size:11px" data-fx-done="${esc(key)}" data-tip="Validate & collapse this effect">${icon(LUCIDE.check)}Done</button>
+        </div>
+      </div>
+    </div>`;
+  };
+  const shGlyphs = ['X', 'Y', '◎', '↔'];
 
   const effectsHtml = `
     <div class="ax-row">
       <span style="color:#a1a1aa;font-size:11px">Add effect</span>
       ${fxOpts.length ? renderDropdown(st.openDropdown, 'addfx', '', fxOpts, { placeholder: 'Add effect…', compact: true }) : '<span style="font-size:11px;color:#71717a">All active</span>'}
     </div>
-    ${hasSh ? fxCard('Drop Shadow', 'sh', `
-      <div class="ax-g3" style="margin-top:6px">${['x', 'y', 'b', 's'].map((k, n) => `<label class="ax-f">${['X', 'Y', 'Blur', 'Spread'][n]}<input class="ax-i ax-scrub" data-sh="${k}" type="number" value="${sd[k]}"></label>`).join('')}</div>
-      <div class="ax-g" style="margin-top:8px">
-        <div class="ax-f">
-          <span>Color</span>
-          <button type="button" class="ax-stop${st.shPop ? ' act' : ''}" data-sh-toggle data-sh-swatch style="background:${esc(sd.c)};width:100%;height:26px" data-tip="Pick shadow color"></button>
-          <input type="hidden" data-sh="c" value="${esc(sd.c)}">
-        </div>
-        <label class="ax-f">
-          <div class="ax-row"><span>Opacity</span><span data-sho-lbl style="color:#7dd3fc">${Math.round(sd.o * 100)}%</span></div>
-          <input class="ax-i" data-sh="o" type="range" min="0" max="1" step="0.02" value="${sd.o}">
-        </label>
-      </div>
-      ${st.shPop ? `<div class="ax-cpop" style="margin-top:8px">${renderSvHuePicker(sd.c, 'sh')}</div>` : ''}
-      ${sws}
+    ${hasSh ? fxCard('Drop Shadow', 'sh', `${sd.x} ${sd.y} ${sd.b}px`, `
+      <div class="ax-g3">${['x', 'y', 'b', 's'].map((k, n) => `<label class="ax-f">${['X', 'Y', 'Blur', 'Spread'][n]}<div class="ax-iw"><span class="ax-iw-ic">${shGlyphs[n]}</span><input class="ax-i ax-scrub" data-sh="${k}" type="number" value="${sd[k]}"></div></label>`).join('')}</div>
+      <input type="hidden" data-sh="c" value="${esc(sd.c)}">
+      ${shColorHtml}
+      <label class="ax-f" style="margin-top:8px">
+        <div class="ax-row"><span>Opacity</span><span data-sho-lbl style="color:#7dd3fc">${Math.round(sd.o * 100)}%</span></div>
+        <input class="ax-i" data-sh="o" type="range" min="0" max="1" step="0.02" value="${sd.o}">
+      </label>
     `) : ''}
-    ${bl ? fxCard('Layer Blur', 'bl', `<label class="ax-f" style="margin-top:6px">Blur (px)<input class="ax-i ax-scrub" data-fx="filter" type="number" min="0" value="${bl}"></label>`) : ''}
-    ${bb ? fxCard('Backdrop Blur', 'bb', `<label class="ax-f" style="margin-top:6px">Blur (px)<input class="ax-i ax-scrub" data-fx="backdropFilter" type="number" min="0" value="${bb}"></label>`) : ''}
-    ${nz ? fxCard('SVG Noise', 'nz', '<span style="color:#a1a1aa;font-size:11px">Subtle SVG grain overlay.</span>') : ''}
+    ${bl ? fxCard('Layer Blur', 'bl', `${bl}px`, `<label class="ax-f">Blur (px)<div class="ax-iw"><span class="ax-iw-ic">◎</span><input class="ax-i ax-scrub" data-fx="filter" type="number" min="0" value="${bl}"></div></label>`) : ''}
+    ${bb ? fxCard('Backdrop Blur', 'bb', `${bb}px`, `<label class="ax-f">Blur (px)<div class="ax-iw"><span class="ax-iw-ic">◎</span><input class="ax-i ax-scrub" data-fx="backdropFilter" type="number" min="0" value="${bb}"></div></label>`) : ''}
+    ${nz ? fxCard('SVG Noise', 'nz', 'Active', '<span style="color:#a1a1aa;font-size:11px">Subtle SVG grain overlay active on this element.</span>') : ''}
   `;
 
   // Motion & Code (Category Filters + Target Library CSS/GSAP/Framer + 1-click Custom CSS Examples!)
@@ -4347,26 +5506,21 @@ function renderPanel(pan, api) {
     `}
   `;
 
-  // Style Reference
+  // Style Reference (Unified Toggle + Info, 2 Sources: Screenshot/Image or DESIGN.md + Website URL)
   const activeRefs = st.styleRefs.filter(x => x.active);
   const rd = st.refDraft;
   const dmd = st.designMdApplied;
   const dmdSwatches = dmd ? [...Object.values(dmd.parsed.semantic || {}), ...dmd.parsed.hexes].filter((v, i, a) => /^#/.test(v) && a.indexOf(v) === i).slice(0, 6) : [];
+  if (st.refTab !== 'image' && st.refTab !== 'designmd') st.refTab = 'designmd';
+  const refTabOpts = [
+    { value: 'image', label: 'Screenshot / Image', icon: LUCIDE.image },
+    { value: 'designmd', label: 'DESIGN.md / Website URL', icon: LUCIDE.fileText }
+  ];
   const styleRefHtml = `
-    <div class="ax-seg">
-      <button type="button" class="ax-b${st.refScope === 'section' ? ' act' : ''}" data-rscope="section">Section Layout</button>
-      <button type="button" class="ax-b${st.refScope === 'global' ? ' act' : ''}" data-rscope="global">Full-Site Restyle</button>
-    </div>
-    <div class="ax-hint" style="margin-top:6px">
-      ${st.refScope === 'section'
-        ? 'Reproduce reference architecture on selected section while <strong>keeping your Design System</strong>.'
-        : 'Restyle the entire site theme &amp; palette inspired by your reference.'}
-    </div>
-    <div class="ax-seg" style="margin-top:8px">
-      <button type="button" class="ax-b${st.refTab === 'image' ? ' act' : ''}" data-rtab="image" data-tip="Upload or paste screenshot">${icon(LUCIDE.image)}Img</button>
-      <button type="button" class="ax-b${st.refTab === 'url' ? ' act' : ''}" data-rtab="url" data-tip="Inspiration website URL">${icon(LUCIDE.link)}URL</button>
-      <button type="button" class="ax-b${st.refTab === 'brief' ? ' act' : ''}" data-rtab="brief" data-tip="Text style brief">${icon(LUCIDE.type)}Text</button>
-      <button type="button" class="ax-b${st.refTab === 'designmd' ? ' act' : ''}" data-rtab="designmd" data-tip="Apply DESIGN.md tokens live">${icon(LUCIDE.fileText)}MD</button>
+    ${toggleSwitch('Full-Site Restyle', 'data-rscope-tog', st.refScope === 'global', 'OFF: Keep your Design System and restyle only the selected section. ON: Restyle the entire page theme & palette.')}
+    <div class="ax-f" style="margin-top:8px">
+      <span>Reference Source</span>
+      ${renderDropdown(st.openDropdown, 'refTab', st.refTab, refTabOpts)}
     </div>
     <div class="ax-refbox" data-ref-drop>
       ${st.refTab === 'image' ? `
@@ -4374,19 +5528,34 @@ function renderPanel(pan, api) {
           <label class="ax-b" style="background:#27272a;border-color:#3f3f46;padding:5px 9px;font-size:11px;cursor:pointer">
             ${icon(LUCIDE.upload)}Upload / Ctrl+V<input type="file" accept="image/png,image/jpeg,image/webp" data-ref-file style="display:none">
           </label>
-          <button type="button" class="ax-b pri" style="padding:5px 10px;font-size:11px" data-ref-add ${rd.img ? '' : 'disabled'}>Add Image</button>
+          <button type="button" class="ax-b pri" style="padding:5px 10px;font-size:11px" data-ref-add ${rd.img ? '' : 'disabled'}>Add to Patch</button>
         </div>
-        ${rd.img ? `<img class="ax-refimg" src="${esc(rd.img)}" alt="Reference preview">` : '<div class="ax-hint">Press <kbd>Ctrl+V</kbd> here or click Upload. Colors extract locally; your AI coder clones the layout when you paste the patch + image!</div>'}
-        ${rd.extractedColors.length ? `<div class="ax-f"><span>Extracted palette (click to apply):</span><div class="ax-sw">${rd.extractedColors.map(hex => `<button type="button" class="ax-swb" data-tip="Apply ${hex}" data-ref-color="${esc(hex)}" style="background:${esc(hex)}"></button>`).join('')}</div><button type="button" class="ax-b pri ax-wide" style="margin-top:6px;padding:5px 8px;font-size:11px" data-ref-savepal>${icon(LUCIDE.plus)}Save palette to :root</button></div>` : ''}
-      ` : st.refTab === 'url' ? `
-        <input class="ax-i" data-ref-url type="url" placeholder="https://linear.app or reference link…" value="${esc(rd.url)}">
-        <button type="button" class="ax-b pri ax-wide" style="margin-top:2px" data-ref-add>Add URL Reference</button>
-      ` : st.refTab === 'brief' ? `
-        <textarea class="ax-i" data-ref-note rows="3" placeholder="Describe the layout or visual direction…">${esc(rd.note)}</textarea>
-        <button type="button" class="ax-b pri ax-wide" style="margin-top:2px" data-ref-add>Add Style Brief</button>
+        ${rd.img ? `<div class="ax-refimg-wrap"><img class="ax-refimg" src="${esc(rd.img)}" alt="Reference preview"><button type="button" class="ax-refimg-rm" data-ref-img-clear data-tip="Remove image to try another style">${icon(LUCIDE.x)}</button></div>` : '<div class="ax-hint">Press <kbd>Ctrl+V</kbd> or click Upload. Extracts colors locally &amp; lets you apply radius/theme live; attach to Patch so AI clones exact shapes &amp; typography.</div>'}
+        ${rd.extractedColors.length ? `
+          <div class="ax-f">
+            <span>Extracted palette (click swatch for element):</span>
+            <div class="ax-sw">${rd.extractedColors.map(hex => `<button type="button" class="ax-swb" data-tip="Apply ${hex} to element" data-ref-color="${esc(hex)}" style="background:${esc(hex)}"></button>`).join('')}</div>
+            <div class="ax-f" style="margin-top:6px">
+              <span>Corner Style</span>
+              <div class="ax-seg-sm">
+                ${[['sharp', 'Sharp'], ['soft', 'Rounded'], ['pill', 'Pill']].map(([k, l]) => `<button type="button" class="ax-b${(rd.styleRadius || 'soft') === k ? ' act' : ''}" data-ref-rad="${k}">${l}</button>`).join('')}
+              </div>
+            </div>
+            <div class="ax-row" style="margin-top:7px;gap:5px">
+              <button type="button" class="ax-b pri" style="flex:1;padding:5px 8px;font-size:11px" data-ref-applypal data-tip="Preview extracted colors & corner style live across the page">${icon(LUCIDE.wand)}Apply Style Live</button>
+              <button type="button" class="ax-b" style="background:#27272a;border-color:#3f3f46;padding:5px 8px;font-size:11px" data-ref-savepal data-tip="Save swatches to your custom palette">${icon(LUCIDE.plus)}Save</button>
+            </div>
+          </div>` : ''}
       ` : `
-        <div class="ax-hint">Paste any <code>DESIGN.md</code> (CSS <code>--vars</code>, hex palette, or theme brief) — applies <strong>live</strong> to the page!</div>
-        <textarea class="ax-i" data-ref-dmd rows="4" placeholder="# Brand Theme\nPrimary: #e11d48\nBackground: #09090b\nSurface: #141418\nFont: Funnel Display">${esc(rd.designMd || dmd?.raw || '')}</textarea>
+        <div class="ax-f">
+          <span>Extract from Website URL (replaces DESIGN.md below)</span>
+          <div class="ax-row" style="gap:5px">
+            <div class="ax-iw" style="flex:1"><span class="ax-iw-ic">${icon(LUCIDE.link)}</span><input class="ax-i" data-dmd-url type="url" placeholder="https://example.com" value="${esc(rd.url)}"></div>
+            <button type="button" class="ax-b pri" style="padding:5px 9px;font-size:11px" data-dmd-extract>Extract</button>
+          </div>
+        </div>
+        <div class="ax-hint">Or paste any <code>DESIGN.md</code> directly (CSS <code>--vars</code>, hex palette, font, radius) — applies <strong>live</strong>!</div>
+        <textarea class="ax-i" data-ref-dmd rows="4" placeholder="# Brand Theme\nPrimary: #ff7900\nBackground: #09090b\nSurface: #141418\nFont: Funnel Display">${esc(rd.designMd || dmd?.raw || '')}</textarea>
         <div class="ax-row" style="gap:4px">
           <label class="ax-b" style="background:#27272a;border-color:#3f3f46;padding:5px 7px;font-size:11px;cursor:pointer" data-tip="Upload local .md file">
             ${icon(LUCIDE.upload)}.md<input type="file" accept=".md,.txt,text/markdown,text/plain" data-ref-mdfile style="display:none">
@@ -4404,6 +5573,17 @@ function renderPanel(pan, api) {
       `}
     </div>
     ${activeRefs.length ? activeRefs.map((ref, idx) => `<div class="ax-shitem"><span>#${idx + 1} [${ref.scope === 'global' ? 'Theme' : 'Layout'}] ${esc(ref.note || ref.url || 'Image')}</span><button type="button" class="ax-b ic danger" style="padding:4px" data-ref-rm="${esc(ref.id)}" data-tip="Remove reference">${icon(LUCIDE.trash)}</button></div>`).join('') : ''}
+    <div class="ax-refbox" style="margin-top:10px">
+      <div class="ax-row">
+        <span class="ax-tog-lbl" style="font-size:11.5px;color:#e4e4e7;font-weight:600"><span class="ax-info-ic" data-tip="Export your current palette, theme, grid, DESIGN.md & button/text styles to .json and import into any other project!">${icon(LUCIDE.info)}</span><span>Reusable Style Preset</span></span>
+      </div>
+      <div class="ax-row" style="gap:5px">
+        <button type="button" class="ax-b" style="flex:1;background:#27272a;border-color:#3f3f46;padding:5px 8px;font-size:11px" data-style-export>${icon(LUCIDE.download)}Export .json</button>
+        <label class="ax-b pri" style="flex:1;padding:5px 8px;font-size:11px;cursor:pointer">
+          ${icon(LUCIDE.upload)}Import .json<input type="file" accept=".json,application/json" data-style-import style="display:none">
+        </label>
+      </div>
+    </div>
   `;
 
   // Layer
@@ -4421,38 +5601,54 @@ function renderPanel(pan, api) {
       ? `<div class="ax-state-pill"><strong>${st.themeTarget === 'light' ? 'Light' : 'Dark'} theme</strong> preview active — style edits save as theme overrides!</div>`
       : '';
 
-  pan.innerHTML =
-    header +
-    `<div class="ax-s">
-      <div class="ax-selcard">
-        <div class="ax-selname">
-          <span>${esc(getFriendlyName(sel))}</span>
-          <button type="button" class="ax-b" style="padding:2px 6px;font-size:10.5px;background:#27272a;border-color:#3f3f46" data-ptab="blocks" data-tip="Swap section structure">${icon(LUCIDE.blocks)}Blocks</button>
-        </div>
-        <div class="ax-selpath">${esc(getUniqueSelector(sel))}</div>
-        <div class="ax-states">
-          <button type="button" class="${st.activeState === 'default' ? 'act' : ''}" data-setstate="default">Default</button>
-          <button type="button" class="${st.activeState === 'hover' ? 'act' : ''}" data-setstate="hover">:hover</button>
-          <button type="button" class="${st.activeState === 'focus' ? 'act' : ''}" data-setstate="focus">:focus</button>
-        </div>
-        ${stateHint}
+  const selAccShut = st.shut.has('Selected Element') ? ' shut' : '';
+  const selStateBadge = st.activeState !== 'default' ? ` · :${st.activeState}` : '';
+  const selCardAcc = `<div class="ax-s ax-acc${selAccShut}">
+    <button type="button" class="ax-ah" data-acc="Selected Element">
+      ${icon(LUCIDE.pointer)}
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(getFriendlyName(sel))}${esc(selStateBadge)}</span>
+      <svg class="ax-ic ax-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${LUCIDE.chevronDown}</svg>
+    </button>
+    <div class="ax-ab-wrap"><div class="ax-ab-inner"><div class="ax-ab">
+      <div class="ax-selpath" style="margin-top:0">${esc(getUniqueSelector(sel))}</div>
+      <div class="ax-states">
+        <button type="button" class="${st.activeState === 'default' ? 'act' : ''}" data-setstate="default">Default</button>
+        <button type="button" class="${st.activeState === 'hover' ? 'act' : ''}" data-setstate="hover">:hover</button>
+        <button type="button" class="${st.activeState === 'focus' ? 'act' : ''}" data-setstate="focus">:focus</button>
       </div>
-      <div class="ax-nav">
+      <div style="margin-top:8px">${toggleSwitch('Preview on all matching', 'data-sync-same', st.syncSameType, 'Visually mirrors your edits across all matching buttons/headings on the page without repeating them in the AI Patch prompt.')}</div>
+      ${stateHint}
+      <div class="ax-nav" style="margin-top:8px">
         <button type="button" class="ax-b" data-nav="up" data-tip="Select parent">↑ Parent</button>
         <button type="button" class="ax-b" data-nav="down" data-tip="Select first child">↓ Child</button>
         <button type="button" class="ax-b" data-nav="prev" data-tip="Previous sibling">←</button>
         <button type="button" class="ax-b" data-nav="next" data-tip="Next sibling">→</button>
       </div>
-    </div>` +
-    renderAccordion(st, 'Accessibility (WCAG)', renderA11yBody(api), 'ax-a11y-sticky') +
-    renderAccordion(st, 'Layout', layoutHtml) +
-    renderAccordion(st, 'Typography', typoHtml) +
-    renderAccordion(st, 'Fill & Border', fillHtml) +
-    renderAccordion(st, 'Shapes & Masks', shapesHtml) +
-    renderAccordion(st, 'Effects', effectsHtml) +
-    renderAccordion(st, 'Motion & Code', motionCodeHtml) +
-    renderAccordion(st, 'Style Reference', styleRefHtml) +
-    renderAccordion(st, 'Layer', layerHtml);
+    </div></div></div>
+  </div>`;
+
+  pan.innerHTML =
+    header +
+    modeSw +
+    renderDesignSections(
+      st,
+      [
+        ['Accessibility (WCAG)', renderA11yBody(api), 'ax-a11y-sticky'],
+        ['Design Styles', renderDesignStylesBody(st)],
+        ['Layout Grid', renderGridBody(st)],
+        ['Theme (Light / Dark)', renderThemeBody(st)],
+        ['Layout', layoutHtml],
+        ['Alignment', alignHtml],
+        ['Typography', typoHtml],
+        ['Fill & Border', fillHtml],
+        ['Shapes & Masks', shapesHtml],
+        ['Effects', effectsHtml],
+        ['Motion & Code', motionCodeHtml],
+        ['Style Reference', styleRefHtml],
+        ['Layer', layerHtml]
+      ],
+      selCardAcc
+    );
 
   pan.scrollTop = scrollTop;
 }
@@ -4510,6 +5706,7 @@ function bootApexUI() {
     `<button type="button" class="ax-b ic ${extra}" ${attrs} data-tip="${esc(tip)}" aria-label="${esc(tip)}">${icon(d)}</button>`;
 
   const tipEl = mk('div', 'ax-tip');
+  const toastEl = mk('div', 'ax-toast');
   const tab = mk('button', 'ax-tab', '<span class="ax-dot"></span>M84 Patch (Alt+Shift+M)');
 
   const top = mk(
@@ -4522,9 +5719,12 @@ function bootApexUI() {
       ib('data-m="pin"', 'Comment — click element or drag zone (C)', LUCIDE.pin) +
       ib('data-a="preview"', 'Interactive Preview (P / hold Space)', LUCIDE.eye) +
       `<i class="ax-sep"></i>` +
-      ib('data-a="grid"', 'Layout Grid 12 / 8 / 4 (G)', LUCIDE.columnsGrid) +
-      ib('data-a="dark"', 'Light / Dark Theme Studio (D)', LUCIDE.sunMoon) +
-      ib('data-a="a11y"', 'WCAG 2.1 Accessibility Check', LUCIDE.shieldCheck) +
+      ib('data-bp="desktop"', 'Desktop viewport (100%)', LUCIDE.monitor, 'act') +
+      ib('data-bp="tablet"', 'Tablet viewport (768px)', LUCIDE.tablet) +
+      ib('data-bp="mobile"', 'Mobile viewport (390px)', LUCIDE.smartphone) +
+      ib('data-bp-rot', 'Rotate Portrait / Landscape', LUCIDE.rotateCw) +
+      `<span class="ax-bp-dim" data-bp-dim style="display:none"></span>` +
+      ib('data-a="grid"', 'Toggle Layout Grid 12 / 8 / 4 (G)', LUCIDE.columnsGrid) +
       `<i class="ax-sep"></i>` +
       ib('data-a="undo"', 'Undo (Ctrl+Z)', LUCIDE.undo) +
       ib('data-a="redo"', 'Redo (Ctrl+Shift+Z)', LUCIDE.redo) +
@@ -4588,7 +5788,16 @@ function bootApexUI() {
     </div>`
   );
 
-  [tab, gridOv, top, subbar, edpop, gridPop, darkPop, cpopEl, pan, svgLayer, hov, box, zb, pop, mod, tipEl].forEach(n => root.appendChild(n));
+  [tab, gridOv, top, subbar, edpop, gridPop, darkPop, cpopEl, pan, svgLayer, hov, box, zb, pop, mod, tipEl, toastEl].forEach(n => root.appendChild(n));
+
+  let toastTimer = null;
+  const showToast = msg => {
+    if (!msg) return;
+    toastEl.innerHTML = `${icon(LUCIDE.check)}<span>${esc(msg)}</span>`;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  };
 
   // Custom Shadow DOM Tooltip system
   let tipTarget = null;
@@ -4630,6 +5839,7 @@ function bootApexUI() {
   let drag = null;
   let scrub = null;
   let tdrag = null;
+  let panDrag = null; // Draggable inspector panel ({ x, y })
   let cpopDrag = null; // Floating Figma Color Studio drag ({ x, y })
   let svDrag = null; // 2D SV color canvas drag ({ kind: 'cp'|'sh', el })
   let gpinDrag = null; // Interactive gradient stop bar pin drag ({ idx, barEl })
@@ -4733,6 +5943,34 @@ function bootApexUI() {
       }
     }
 
+    // Clean Live Padding (pink) / Margin (blue) Highlight Band — zero px number clutter
+    if (st.spacingHighlight && st.sel && document.contains(st.sel)) {
+      const br = st.sel.getBoundingClientRect();
+      const cs = getComputedStyle(st.sel);
+      const hl = st.spacingHighlight;
+      const isPad = hl.startsWith('padding-');
+      const side = hl.split('-')[1];
+      const fill = isPad ? 'rgba(236,72,153,0.28)' : 'rgba(13,153,255,0.25)';
+      const stroke = isPad ? 'rgba(236,72,153,0.75)' : 'rgba(13,153,255,0.75)';
+      const rawPx = parseFloat(cs[isPad ? 'padding' + side[0].toUpperCase() + side.slice(1) : 'margin' + side[0].toUpperCase() + side.slice(1)]) || 0;
+      const band = Math.max(6, Math.abs(rawPx));
+      let rx = br.left, ry = br.top, rw = br.width, rh = br.height;
+      if (isPad) {
+        if (side === 'top') { rh = Math.min(br.height, band); }
+        else if (side === 'bottom') { rh = Math.min(br.height, band); ry = br.bottom - rh; }
+        else if (side === 'left') { rw = Math.min(br.width, band); }
+        else if (side === 'right') { rw = Math.min(br.width, band); rx = br.right - rw; }
+      } else {
+        if (side === 'top') { rh = band; ry = br.top - band; }
+        else if (side === 'bottom') { rh = band; ry = br.bottom; }
+        else if (side === 'left') { rw = band; rx = br.left - band; }
+        else if (side === 'right') { rw = band; rx = br.right; }
+      }
+      if (rw > 0 && rh > 0) {
+        items.push(`<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1" stroke-dasharray="3 2"/>`);
+      }
+    }
+
     svgLayer.innerHTML = defs + items.join('');
   };
 
@@ -4778,6 +6016,30 @@ function bootApexUI() {
     const g = st.grid;
     gridOv.classList.toggle('show', st.on && g.on);
     if (!st.on || !g.on) return;
+    if (st.viewport?.mode && st.viewport.mode !== 'desktop') {
+      const br = document.body.getBoundingClientRect();
+      Object.assign(gridOv.style, {
+        left: br.left + 'px',
+        top: br.top + 'px',
+        right: 'auto',
+        bottom: 'auto',
+        width: br.width + 'px',
+        height: br.height + 'px',
+        borderRadius: '16px',
+        overflow: 'hidden'
+      });
+    } else {
+      Object.assign(gridOv.style, {
+        left: '0px',
+        top: '0px',
+        right: '0px',
+        bottom: '0px',
+        width: 'auto',
+        height: 'auto',
+        borderRadius: '0px',
+        overflow: 'hidden'
+      });
+    }
     const cols = Math.max(1, Math.min(24, parseInt(g.cols, 10) || 12));
     const bgCol = hexToRgba(g.color || '#0d99ff', g.opacity ?? 0.14);
     gridOv.innerHTML = `<div class="ax-grid-inner" style="max-width:${g.maxWidth}px;padding:0 ${g.margin}px;gap:${g.gutter}px;grid-template-columns:repeat(${cols},minmax(0,1fr))">${Array.from({ length: cols }, () => `<div class="ax-grid-col" style="background:${esc(bgCol)};border-inline:1px solid ${esc(hexToRgba(g.color || '#0d99ff', Math.min(0.45, (g.opacity ?? 0.14) * 2.2)))}"></div>`).join('')}</div>`;
@@ -4912,15 +6174,24 @@ function bootApexUI() {
     top.querySelector('[data-a="undo"]').disabled = !st.undoStack.length;
     top.querySelector('[data-a="redo"]').disabled = !st.redoStack.length;
     top.querySelector('[data-a="preview"]').classList.toggle('act', st.preview || spacePreview);
-    top.querySelector('[data-a="grid"]')?.classList.toggle('act', st.grid.on || gridPop.classList.contains('show'));
-    const dkBtn = top.querySelector('[data-a="dark"]');
-    if (dkBtn) {
-      const isLight = st.themeTarget === 'light';
-      dkBtn.classList.toggle('act', st.darkMode || st.darkIncludeInPatch || darkPop.classList.contains('show'));
-      dkBtn.innerHTML = icon(LUCIDE.sunMoon);
-      dkBtn.setAttribute('data-tip', st.darkMode ? `${isLight ? 'Light' : 'Dark'} Theme · Live (D)` : st.darkIncludeInPatch ? `${isLight ? 'Light' : 'Dark'} Theme · Hidden (in Patch)` : 'Light / Dark Theme Studio (D)');
+    const vp = st.viewport || { mode: 'desktop', landscape: false };
+    top.querySelectorAll('[data-bp]').forEach(b => b.classList.toggle('act', b.dataset.bp === vp.mode));
+    const rotBtn = top.querySelector('[data-bp-rot]');
+    const dimBadge = top.querySelector('[data-bp-dim]');
+    if (rotBtn) {
+      rotBtn.style.display = vp.mode === 'desktop' ? 'none' : '';
+      rotBtn.classList.toggle('act', vp.landscape);
+      rotBtn.setAttribute('data-tip', vp.landscape ? 'Switch to Portrait' : 'Switch to Landscape');
     }
-    top.querySelector('[data-a="a11y"]')?.classList.toggle('act', !st.shut.has('Accessibility (WCAG)') && !pan.classList.contains('hid'));
+    if (dimBadge) {
+      if (vp.mode === 'desktop') dimBadge.style.display = 'none';
+      else {
+        const dims = vp.mode === 'tablet' ? (vp.landscape ? '1024×768' : '768×1024') : (vp.landscape ? '844×390' : '390×844');
+        dimBadge.textContent = dims;
+        dimBadge.style.display = '';
+      }
+    }
+    top.querySelector('[data-a="grid"]')?.classList.toggle('act', st.grid.on);
     top.querySelector('[data-a="panel"]')?.classList.toggle('act', !pan.classList.contains('hid'));
     subbar.classList.toggle('show', st.on && st.mode === 'shape' && !st.preview);
     renderGridOverlay();
@@ -4944,6 +6215,7 @@ function bootApexUI() {
     st.sel = el;
     st.cpop = null;
     st.shPop = false;
+    st.spacingHighlight = null;
     st.openDropdown = null;
     st.activeState = 'default';
     api.syncLiveCss();
@@ -5014,6 +6286,7 @@ function bootApexUI() {
       cpopEl.classList.remove('show');
       gridOv.classList.remove('show');
       subbar.classList.remove('show');
+      if (st.viewport?.mode !== 'desktop') api.applyViewport('desktop', false);
       delete document.documentElement.dataset.apexm;
     } else {
       document.documentElement.dataset.apexm = st.preview ? 'preview' : st.mode;
@@ -5089,21 +6362,23 @@ function bootApexUI() {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.m) { setMode(b.dataset.m); return; }
+    if (b.dataset.bp) {
+      api.applyViewport(b.dataset.bp, b.dataset.bp === st.viewport.mode ? st.viewport.landscape : false);
+      setTimeout(() => { renderGridOverlay(); syncOverlays(); }, 260);
+      return;
+    }
+    if (b.dataset.bpRot !== undefined && st.viewport.mode !== 'desktop') {
+      api.applyViewport(st.viewport.mode, !st.viewport.landscape);
+      setTimeout(() => { renderGridOverlay(); syncOverlays(); }, 260);
+      return;
+    }
     const a = b.dataset.a;
     if (a === 'close') toggle(false);
     if (a === 'panel') { pan.classList.toggle('hid'); updateToolbar(); }
     if (a === 'grid') {
-      edpop.classList.remove('show');
-      darkPop.classList.remove('show');
-      if (st.grid.on) {
-        st.grid.on = false;
-        gridPop.classList.remove('show');
-      } else {
-        st.grid.on = true;
-        renderGridPop();
-        gridPop.classList.add('show');
-      }
+      st.grid.on = !st.grid.on;
       renderGridOverlay();
+      renderPanel(pan, api);
       updateToolbar();
     }
     if (a === 'dark') {
@@ -5254,6 +6529,13 @@ function bootApexUI() {
     if (!st.sel || !st.cpop) return;
     pulseHideOutline();
     const cp = st.cpop;
+    if (cp.prop === 'shadowColor') {
+      const sd = parseShadow(getComputedStyle(st.sel).boxShadow);
+      const shVal = `${sd.x}px ${sd.y}px ${sd.b}px ${sd.s}px ${hexToRgba(cp.stops[0].c, cp.alpha)}`;
+      api.setLivePreview(st.sel, `box-shadow: ${shVal} !important;`);
+      api.syncMaskShadow(st.sel, shVal);
+      return;
+    }
     const isGr = cp.mode === 'grad' && cp.prop !== 'borderColor';
     if (isGr) {
       const gStr = cp.rawGradOverride || buildGradientString({ ...cp, stops: cp.stops.map(s => ({ ...s, a: cp.alpha })) });
@@ -5326,6 +6608,15 @@ function bootApexUI() {
       api.getPalette(true);
     }
 
+    if (cp.prop === 'shadowColor') {
+      const sd = parseShadow(getComputedStyle(st.sel).boxShadow);
+      const shVal = `${sd.x}px ${sd.y}px ${sd.b}px ${sd.s}px ${hexToRgba(cp.stops[0].c, cp.alpha)}`;
+      api.setStyle(st.sel, 'boxShadow', shVal, tokName);
+      st.cpop = null;
+      syncPanel();
+      return;
+    }
+
     if (isGr) {
       applyGrad(cp.prop, val, tokName);
     } else if (cp.prop === 'borderColor' && st.borderPos.get(st.sel) === 'outside') {
@@ -5354,13 +6645,24 @@ function bootApexUI() {
     }
     const cs = getComputedStyle(st.sel);
     const stateRec = st.activeState !== 'default' ? st.stateDiffs.get(st.sel)?.[st.activeState] : null;
-    const raw = stateRec?.[prop]?.raw || (prop === 'borderColor' ? cs.borderTopColor : cs[prop]);
-    const m = (raw || '').match(/[\d.]+/g) || [];
-    const hex = normalizeColor(raw || '#0d99ff');
-    const alpha = m[3] !== undefined ? Math.max(0, Math.min(1, +m[3])) : 1;
-    const bi = stateRec?.backgroundImage?.raw || st.sel.style.backgroundImage || '';
-    const existingMedia = prop === 'backgroundColor' ? st.bgMedia.get(st.sel) : null;
-    const isGrad = !existingMedia && /gradient/i.test(bi) && prop !== 'borderColor';
+    let hex = '#0d99ff';
+    let alpha = 1;
+    let bi = '';
+    let existingMedia = null;
+    let isGrad = false;
+    if (prop === 'shadowColor') {
+      const sd = parseShadow(cs.boxShadow);
+      hex = sd.c || '#000000';
+      alpha = sd.o ?? 0.2;
+    } else {
+      const raw = stateRec?.[prop]?.raw || (prop === 'borderColor' ? cs.borderTopColor : cs[prop]);
+      const m = (raw || '').match(/[\d.]+/g) || [];
+      hex = normalizeColor(raw || '#0d99ff');
+      alpha = m[3] !== undefined ? Math.max(0, Math.min(1, +m[3])) : 1;
+      bi = stateRec?.backgroundImage?.raw || st.sel.style.backgroundImage || '';
+      existingMedia = prop === 'backgroundColor' ? st.bgMedia.get(st.sel) : null;
+      isGrad = !existingMedia && /gradient/i.test(bi) && prop !== 'borderColor';
+    }
     const baseHsv = hexToHsv(hex);
     const secondStop = baseHsv.h >= 180 && baseHsv.h <= 245 && baseHsv.s > 0.3 ? '#8b5cf6' : '#38bdf8';
     st.openDropdown = null;
@@ -5777,6 +7079,51 @@ function bootApexUI() {
   });
   pan.addEventListener('mouseleave', () => {
     if (st.panelTab === 'layers') hov.style.display = 'none';
+    if (st.spacingHighlight && !scrub) {
+      st.spacingHighlight = null;
+      renderShapesOverlay();
+    }
+  });
+
+  // Draggable Inspector Panel via header grip handle (PJ 7)
+  pan.addEventListener('mousedown', e => {
+    if (e.target.closest('[data-pan-grip]')) {
+      e.preventDefault();
+      const r = pan.getBoundingClientRect();
+      panDrag = { x: e.clientX - r.left, y: e.clientY - r.top };
+      Object.assign(pan.style, {
+        right: 'auto',
+        bottom: 'auto',
+        left: r.left + 'px',
+        top: r.top + 'px',
+        height: Math.min(innerHeight - 24, r.height) + 'px'
+      });
+    }
+  });
+
+  // Live Padding / Margin side highlight on focus or hover (zero px number clutter)
+  pan.addEventListener('focusin', e => {
+    const sp = e.target.closest?.('[data-sp-hl]');
+    if (sp) {
+      st.spacingHighlight = sp.dataset.spHl;
+      renderShapesOverlay();
+    }
+  });
+  pan.addEventListener('focusout', e => {
+    if (e.target.closest?.('[data-sp-hl]') && !scrub) {
+      st.spacingHighlight = null;
+      renderShapesOverlay();
+    }
+  });
+  pan.addEventListener('mouseover', e => {
+    const sp = e.target.closest?.('[data-sp-hl]');
+    if (sp && st.spacingHighlight !== sp.dataset.spHl) {
+      st.spacingHighlight = sp.dataset.spHl;
+      renderShapesOverlay();
+    } else if (!sp && st.spacingHighlight && !scrub && !shadow.activeElement?.dataset?.spHl) {
+      st.spacingHighlight = null;
+      renderShapesOverlay();
+    }
   });
 
   // Right-click delete custom colors & custom shapes
@@ -5803,6 +7150,14 @@ function bootApexUI() {
   // 60FPS Live Input Handler
   pan.addEventListener('input', e => {
     const t = e.target;
+    if (t.dataset.dsearch !== undefined) {
+      st.designFilter = t.value;
+      const pos = t.selectionStart;
+      renderPanel(pan, api);
+      const inp = pan.querySelector('[data-dsearch]');
+      if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      return;
+    }
     if (t.dataset.lsearch !== undefined) {
       st.layerFilter = t.value;
       const pos = t.selectionStart;
@@ -5811,9 +7166,38 @@ function bootApexUI() {
       if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
       return;
     }
-    if (t.dataset.refUrl !== undefined) { st.refDraft.url = t.value; return; }
+    if (t.dataset.refUrl !== undefined || t.dataset.dmdUrl !== undefined) { st.refDraft.url = t.value; return; }
     if (t.dataset.refNote !== undefined) { st.refDraft.note = t.value; return; }
     if (t.dataset.refDmd !== undefined) { st.refDraft.designMd = t.value; return; }
+    if (t.dataset.smHscale !== undefined) {
+      const v = parseInt(t.value, 10) || 100;
+      const lbl = pan.querySelector('[data-sm-hlbl]');
+      if (lbl) lbl.textContent = v + '%';
+      st.simple.headingScale = v;
+      api.syncSimpleCss();
+      return;
+    }
+    if (t.dataset.smBscale !== undefined) {
+      const v = parseInt(t.value, 10) || 100;
+      const lbl = pan.querySelector('[data-sm-blbl]');
+      if (lbl) lbl.textContent = v + '%';
+      st.simple.bodyScale = v;
+      api.syncSimpleCss();
+      return;
+    }
+    if (t.dataset.gpNum) {
+      st.grid[t.dataset.gpNum] = parseInt(t.value, 10) || 0;
+      st.grid.preset = 'custom';
+      st.grid.on = true;
+      renderGridOverlay();
+      updateToolbar();
+      return;
+    }
+    if (t.dataset.gpOp !== undefined) {
+      st.grid.opacity = parseFloat(t.value);
+      renderGridOverlay();
+      return;
+    }
 
     if (!st.sel) return;
 
@@ -5836,6 +7220,7 @@ function bootApexUI() {
       const shVal = buildShadowStr();
       if (st.activeState === 'default') st.sel.style.boxShadow = shVal;
       else api.setStyle(st.sel, 'boxShadow', shVal, '', false);
+      api.syncMaskShadow(st.sel, shVal);
       return;
     }
 
@@ -5908,6 +7293,7 @@ function bootApexUI() {
       const shVal = buildShadowStr();
       if (st.activeState === 'default') st.sel.style.boxShadow = shVal;
       else api.setStyle(st.sel, 'boxShadow', shVal, '', false);
+      api.syncMaskShadow(st.sel, shVal);
       return;
     }
 
@@ -5963,6 +7349,70 @@ function bootApexUI() {
       return;
     }
 
+    if (t.dataset.styleImport !== undefined) {
+      const file = t.files?.[0];
+      t.value = '';
+      if (!file || file.size > 256 * 1024) { showToast('Preset file must be under 256 KB'); return; }
+      const fr = new FileReader();
+      fr.onload = () => {
+        if (typeof fr.result !== 'string') return;
+        const res = api.importStylePreset(fr.result);
+        showToast(res.ok ? `Imported style preset (${res.summary})` : (res.error || 'Invalid preset JSON'));
+        renderPanel(pan, api);
+        updateToolbar();
+      };
+      fr.readAsText(file);
+      return;
+    }
+
+    if (t.dataset.rscopeTog !== undefined) {
+      st.refScope = t.checked ? 'global' : 'section';
+      renderPanel(pan, api);
+      return;
+    }
+
+    if (t.dataset.syncSame !== undefined) {
+      st.syncSameType = t.checked;
+      api.syncSameTypeCss();
+      showToast(t.checked ? 'Visual preview synced across matching elements' : 'Matching element preview OFF');
+      return;
+    }
+
+    if (t.dataset.smHscale !== undefined) { api.setSimpleProp('headingScale', parseInt(t.value, 10) || 100); return; }
+    if (t.dataset.smBscale !== undefined) { api.setSimpleProp('bodyScale', parseInt(t.value, 10) || 100); return; }
+    if (t.dataset.gpOn !== undefined) {
+      st.grid.on = t.checked;
+      renderGridOverlay();
+      updateToolbar();
+      return;
+    }
+    if (t.dataset.gpPatch !== undefined) {
+      st.grid.includeInPatch = t.checked;
+      updateToolbar();
+      return;
+    }
+    if (t.dataset.dpPreview !== undefined) {
+      api.toggleDarkMode(t.checked);
+      renderPanel(pan, api);
+      updateToolbar();
+      return;
+    }
+    if (t.dataset.dpPatch !== undefined) {
+      st.darkIncludeInPatch = t.checked;
+      renderPanel(pan, api);
+      updateToolbar();
+      return;
+    }
+    if (t.dataset.bmodeTog !== undefined) {
+      st.blockMode = t.checked ? 'insert' : 'replace';
+      renderPanel(pan, api);
+      return;
+    }
+    if (t.dataset.bkeep !== undefined) {
+      st.blockKeepContent = t.checked;
+      renderPanel(pan, api);
+      return;
+    }
     if (t.dataset.a11yPatch !== undefined) {
       st.a11yIncludeInPatch = t.checked;
       updateToolbar();
@@ -6103,10 +7553,13 @@ function bootApexUI() {
       st.openDropdown = null;
       if (id === 'blockCat') { st.blockCat = val; renderPanel(pan, api); return; }
       if (id === 'motionCat') { st.motionCat = val; renderPanel(pan, api); return; }
+      if (id === 'refTab') { st.refTab = val; renderPanel(pan, api); return; }
+      if (id === 'simpleFont') { api.setSimpleProp('font', val); renderPanel(pan, api); return; }
       if (!st.sel) { renderPanel(pan, api); return; }
       pulseHideOutline();
       if (id === 'fontFamily' || id === 'fontWeight') {
-        api.setStyle(st.sel, id, val);
+        const finalVal = id === 'fontFamily' ? resolveAndLoadGoogleFont(val) : val;
+        api.setStyle(st.sel, id, finalVal);
       } else if (id === 'textStyle') {
         const preset = TEXT_STYLES[val];
         if (preset) {
@@ -6132,6 +7585,7 @@ function bootApexUI() {
           });
         }
       } else if (id === 'addfx') {
+        st.fxOpen.add(val);
         if (val === 'sh') api.setStyle(st.sel, 'boxShadow', '0px 4px 12px 0px rgba(0,0,0,.15)');
         if (val === 'bl') api.setStyle(st.sel, 'filter', 'blur(4px)');
         if (val === 'bb') api.setStyle(st.sel, 'backdropFilter', 'blur(8px)');
@@ -6208,6 +7662,14 @@ function bootApexUI() {
       return;
     }
 
+    const fxTog = e.target.closest('[data-fx-tog]');
+    if (fxTog && !e.target.closest('[data-rm]')) {
+      const k = fxTog.dataset.fxTog;
+      st.fxOpen.has(k) ? st.fxOpen.delete(k) : st.fxOpen.add(k);
+      renderPanel(pan, api);
+      return;
+    }
+
     const b = e.target.closest('button');
     if (!b) return;
 
@@ -6228,12 +7690,102 @@ function bootApexUI() {
     if (b.dataset.motCat) { st.motionCat = b.dataset.motCat; renderPanel(pan, api); return; }
 
     if (b.dataset.ptab) { st.panelTab = b.dataset.ptab; st.openDropdown = null; if (st.panelTab !== 'design' && st.cpop) { api.setLivePreview(null, ''); st.cpop = null; renderShapesOverlay(); } syncPanel(); updateToolbar(); return; }
+    if (b.dataset.uimode) {
+      st.uiMode = b.dataset.uimode;
+      st.openDropdown = null;
+      renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.smCol) {
+      api.setSimpleProp('brandColor', st.simple.brandColor === b.dataset.smCol ? '' : b.dataset.smCol);
+      return;
+    }
+    if (b.dataset.smRad) {
+      api.setSimpleProp('radius', st.simple.radius === b.dataset.smRad ? '' : b.dataset.smRad);
+      return;
+    }
+    if (b.dataset.smDen) {
+      api.setSimpleProp('density', st.simple.density === b.dataset.smDen ? '' : b.dataset.smDen);
+      return;
+    }
+    if (b.dataset.smTheme) {
+      if (b.dataset.smTheme === 'orig') { api.toggleDarkMode(false); st.darkIncludeInPatch = false; }
+      else { if (!st.darkMode) api.toggleDarkMode(true); api.setThemeTarget(b.dataset.smTheme); }
+      renderPanel(pan, api);
+      updateToolbar();
+      return;
+    }
+    if (b.dataset.smReset !== undefined) {
+      api.resetSimple();
+      if (st.designMdApplied) api.clearDesignMd();
+      showToast('Simple styles reset');
+      return;
+    }
+    if (b.dataset.dview) {
+      st.designView = b.dataset.dview;
+      renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.gsec) {
+      st.activeGridSec = st.activeGridSec === b.dataset.gsec ? null : b.dataset.gsec;
+      renderPanel(pan, api);
+      if (st.activeGridSec) pan.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (b.dataset.gsecClose !== undefined) {
+      st.activeGridSec = null;
+      renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.dstyle) {
+      const preset = DESIGN_STYLE_PRESETS.find(p => p.id === b.dataset.dstyle);
+      if (preset) {
+        st.refDraft.designMd = preset.md;
+        api.applyDesignMdLive(preset.md);
+        showToast(`${preset.name} style applied live!`);
+      }
+      return;
+    }
+    if (b.dataset.fxDone) {
+      st.fxOpen.delete(b.dataset.fxDone);
+      showToast('Effect saved');
+      renderPanel(pan, api);
+      return;
+    }
     if (b.dataset.bcat) { st.blockCat = b.dataset.bcat; renderPanel(pan, api); return; }
+    if (b.dataset.bmode) { st.blockMode = b.dataset.bmode; renderPanel(pan, api); return; }
+    if (b.dataset.gpPreset) {
+      const p = GRID_PRESETS[b.dataset.gpPreset];
+      if (p) {
+        Object.assign(st.grid, { preset: p.id, cols: p.cols, gutter: p.gutter, margin: p.margin, maxWidth: p.maxWidth, on: true });
+        renderGridOverlay();
+        renderPanel(pan, api);
+        updateToolbar();
+      }
+      return;
+    }
+    if (b.dataset.gpCol) { st.grid.color = b.dataset.gpCol; renderGridOverlay(); renderPanel(pan, api); return; }
+    if (b.dataset.dpTarget) {
+      if (!st.darkMode) api.toggleDarkMode(true);
+      api.setThemeTarget(b.dataset.dpTarget);
+      renderPanel(pan, api);
+      updateToolbar();
+      return;
+    }
+    if (b.dataset.dpClear !== undefined) {
+      api.clearDarkOverrides();
+      renderPanel(pan, api);
+      updateToolbar();
+      showToast('Theme overrides cleared');
+      return;
+    }
     if (b.dataset.blockApply && st.sel) {
       const tpl = BLOCK_TEMPLATES.find(t => t.id === b.dataset.blockApply);
       if (tpl) {
         pulseHideOutline();
+        const wasInsert = st.blockMode === 'insert';
         api.applyBlockTemplate(st.sel, tpl);
+        if (wasInsert) showToast(`Inserted "${tpl.name}" section below!`);
         setTimeout(syncOverlays, 80);
       }
       return;
@@ -6270,28 +7822,68 @@ function bootApexUI() {
     if (b.dataset.shrm) { api.removeShape(b.dataset.shrm); return; }
     if (b.dataset.refRm) { api.removeStyleRef(b.dataset.refRm); return; }
 
-    // Style Reference & DESIGN.md
+    // Style Reference & DESIGN.md & Reusable Style Preset
     if (b.dataset.rscope) { st.refScope = b.dataset.rscope; renderPanel(pan, api); return; }
     if (b.dataset.rtab) { st.refTab = b.dataset.rtab; renderPanel(pan, api); return; }
     if (b.dataset.dmdSample !== undefined) {
       st.refDraft.designMd = SAMPLE_DESIGN_MD;
       api.applyDesignMdLive(SAMPLE_DESIGN_MD);
+      showToast('Sample DESIGN.md applied live!');
+      return;
+    }
+    if (b.dataset.dmdExtract !== undefined) {
+      const url = (pan.querySelector('[data-dmd-url]')?.value || st.refDraft.url || '').trim();
+      st.refDraft.url = url;
+      if (!url) { showToast('Enter a website URL first'); return; }
+      b.disabled = true;
+      b.textContent = '…';
+      api.extractDesignMdFromUrl(url).then(res => {
+        if (!res.ok) showToast(res.error || 'Invalid URL');
+        else if (res.corsBlocked) showToast('Site blocked CORS — URL reference inserted in DESIGN.md!');
+        else showToast(`Extracted DESIGN.md (${res.count} tokens applied live)!`);
+        renderPanel(pan, api);
+      });
+      return;
+    }
+    if (b.dataset.refImgClear !== undefined) {
+      st.refDraft.img = '';
+      st.refDraft.extractedColors = [];
+      showToast('Reference image removed');
+      renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.refRad) {
+      st.refDraft.styleRadius = b.dataset.refRad;
+      renderPanel(pan, api);
       return;
     }
     if (b.dataset.dmdApply !== undefined) {
       const txt = pan.querySelector('[data-ref-dmd]')?.value || st.refDraft.designMd || '';
-      if (txt.trim()) api.applyDesignMdLive(txt);
+      if (txt.trim()) {
+        const res = api.applyDesignMdLive(txt);
+        showToast(res ? `DESIGN.md applied live (${res.appliedCount} tokens)!` : 'No valid tokens found in DESIGN.md');
+      }
       return;
     }
-    if (b.dataset.dmdClear !== undefined) { api.clearDesignMd(); return; }
+    if (b.dataset.dmdClear !== undefined) { api.clearDesignMd(); showToast('DESIGN.md removed'); return; }
     if (b.dataset.refAdd !== undefined) {
       if (!st.refDraft.url.trim() && !st.refDraft.note.trim() && !st.refDraft.img) return;
       api.addStyleRef({ scope: st.refScope, el: st.sel, ...st.refDraft });
       st.refDraft = { url: '', note: '', img: '', extractedColors: [], designMd: st.refDraft.designMd };
+      showToast('Style reference added to Patch!');
       renderPanel(pan, api);
       return;
     }
-    if (b.dataset.refColor && st.sel) { api.setStyle(st.sel, 'backgroundColor', b.dataset.refColor); return; }
+    if (b.dataset.refColor && st.sel) {
+      api.setStyle(st.sel, 'backgroundColor', b.dataset.refColor);
+      showToast(`Applied ${b.dataset.refColor} to element`);
+      return;
+    }
+    if (b.dataset.refApplypal !== undefined && st.refDraft.extractedColors.length) {
+      const cnt = api.applyPaletteLive(st.refDraft.extractedColors, { styleRadius: st.refDraft.styleRadius });
+      showToast(cnt ? `Applied ${cnt} colors & corner style live!` : 'Could not apply extracted colors');
+      return;
+    }
     if (b.dataset.refSavepal !== undefined && st.refDraft.extractedColors.length) {
       st.refDraft.extractedColors.forEach((hex, idx) => {
         const name = `--ref-color-${idx + 1}`;
@@ -6300,7 +7892,26 @@ function bootApexUI() {
       });
       api.persistColors();
       api.getPalette(true);
+      showToast(`Saved ${st.refDraft.extractedColors.length} swatches to custom palette!`);
       renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.styleExport !== undefined) {
+      try {
+        const json = api.exportStylePreset();
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'm84-style-preset.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Style preset exported (m84-style-preset.json)');
+      } catch (_) {
+        showToast('Export failed');
+      }
       return;
     }
 
@@ -6373,7 +7984,8 @@ function bootApexUI() {
       return;
     }
 
-    // Motion & Code
+    // Motion & Code & Fill/Border tabs
+    if (b.dataset.ftab) { st.fillTab = b.dataset.ftab; renderPanel(pan, api); return; }
     if (b.dataset.ctab) { st.codeTab = b.dataset.ctab; renderPanel(pan, api); return; }
     if (b.dataset.mot) { pulseHideOutline(); api.setMotion(st.sel, b.dataset.mot); return; }
     if (b.dataset.motReplay !== undefined) { pulseHideOutline(); api.replayMotion(st.sel); return; }
@@ -6427,7 +8039,18 @@ function bootApexUI() {
       if (inp) { inp.value = b.dataset.ssw; api.setStyle(st.sel, 'boxShadow', buildShadowStr()); }
       return;
     }
-    if (b.dataset.p && b.dataset.v !== undefined) { pulseHideOutline(); api.setStyle(st.sel, b.dataset.p, b.dataset.v); return; }
+    if (b.dataset.p && b.dataset.v !== undefined) {
+      pulseHideOutline();
+      if ((b.dataset.p === 'justifyContent' || b.dataset.p === 'alignItems') && !/flex|grid/.test(getComputedStyle(st.sel).display)) {
+        api.withTx(() => {
+          api.setStyle(st.sel, 'display', 'flex');
+          api.setStyle(st.sel, b.dataset.p, b.dataset.v);
+        });
+      } else {
+        api.setStyle(st.sel, b.dataset.p, b.dataset.v);
+      }
+      return;
+    }
     if (b.dataset.act === 'hide') { api.setStyle(st.sel, 'display', st.sel.style.display === 'none' ? '' : 'none'); return; }
     if (b.dataset.nav) {
       const n = b.dataset.nav;
@@ -6750,6 +8373,11 @@ function bootApexUI() {
       updateSvFromPointer(svDrag.el, svDrag.kind, e.clientX, e.clientY);
       return;
     }
+    if (panDrag) {
+      pan.style.left = Math.max(8, Math.min(innerWidth - 120, e.clientX - panDrag.x)) + 'px';
+      pan.style.top = Math.max(8, Math.min(innerHeight - 60, e.clientY - panDrag.y)) + 'px';
+      return;
+    }
     if (tdrag) {
       top.style.left = Math.max(0, Math.min(innerWidth - 80, e.clientX - tdrag.x)) + 'px';
       top.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - tdrag.y)) + 'px';
@@ -6806,6 +8434,7 @@ function bootApexUI() {
           const shVal = buildShadowStr();
           if (st.activeState === 'default') scrub.el.style.boxShadow = shVal;
           else api.setStyle(scrub.el, 'boxShadow', shVal, '', false);
+          api.syncMaskShadow(scrub.el, shVal);
         } else if (scrub.t.dataset.fx) {
           scrub.el.style[scrub.prop] = n ? `blur(${n}px)` : 'none';
         } else if (scrub.t.dataset.p) {
@@ -6844,8 +8473,19 @@ function bootApexUI() {
       const dy = e.clientY - drag.y;
       if (drag.k === 'resize') {
         drag.moved = true;
-        const w = Math.max(24, drag.w + (drag.c.includes('e') ? dx : -dx));
+        const rawW = Math.max(24, drag.w + (drag.c.includes('e') ? dx : -dx));
+        const par = drag.el.parentElement;
+        let maxW = document.documentElement.clientWidth - 16;
+        if (par && par !== document.body && par !== document.documentElement) {
+          const pr = par.getBoundingClientRect();
+          const pcs = getComputedStyle(par);
+          const padX = (parseFloat(pcs.paddingLeft) || 0) + (parseFloat(pcs.paddingRight) || 0);
+          maxW = Math.min(maxW, Math.max(drag.w, pr.width - padX));
+        }
+        const w = Math.min(rawW, maxW);
         const h = e.shiftKey || st.lock ? Math.round(w / drag.ratio) : Math.max(16, drag.h + (drag.c.includes('s') ? dy : -dy));
+        drag.el.style.boxSizing = 'border-box';
+        drag.el.style.maxWidth = '100%';
         drag.el.style.width = Math.round(w) + 'px'; drag.el.style.height = Math.round(h) + 'px';
         drag.finalW = Math.round(w) + 'px'; drag.finalH = Math.round(h) + 'px';
         syncOverlays();
@@ -6914,6 +8554,7 @@ function bootApexUI() {
       scrub = null;
     }
     tdrag = null;
+    panDrag = null;
 
     if (drag) {
       const d = drag;

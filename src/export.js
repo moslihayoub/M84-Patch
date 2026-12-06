@@ -25,6 +25,24 @@ export function generatePatchPrompt(st, freeNote = '', opts = {}) {
     out.push('## Global Instructions', note, '');
   }
 
+  if (st.simple && (st.simple.brandColor || st.simple.radius || st.simple.density || st.simple.font || st.simple.headingScale !== 100 || st.simple.bodyScale !== 100)) {
+    const s = st.simple;
+    const radMap = {
+      sharp: 'Sharp (Buttons 2px, Cards 4px, Media 2px)',
+      balanced: 'Balanced (Buttons 8px, Cards 14px, Media 10px)',
+      soft: 'Soft (Buttons 12px, Cards 20px, Media 14px)',
+      pill: 'Pill Harmony (Buttons 9999px pill, Cards 26px, Media 18px — never oval cards)'
+    };
+    out.push('## Global Visual Direction (Swift Mode)');
+    if (s.brandColor) out.push(`- Brand primary accent: \`${s.brandColor}\` (apply consistently to CTAs, focus rings, badges & links with WCAG contrast)`);
+    if (s.radius) out.push(`- Smart Optical Corner Radius: **${radMap[s.radius] || s.radius}**`);
+    if (s.density) out.push(`- Spacing & Density: **${s.density}** (scale section padding, card padding & grid gaps proportionally)`);
+    if (s.font) out.push(`- Global Font Family: \`${s.font}\``);
+    if (s.headingScale !== 100) out.push(`- Headings Scale (H1–H3): **${s.headingScale}%**`);
+    if (s.bodyScale !== 100) out.push(`- Body & Subtext Scale: **${s.bodyScale}%**`);
+    out.push('');
+  }
+
   if (st.designMdApplied) {
     out.push('## DESIGN.md Spec (Applied Live to :root)');
     const p = st.designMdApplied.parsed;
@@ -40,18 +58,38 @@ export function generatePatchPrompt(st, freeNote = '', opts = {}) {
   }
 
   if (st.styleDiffs.size) {
-    const lines = [];
+    const groups = { desktop: [], tablet: [], mobile: [] };
     st.styleDiffs.forEach((ps, el) => {
       const entries = Object.entries(ps);
       if (!entries.length) return;
       const bpos = st.borderPos?.get(el);
-      lines.push(`- \`${targetSel(st, el)}\`${bpos ? ` (border placement: ${bpos})` : ''}`);
+      const byVp = { desktop: [], tablet: [], mobile: [] };
       entries.forEach(([prop, diff]) => {
-        const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
-        lines.push(`  - ${cssProp}: ${sanitizeCssUrls(diff.b)} → ${sanitizeCssUrls(diff.a)}`);
+        const vp = diff.vp === 'mobile' || diff.vp === 'tablet' ? diff.vp : 'desktop';
+        byVp[vp].push([prop, diff]);
+      });
+      ['desktop', 'tablet', 'mobile'].forEach(vp => {
+        if (!byVp[vp].length) return;
+        groups[vp].push(`- \`${targetSel(st, el)}\`${bpos ? ` (border placement: ${bpos})` : ''}`);
+        byVp[vp].forEach(([prop, diff]) => {
+          const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+          const maskHint = prop === 'boxShadow' && st.masks?.has(el) ? ' /* masked: apply via wrapper filter: drop-shadow(...) */' : '';
+          groups[vp].push(`  - ${cssProp}: ${sanitizeCssUrls(diff.b)} → ${sanitizeCssUrls(diff.a)}${maskHint}`);
+        });
       });
     });
-    if (lines.length) out.push('## Styles', ...lines, '');
+    const hasResponsive = groups.tablet.length || groups.mobile.length;
+    if (groups.desktop.length || hasResponsive) {
+      out.push('## Styles');
+      if (hasResponsive) {
+        if (groups.desktop.length) out.push('### Desktop (Default)', ...groups.desktop);
+        if (groups.tablet.length) out.push('### Tablet (`@media (max-width: 768px)`)', ...groups.tablet);
+        if (groups.mobile.length) out.push('### Mobile (`@media (max-width: 480px)`)', ...groups.mobile);
+      } else {
+        out.push(...groups.desktop);
+      }
+      out.push('');
+    }
   }
 
   if (st.stateDiffs?.size) {

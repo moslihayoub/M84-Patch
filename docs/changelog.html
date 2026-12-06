@@ -204,10 +204,43 @@
   </section>
 
   <main class="container timeline">
+    <!-- v2.1 -->
+    <article class="release" id="v2-1">
+      <div class="rel-meta">
+        <span class="ver-badge latest">v2.1 · Latest</span>
+        <span class="rel-date">2026-12-06</span>
+      </div>
+      <div class="rel-body">
+        <h2 data-i18n="v33_title">Swift &amp; Master Studio v2.1 — Dual Modes, Smart Optical Radius, Breakpoints 12/8/4, Design Styles, Mask Shadows &amp; Style Presets (.json)</h2>
+        <p class="rel-lead" data-i18n="v33_lead">v2.1 introduces dual <strong>Swift</strong> (1-panel global styling) and <strong>Master</strong> (full Designer inspector) modes, Smart Optical Corner Radius, responsive Desktop/Tablet/Mobile breakpoints with auto-synced 12/8/4 Grid and breakpoint-scoped Patch export, 6 1-click Design Style presets with Google Fonts auto-loading, Mask Border+Shadow preservation, 2-column Inspector Grid View + live Search, Split Spacing bands, and reusable <code>.json</code> Style Presets.</p>
+
+        <div class="cl-steps">
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill blue" data-i18n="v33_s1_pill">01 · Split Spacing + Clean Live Highlight &amp; Dedicated Alignment</span>
+              <h3 data-i18n="v33_s1_t">Inspect Padding/Margin per side with zero px clutter, icon-prefixed inputs &amp; collapsible Effects</h3>
+              <p data-i18n="v33_s1_d">Split <code>Padding</code> and <code>Margin</code> into 4 scrubbable T/R/B/L fields that highlight the active side live on the canvas (soft pink for padding, blue for margin — no noisy pixel labels). Moved Flex/Grid controls into a dedicated <strong>Alignment</strong> panel, aligned the toolbar edits badge height, made Effects sub-accordions collapsible, and unified Drop Shadow with the draggable Floating Color Studio.</p>
+            </div>
+            <div class="cl-shot">
+              <img src="assets/social-linkedin-v33.jpg" alt="M84 Patch v3.3 Precision Studio overview with Split Spacing, Alignment, Design System Sync and Style Presets" loading="lazy" data-zoom>
+            </div>
+          </div>
+
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill green" data-i18n="v33_s2_pill">02 · Design System Visual Sync, Reusable Style Presets (.json) &amp; UI Patterns</span>
+              <h3 data-i18n="v33_s2_t">Preview edits across all matching components &amp; transfer your style across projects</h3>
+              <p data-i18n="v33_s2_d">Toggle <strong>Preview on all matching</strong> to see button or heading changes mirrored live across every sibling of the same component type while keeping your exported <code># Visual UI Patch</code> prompt concise. Export/Import <code>m84-style-preset.json</code> to reuse palettes, grid, theme, and <code>DESIGN.md</code> across projects, apply screenshot palettes live with Toast feedback, and drop in 8 new visual <strong>UI Patterns</strong> blocks.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
     <!-- v3.2.0 -->
     <article class="release" id="v3-2-0">
       <div class="rel-meta">
-        <span class="ver-badge latest">v3.2.0 · Latest</span>
+        <span class="ver-badge">v3.2.0</span>
         <span class="rel-date">2026-11-29</span>
       </div>
       <div class="rel-body">
@@ -348,7 +381,7 @@
 
   <footer>
     <div class="container foot-inner">
-      <span><strong class="ltr">M84 Patch</strong> v3.2.0 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
+      <span><strong class="ltr">M84 Patch</strong> v2.1 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
       <span data-i18n="ft_right">Created by <a href="https://moslih84.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#5cb8ff;font-weight:600">Moslih84</a> · <a href="./index.html" style="color:var(--text)">Home</a> · <a href="https://github.com/moslihayoub/M84-Patch" target="_blank" rel="noopener noreferrer" style="color:var(--text)">GitHub</a> · <a href="./demo.html" style="color:var(--text)">Live Playground</a></span>
     </div>
   </footer>
@@ -357,10 +390,18 @@
   <script>
     const DARIJA = {
       nav_back: '← <span class="nav-home-lbl">الرئيسية</span>',
-      nav_play: 'جرب v3.2',
+      nav_play: 'جرب v2.1',
       cl_eyebrow: 'سجل التحديثات · Changelog',
       cl_title: 'شنو الجديد فـ M84 Patch',
       cl_sub: 'كاع التحديثات، المميزات الجديدة، إصلاحات الأمان والصور الحقيقية لكل نسخة باش تبقى ديما عارف شنو تزاد فالأداة.',
+      v33_title: 'تحديث Swift & Master Studio v2.1 — وضعان Swift/Master، زوايا ذكية Smart Radius، Breakpoints 12/8/4، 6 ستيلات، شادو الماسك و Export/Import (.json)',
+      v33_lead: 'النسخة v2.1 كتجيب وضعان <strong>Swift</strong> (تعديل شامل فـ 10 ثواني بلا سيلكسيون) و <strong>Master</strong> (محطة الديزاينر الكاملة)، زوايا ذكية Smart Radius، Breakpoints 12/8/4 مع الدوران وتصدير الباتش حسب الشاشة، 6 ستيلات جاهزة مع تحميل Google Fonts أوتوماتيك، الحفاظ على الكونتور والشادو فوق الماسك، عرض Grid + بحث لايف، وتصدير/استيراد الستايل (.json).',
+      v33_s1_pill: '01 · Padding/Margin مفصلين، Alignment مستقلة و Effects مطوية',
+      v33_s1_t: 'تحكم دقيق فكل جهة بلا ما تعمر الصفحة بأرقام px + ستوديو Shadow عائم',
+      v33_s1_d: 'فرقنا <code>Padding</code> و <code>Margin</code> لـ 4 خانات (فوق، يمين، تحت، يسار) مع تظليل لايف نقي فوق العنصر، فصلنا <strong>Alignment</strong> فبانيل مستقلة، قدّينا ارتفاع زر التعديلات، طوينا كروت <strong>Effects</strong> فـ accordions، وربطنا لون الظل بستوديو الألوان العائم.',
+      v33_s2_pill: '02 · معاينة جماعية للـ Design System، Style Presets (.json) و UI Patterns',
+      v33_s2_t: 'شوف تعديل زر ولا عنوان لايف على كاع المشابهين ونقل الستايل لأي مشروع آخر',
+      v33_s2_d: 'فعّل <strong>Preview on all matching</strong> باش تشوف التغيير لايف على كاع الأزرار ولا العناوين المتشابهة بلا ما يتكرر فالبرومبت، صدّر واستورد ملفات <code>m84-style-preset.json</code> بين المشاريع، طبق ألوان الصور لايف بـ Toast فوري، وجرب 8 بلوكات جديدة ففئة <strong>UI Patterns</strong>.',
       v32_title: 'تحديث Designer Studio v3.2 — ستوديو ألوان عائم، 10 بلوكات و Loaders، شبكة 12/8/4، Dark Mode و WCAG 2.1 AA',
       v32_lead: 'النسخة v3.2 كتحول M84 Patch لمحطة تصميم كاملة وسط المتصفح : ستوديو ألوان وتدرجات عائم خارج البانيل بحال Figma، 10 فئات ديال Blocks مع Loaders متحركة و Navbar Floating Pill، شبكة 12/8/4 قابلة للجر، ستوديو Dark Mode (تخبي المعاينة وتخليه فالباتش)، ومدقق WCAG 2.1 AA ثابت الفوق مع Fix All.',
       v32_s1_pill: '01 · ستوديو الألوان والتدرجات العائم بحال Figma',

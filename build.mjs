@@ -148,11 +148,11 @@ function buildDemoHtml(scriptBlock) {
   <meta property="og:url" content="https://m84patch.vercel.app/demo">
   <meta property="og:title" content="M84 Patch — Interactive Visual Playground">
   <meta property="og:description" content="Live sandbox to test M84 Patch (Shadow DOM Visual UI Editor) and export clean # Visual UI Patch prompts for any AI tool.">
-  <meta property="og:image" content="https://m84patch.vercel.app/assets/linkedin-launch.jpg">
+  <meta property="og:image" content="https://m84patch.vercel.app/assets/social-linkedin-v33.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="M84 Patch — Interactive Visual Playground">
-  <meta name="twitter:description" content="Test M84 Patch live: :root tokens, clip-path masks, DOM reordering, and clean # Visual UI Patch export.">
-  <meta name="twitter:image" content="https://m84patch.vercel.app/assets/linkedin-launch.jpg">
+  <meta name="twitter:title" content="M84 Patch v2.1 — Interactive Visual Playground">
+  <meta name="twitter:description" content="Test M84 Patch v2.1 live: Swift & Master modes, Smart Radius, Breakpoints 12/8/4, Mask Shadows & clean # Visual UI Patch export.">
+  <meta name="twitter:image" content="https://m84patch.vercel.app/assets/social-linkedin-v33.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -187,6 +187,15 @@ function buildDemoHtml(scriptBlock) {
     .btn-primary:hover { background: #0284c7; transform: translateY(-1px); }
     .btn-ghost { background: transparent; border: 1px solid var(--border-soft); color: var(--brand-900); }
     .btn-ghost:hover { background: #f1f5f9; }
+    .hero .btn-ghost:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.65); transform: translateY(-1px); }
+    .burger-btn { display: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border-soft); background: var(--bg-surface); color: var(--text-main); align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .fullmenu { position: fixed; inset: 0; z-index: 9999; background: rgba(9,9,11,.97); backdrop-filter: blur(18px); color: #f4f4f5; display: none; flex-direction: column; padding: 20px 24px 32px; }
+    .fullmenu.open { display: flex; }
+    .fullmenu-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .fullmenu-close { width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; font-size: 20px; cursor: pointer; display: grid; place-items: center; }
+    .fullmenu-links { display: flex; flex-direction: column; gap: 14px; margin: 32px 0 auto; }
+    .fullmenu-links a { font-size: 26px; font-weight: 700; color: #f4f4f5; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .fullmenu-links a:hover { color: #38bdf8; }
     .hero { background: radial-gradient(circle at 20% 20%, #1e293b, var(--bg-dark) 70%); color: #fff; padding: 80px 0 92px; }
     .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
     .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(13,153,255,.15); color: #7dd3fc; font-size: 12px; font-weight: 600; margin-bottom: 18px; border: 1px solid rgba(13,153,255,.3); }
@@ -217,8 +226,26 @@ function buildDemoHtml(scriptBlock) {
     .checklist { list-style: none; padding: 0; margin: 16px 0 24px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--text-muted); }
     footer { border-top: 1px solid var(--border-soft); padding: 32px 0; color: var(--text-muted); font-size: 13px; }
     .foot-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    @media (max-width: 860px) { .hero-grid, .bento, .pricing { grid-template-columns: 1fr; } .hero h1 { font-size: 34px; } nav { display: none; } }
-    @media (max-width: 520px) { .container { padding: 0 16px; } .topbar-inner { gap: 10px; } .logo { font-size: 14px; } .btn { padding: 9px 13px; font-size: 13px; } }
+    @media (max-width: 860px) { .hero-grid, .bento, .pricing { grid-template-columns: 1fr; } .hero h1 { font-size: 34px; } nav { display: none; } .burger-btn { display: inline-flex; } }
+    @media (min-width: 861px) { html:not([data-ax-vp="mobile"]):not([data-ax-vp="tablet"]) .fullmenu { display: none !important; } }
+    @media (max-width: 520px) { .container { padding: 0 16px; } .topbar-inner { gap: 10px; height: 60px; } .logo { font-size: 14px; } .btn { padding: 9px 13px; font-size: 13px; } #demo-cta-top { display: none; } }
+    /* Responsive preview hooks for M84 Patch Breakpoints (Tablet & Mobile) */
+    html[data-ax-vp="tablet"] .hero-grid, html[data-ax-vp="tablet"] .bento, html[data-ax-vp="tablet"] .pricing { grid-template-columns: 1fr; }
+    html[data-ax-vp="tablet"] nav { display: none; }
+    html[data-ax-vp="tablet"] .burger-btn { display: inline-flex; }
+    html[data-ax-vp="mobile"] .container { padding: 0 16px; }
+    html[data-ax-vp="mobile"] .topbar-inner { height: 58px; gap: 10px; }
+    html[data-ax-vp="mobile"] .logo { font-size: 14px; }
+    html[data-ax-vp="mobile"] nav, html[data-ax-vp="mobile"] #demo-cta-top { display: none; }
+    html[data-ax-vp="mobile"] .burger-btn { display: inline-flex; }
+    html[data-ax-vp="mobile"] .hero { padding: 40px 0 48px; }
+    html[data-ax-vp="mobile"] .hero-grid, html[data-ax-vp="mobile"] .bento, html[data-ax-vp="mobile"] .pricing { grid-template-columns: 1fr; gap: 20px; }
+    html[data-ax-vp="mobile"] .hero h1 { font-size: 30px; line-height: 1.15; }
+    html[data-ax-vp="mobile"] .hero p { font-size: 15px; margin-bottom: 20px; }
+    html[data-ax-vp="mobile"] .hero-actions { flex-direction: column; }
+    html[data-ax-vp="mobile"] .hero-actions .btn { width: 100%; justify-content: center; }
+    html[data-ax-vp="mobile"] .section { padding: 40px 0; }
+    html[data-ax-vp="mobile"] .fullmenu { position: sticky; top: 0; height: 100%; min-height: 520px; }
     .m84-mobile-gate {
       position: fixed; inset: 0; z-index: 999999;
       background: #09090b; color: #f4f4f5;
@@ -301,8 +328,27 @@ function buildDemoHtml(scriptBlock) {
         <a href="../docs/index.html">Landing Page</a>
       </nav>
       <button class="btn btn-primary" id="demo-cta-top" onclick="window.__apexuiToggle && window.__apexuiToggle(true)">Open M84 Patch</button>
+      <button type="button" class="burger-btn" id="demo-burger" aria-label="Open menu" onclick="document.getElementById('demo-fullmenu').classList.add('open')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     </div>
   </header>
+
+  <div class="fullmenu" id="demo-fullmenu" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="fullmenu-head">
+      <span class="logo" style="color:#fff">
+        <span class="logo-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4l14 6.5-6 2.5-2.5 7z"/></svg></span>
+        <span>M84 Patch</span>
+      </span>
+      <button type="button" class="fullmenu-close" id="demo-fullmenu-close" aria-label="Close menu" onclick="document.getElementById('demo-fullmenu').classList.remove('open')">×</button>
+    </div>
+    <div class="fullmenu-links">
+      <a href="#features" onclick="document.getElementById('demo-fullmenu').classList.remove('open')">Components</a>
+      <a href="#pricing" onclick="document.getElementById('demo-fullmenu').classList.remove('open')">Cards &amp; Order</a>
+      <a href="../docs/index.html">Landing Page</a>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px" onclick="document.getElementById('demo-fullmenu').classList.remove('open');window.__apexuiToggle && window.__apexuiToggle(true)">Open M84 Patch</button>
+  </div>
 
   <section class="hero" id="demo-hero">
     <div class="container hero-grid">
