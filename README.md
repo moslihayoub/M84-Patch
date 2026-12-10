@@ -4,7 +4,7 @@
 >
 > **Live Site**: [m84patch.vercel.app](https://m84patch.vercel.app) · **Changelog**: [m84patch.vercel.app/changelog](https://m84patch.vercel.app/changelog) · **Live Playground**: [m84patch.vercel.app/demo](https://m84patch.vercel.app/demo) · **License**: MIT · **Created by**: [Moslih84](https://moslih84.vercel.app)
 
-![M84 Patch v3.2 Designer Studio](docs/assets/linkedin-v3-2-release.jpg)
+![M84 Patch v2.1 Swift & Master Studio](docs/assets/social-linkedin-v21.jpg)
 
 ---
 
@@ -26,7 +26,7 @@ Describing visual UI tweaks in plain text to an LLM (*"nudge this button up, add
 
 ---
 
-## Key Features (v3.2 — Designer Studio)
+## Key Features (v2.1 — Swift & Master Studio)
 
 | Category | Capabilities |
 | :--- | :--- |
@@ -41,11 +41,11 @@ Describing visual UI tweaks in plain text to an LLM (*"nudge this button up, add
 
 ## 4-Step Overview
 
-| 1. Open M84 Patch (`Alt+E`) | 2. Pick & inspect `:root` tokens |
+| 1. Swift Mode (`10s` global restyle) | 2. Master Mode (`Grid View` + `Search`) |
 | :---: | :---: |
-| ![Step 1](docs/assets/step-1-open.png) | ![Step 2](docs/assets/step-2-inspect.png) |
-| **3. `clip-path` Masks & Shapes (`S`)** | **4. Copy `# Visual UI Patch` to GPT / Claude / Antigravity** |
-| ![Step 3](docs/assets/step-3-mask.png) | ![Step 4](docs/assets/step-4-patch.png) |
+| ![Step 1](docs/assets/v21-step-1-swift.png) | ![Step 2](docs/assets/v21-step-2-master.png) |
+| **3. Mobile Breakpoints (`12/8/4`)** | **4. 1-Click Design Styles & Fonts** |
+| ![Step 3](docs/assets/v21-step-3-mobile.png) | ![Step 4](docs/assets/v21-step-4-styles.png) |
 
 ---
 

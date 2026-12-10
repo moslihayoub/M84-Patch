@@ -203,7 +203,18 @@ export function generatePatchPrompt(st, freeNote = '', opts = {}) {
   if (st.blockSwaps?.size) {
     out.push('## Structural Block Swaps (Keep Existing Real Content & Design System)');
     st.blockSwaps.forEach((b, el) => {
-      out.push(`- [${b.cat} → **${b.name}**] on \`${targetSel(st, el)}\`: restructure this section's layout architecture to **${b.name}** (${b.desc}) while strictly preserving all real copy, media, and existing \`:root\` design tokens.`);
+      if (b.isCustom && b.customSpec) {
+        const sp = b.customSpec;
+        const vis = sp.hasImage && sp.layout !== 'centered' ? `visual slot (${sp.imgShape}${sp.imgUrl ? `, src: ${sp.imgUrl}` : ''})` : 'no side visual';
+        const stack = (sp.blocks || []).map((blk, idx) => {
+          if (blk.type === 'ctas') return `${idx + 1}. CTAs (${blk.count || 1}): "${blk.primary || 'Primary'}"${(blk.count || 1) >= 2 ? ` + "${blk.secondary || 'Secondary'}"` : ''}`;
+          if (blk.type === 'image') return `${idx + 1}. Inline Image (${blk.shape || 'rounded'}${blk.text ? `, src: ${blk.text}` : ''})`;
+          return `${idx + 1}. ${blk.type.toUpperCase()}: "${blk.text || ''}"`;
+        }).join(' | ');
+        out.push(`- [Custom Section · **${sp.layout}** · ${vis}] on \`${targetSel(st, el)}\`: ${b.isInserted ? 'insert new section' : 'restructure section'} with ordered content stack [${stack}] using existing \`:root\` design tokens.`);
+      } else {
+        out.push(`- [${b.cat} → **${b.name}**] on \`${targetSel(st, el)}\`: restructure this section's layout architecture to **${b.name}** (${b.desc}) while strictly preserving all real copy, media, and existing \`:root\` design tokens.`);
+      }
     });
     out.push('');
   }
@@ -246,7 +257,7 @@ export function generatePatchPrompt(st, freeNote = '', opts = {}) {
   if (activeRefs.length) {
     out.push('## Style References');
     activeRefs.forEach((r, idx) => {
-      const imgTag = r.img ? ` [reference image #${++imgIdx}]` : '';
+      const imgTag = r.img ? ` [reference image: m84-ref-${++imgIdx}.png]` : '';
       const urlTag = r.url ? ` · Reference URL: ${r.url}` : '';
       const palTag = r.extractedColors?.length ? ` · Extracted palette: ${r.extractedColors.join(', ')}` : '';
       if (r.scope === 'section') {
@@ -262,11 +273,21 @@ export function generatePatchPrompt(st, freeNote = '', opts = {}) {
   if (activePins.length) {
     out.push('## Annotations (Element / Zone)');
     activePins.forEach((p, i) => {
-      const imgRefs = p.imgs.map(() => ` [attached image #${++imgIdx}]`).join('');
+      const imgRefs = p.imgs.map(() => ` [attached image: m84-note-${++imgIdx}.png]`).join('');
       const target = p.group ? `zone (${p.group.length} elements) \`${p.s}\`` : `\`${p.s}\``;
       out.push(`- #${i + 1} on ${target}: ${p.n}${imgRefs}`);
     });
     out.push('');
+  }
+
+  const prevPages = Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body);
+  if (prevPages.length) {
+    out.push('## Previous Pages in This Session');
+    prevPages.forEach(([path, entry]) => {
+      out.push(`### Page: \`${path}\` (${entry.count || 1} edit${(entry.count || 1) > 1 ? 's' : ''})`);
+      out.push(entry.body);
+      out.push('');
+    });
   }
 
   return out.join('\n').trim();

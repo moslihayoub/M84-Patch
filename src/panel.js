@@ -30,6 +30,7 @@ const SECTION_ICONS = {
   Alignment: LUCIDE.alignCenter,
   Typography: LUCIDE.type,
   'Fill & Border': LUCIDE.palette,
+  Media: LUCIDE.image,
   'Shapes & Masks': LUCIDE.shapes,
   Effects: LUCIDE.sparkles,
   'Motion & Code': LUCIDE.activity,
@@ -390,10 +391,158 @@ function renderColorGroup(api, prop, label) {
   </div>`;
 }
 
+function renderCsMiniPreview(cs) {
+  const blocksHtml = (cs.blocks || []).map(b => {
+    if (b.type === 'eyebrow') return `<div style="font-size:8.5px;font-weight:700;letter-spacing:.08em;color:#38bdf8;text-transform:uppercase">${esc(b.text || 'TAG')}</div>`;
+    if (b.type === 'heading') return `<div style="font-size:14px;font-weight:800;line-height:1.15;color:#f4f4f5">${esc(b.text || 'Heading')}</div>`;
+    if (b.type === 'body') return `<div style="font-size:10px;line-height:1.4;color:#a1a1aa">${esc((b.text || '').slice(0, 90))}${(b.text || '').length > 90 ? '…' : ''}</div>`;
+    if (b.type === 'image') return `<div class="ax-cs-pvis ${esc(b.shape || 'rounded')}" style="min-height:46px;${b.shape === 'circle' ? 'width:46px;height:46px' : ''}">IMG</div>`;
+    if (b.type === 'ctas') {
+      const c1 = `<span style="background:#0d99ff;color:#fff;padding:4px 9px;border-radius:6px;font-size:9.5px;font-weight:700">${esc(b.primary || 'Primary')}</span>`;
+      const c2 = (b.count || 1) >= 2 ? `<span style="border:1px solid #3f3f46;color:#e4e4e7;padding:4px 9px;border-radius:6px;font-size:9.5px;font-weight:600">${esc(b.secondary || 'Secondary')}</span>` : '';
+      return `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px${cs.layout === 'centered' ? ';justify-content:center' : ''}">${c1}${c2}</div>`;
+    }
+    return '';
+  }).join('');
+  const textCol = `<div style="display:flex;flex-direction:column;gap:5px;min-width:0;${cs.layout === 'centered' ? 'align-items:center;text-align:center' : ''}">${blocksHtml || '<span style="color:#71717a;font-size:10px">Empty stack</span>'}</div>`;
+  if (!cs.hasImage || cs.layout === 'centered') return `<div class="ax-cs-preview">${textCol}</div>`;
+  const visCol = `<div class="ax-cs-pvis ${esc(cs.imgShape || 'rounded')}">${esc((cs.imgShape || 'rounded').toUpperCase())}</div>`;
+  if (cs.layout === 'stack-top') return `<div class="ax-cs-preview"><div class="ax-cs-pgrid">${visCol}${textCol}</div></div>`;
+  if (cs.layout === 'split-left') return `<div class="ax-cs-preview"><div class="ax-cs-pgrid split-left">${visCol}${textCol}</div></div>`;
+  return `<div class="ax-cs-preview"><div class="ax-cs-pgrid split">${textCol}${visCol}</div></div>`;
+}
+
+export function renderCustomBuilderFloat(el, st) {
+  el.classList.toggle('show', !!(st.on && st.customSection?.csFloat));
+  if (!st.on || !st.customSection?.csFloat) return;
+  const sel = st.sel && document.contains(st.sel) ? st.sel : null;
+  const bodyHtml = renderCustomSectionBuilder(st, sel, true);
+  el.innerHTML = `
+    <div class="ax-cs-float-hd" data-cs-fdrag>
+      <strong style="font-size:12px;display:inline-flex;align-items:center;gap:6px">${icon(LUCIDE.blocks)}Custom Section Studio</strong>
+      <button type="button" class="ax-b ic" style="padding:3px" data-cs-fclose>${icon(LUCIDE.x)}</button>
+    </div>
+    <div class="ax-cs-float-body">
+      <div style="min-width:0;display:flex;flex-direction:column;gap:8px">${bodyHtml}</div>
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+        <div class="ax-row"><span style="font-size:11px;font-weight:700;color:#a1a1aa">LIVE MINIATURE PREVIEW</span><span style="font-size:10px;color:#7dd3fc">${esc(st.customSection.layout)}</span></div>
+        ${renderCsMiniPreview(st.customSection)}
+        <button type="button" class="ax-b pri ax-wide" data-cs-apply ${sel ? '' : 'disabled'}>
+          ${icon(LUCIDE.blocks)}${st.blockMode === 'insert' ? 'Insert Custom Section Below' : 'Apply Custom Section'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderCustomSectionBuilder(st, sel, inFloat = false) {
+  const cs = st.customSection;
+  const layouts = [
+    { id: 'split-right', label: 'Text · Img Right', svg: '<rect x="4" y="6" width="18" height="3" rx="1" fill="currentColor"/><rect x="4" y="11" width="14" height="2" rx="1" fill="currentColor" opacity=".45"/><rect x="4" y="16" width="10" height="4" rx="2" fill="#0d99ff"/><circle cx="35" cy="12" r="8" fill="#0d99ff" opacity=".32" stroke="#0d99ff" stroke-width="1.2"/>' },
+    { id: 'split-left', label: 'Img Left · Text', svg: '<circle cx="13" cy="12" r="8" fill="#0d99ff" opacity=".32" stroke="#0d99ff" stroke-width="1.2"/><rect x="26" y="6" width="18" height="3" rx="1" fill="currentColor"/><rect x="26" y="11" width="14" height="2" rx="1" fill="currentColor" opacity=".45"/><rect x="26" y="16" width="10" height="4" rx="2" fill="#0d99ff"/>' },
+    { id: 'stack-top', label: 'Img Top · Stack', svg: '<rect x="12" y="2" width="24" height="9" rx="3" fill="#0d99ff" opacity=".32" stroke="#0d99ff" stroke-width="1.2"/><rect x="10" y="13" width="28" height="3" rx="1" fill="currentColor"/><rect x="14" y="18" width="20" height="3" rx="1.5" fill="#0d99ff"/>' },
+    { id: 'centered', label: 'Text Centered', svg: '<rect x="12" y="5" width="24" height="3" rx="1" fill="currentColor"/><rect x="8" y="10" width="32" height="2" rx="1" fill="currentColor" opacity=".45"/><rect x="16" y="15" width="16" height="4" rx="2" fill="#0d99ff"/>' }
+  ];
+  const shapes = [['rounded', 'Rounded'], ['circle', 'Circle'], ['square', 'Square'], ['pill', 'Pill']];
+  const curLay = layouts.find(l => l.id === cs.layout)?.label || cs.layout;
+  const laySummary = cs.layout === 'centered' || !cs.hasImage ? curLay : `${curLay} · ${cs.imgShape}`;
+  const gripSvg = '<svg class="ax-ic" viewBox="0 0 16 16" fill="currentColor" width="12" height="12"><circle cx="5.5" cy="3.5" r="1.2"/><circle cx="10.5" cy="3.5" r="1.2"/><circle cx="5.5" cy="8" r="1.2"/><circle cx="10.5" cy="8" r="1.2"/><circle cx="5.5" cy="12.5" r="1.2"/><circle cx="10.5" cy="12.5" r="1.2"/></svg>';
+  const tagName = b => ({ eyebrow: 'TAG', heading: 'TITLE', body: 'TEXT', image: 'IMG', ctas: `CTA×${b.count || 1}` }[b.type] || b.type);
+  const previewText = b => {
+    if (b.type === 'ctas') return (b.count || 1) >= 2 ? `${b.primary || 'Primary'} + ${b.secondary || 'Secondary'}` : (b.primary || 'Primary CTA');
+    if (b.type === 'image') return `${b.shape || 'rounded'}${b.text ? ' · ' + b.text : ' placeholder'}`;
+    return b.text || '(empty)';
+  };
+  const tiles = [
+    { tp: 'heading', lbl: 'Title', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="4" y="4" width="28" height="4" rx="1.5" fill="#e4e4e7"/><rect x="4" y="11" width="18" height="2.5" rx="1" fill="#71717a"/></svg>' },
+    { tp: 'body', lbl: 'Text', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="4" y="3" width="32" height="2.5" rx="1" fill="#a1a1aa"/><rect x="4" y="8" width="28" height="2.5" rx="1" fill="#a1a1aa"/><rect x="4" y="13" width="20" height="2.5" rx="1" fill="#71717a"/></svg>' },
+    { tp: 'image', lbl: 'Image', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="6" y="2" width="28" height="16" rx="4" fill="rgba(13,153,255,.2)" stroke="#0d99ff" stroke-width="1.2"/><circle cx="14" cy="8" r="2.2" fill="#7dd3fc"/><path d="M10 15l6-5 5 4 4-3 5 4" stroke="#7dd3fc" stroke-width="1.2" stroke-linecap="round"/></svg>' },
+    { tp: 'ctas', lbl: 'CTA', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="3" y="5" width="16" height="9" rx="4.5" fill="#0d99ff"/><rect x="21" y="5" width="16" height="9" rx="4.5" stroke="#71717a" stroke-width="1.2"/></svg>' }
+  ];
+
+  return `
+    <div class="ax-cs-wrap" style="${inFloat ? 'padding:0' : ''}">
+      ${!inFloat ? `<button type="button" class="ax-cs-float-btn" data-cs-float>${icon(LUCIDE.maximize)}Open Floating Studio ⤢</button>` : ''}
+      <div class="ax-cs-acc">
+        <button type="button" class="ax-cs-acchd" data-cs-acc-lay>
+          <span>1. Layout &amp; Visual</span>
+          <em>${esc(laySummary)}</em>
+          ${icon(cs.openLayout ? LUCIDE.chevDown : LUCIDE.chevRight)}
+        </button>
+        ${cs.openLayout ? `
+        <div class="ax-cs-accbody">
+          <div class="ax-bgrid" style="padding:0">
+            ${layouts.map(l => `<button type="button" class="ax-bcard${cs.layout === l.id ? ' act' : ''}" data-cs-lay="${l.id}" style="padding:6px">
+              <svg class="ax-bsvg" viewBox="0 0 48 24" fill="none" style="height:36px">${l.svg}</svg>
+              <strong>${l.label}</strong>
+            </button>`).join('')}
+          </div>
+          ${cs.layout !== 'centered' ? `
+          ${toggleSwitch('Visual / Image Slot', 'data-cs-img-tog', cs.hasImage, 'Adds an image/visual column in the chosen shape.')}
+          ${cs.hasImage ? `
+          <div class="ax-seg-sm">${shapes.map(([v, lbl]) => `<button type="button" class="ax-b${cs.imgShape === v ? ' act' : ''}" data-cs-shape="${v}">${lbl}</button>`).join('')}</div>
+          <input class="ax-i" type="text" placeholder="Image URL (optional)" value="${esc(cs.imgUrl || '')}" data-cs-imgurl>
+          ` : ''}` : ''}
+        </div>` : ''}
+      </div>
+
+      <div class="ax-f">
+        <div class="ax-row"><span>2. Content Blocks (${cs.blocks.length})</span><span style="font-size:10px;color:#71717a">Drag ⠿ · Click to edit</span></div>
+        <div class="ax-cs-stack" data-cs-stack>
+          ${cs.blocks.map((b, i) => {
+            const isOpen = cs.openBlockId === b.id;
+            return `
+            <div class="ax-cs-item${isOpen ? ' open' : ''}" data-cs-idx="${i}" data-cs-id="${esc(b.id)}">
+              <div class="ax-cs-hd" data-cs-tog="${esc(b.id)}">
+                <span class="ax-cs-drag" data-cs-drag="${i}" title="Drag to reorder">${gripSvg}</span>
+                <span class="ax-cs-tag">${esc(tagName(b))}</span>
+                <span class="ax-cs-prev">${esc(previewText(b))}</span>
+                <button type="button" class="ax-eddel" data-cs-rm="${i}" title="Remove block" style="width:18px;height:18px">${icon(LUCIDE.x)}</button>
+              </div>
+              ${isOpen ? `<div class="ax-cs-body">
+                ${b.type === 'ctas' ? `
+                  <div class="ax-seg-sm">
+                    <button type="button" class="ax-b${(b.count || 1) === 1 ? ' act' : ''}" data-cs-ctacnt="${i}:1">1 CTA</button>
+                    <button type="button" class="ax-b${(b.count || 1) >= 2 ? ' act' : ''}" data-cs-ctacnt="${i}:2">2 CTAs</button>
+                  </div>
+                  <div class="ax-g">
+                    <input class="ax-i" type="text" placeholder="Primary CTA" value="${esc(b.primary || '')}" data-cs-txt="${i}">
+                    ${(b.count || 1) >= 2 ? `<input class="ax-i" type="text" placeholder="Secondary CTA" value="${esc(b.secondary || '')}" data-cs-txt2="${i}">` : ''}
+                  </div>
+                ` : b.type === 'image' ? `
+                  <div class="ax-seg-sm">
+                    ${[['rounded', 'Rounded'], ['circle', 'Circle'], ['pill', 'Pill']].map(([v, l]) => `<button type="button" class="ax-b${(b.shape || 'rounded') === v ? ' act' : ''}" data-cs-blkshape="${i}:${v}">${l}</button>`).join('')}
+                  </div>
+                  <input class="ax-i" type="text" placeholder="Image URL (optional)" value="${esc(b.text || '')}" data-cs-txt="${i}">
+                ` : b.type === 'body' ? `
+                  <textarea class="ax-i" rows="2" placeholder="Content text..." data-cs-txt="${i}">${esc(b.text || '')}</textarea>
+                ` : `
+                  <input class="ax-i" type="text" placeholder="${b.type === 'eyebrow' ? 'Badge / Eyebrow' : 'Heading title'}" value="${esc(b.text || '')}" data-cs-txt="${i}">
+                `}
+              </div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="ax-cs-addbar">
+        ${tiles.map(t => `<button type="button" class="ax-cs-tile" data-cs-add="${t.tp}">${t.svg}<span>+ ${t.lbl}</span></button>`).join('')}
+      </div>
+
+      ${!inFloat ? `
+      ${renderCsMiniPreview(cs)}
+      <button type="button" class="ax-b pri ax-wide" data-cs-apply ${sel ? '' : 'disabled'}>
+        ${icon(LUCIDE.blocks)}${st.blockMode === 'insert' ? 'Insert Custom Section Below' : 'Apply Custom Section'}
+      </button>` : ''}
+    </div>
+  `;
+}
+
 function renderBlocksView(st) {
   const sel = st.sel && document.contains(st.sel) ? st.sel : null;
   const curSwap = sel ? st.blockSwaps.get(sel) : null;
   const tpls = BLOCK_TEMPLATES.filter(t => t.cat === st.blockCat);
+  const isBuilder = st.blockTab === 'builder';
 
   return `
     <div class="ax-s" style="padding-bottom:6px">
@@ -403,10 +552,16 @@ function renderBlocksView(st) {
           ${curSwap ? `<span class="ax-badge real">${esc(curSwap.name)}</span>` : ''}
         </div>
         <div style="margin-top:8px">${toggleSwitch('Insert as new section below', 'data-bmode-tog', st.blockMode === 'insert', 'OFF: replaces the selected section. ON: inserts a brand-new section directly below inheriting your page Design System.')}</div>
-        ${st.blockMode === 'replace' ? `<div style="margin-top:6px">${toggleSwitch('Keep my existing content', 'data-bkeep', st.blockKeepContent, 'ON: rearranges your real text & images. OFF: replaces with clean pattern content styled to your page Design System.')}</div>` : ''}
+        <div style="margin-top:6px">${toggleSwitch('Move / Drag inside & between blocks (M)', 'data-reparent-tog', st.dragReparent, 'ON (default): drag any element to reorder inside its block or move into another block.')}</div>
+        ${st.blockMode === 'replace' && !isBuilder ? `<div style="margin-top:6px">${toggleSwitch('Keep my existing content', 'data-bkeep', st.blockKeepContent, 'ON: rearranges your real text & images. OFF: replaces with clean pattern content styled to your page Design System.')}</div>` : ''}
         ${curSwap ? `<button type="button" class="ax-b danger ax-wide" style="padding:5px 8px;font-size:11px" data-block-clear>${icon(LUCIDE.trash)}Reset Block Layout</button>` : ''}
       </div>
+      <div class="ax-seg" style="margin-top:8px">
+        <button type="button" class="ax-b${!isBuilder ? ' act' : ''}" data-btab="templates">Templates</button>
+        <button type="button" class="ax-b${isBuilder ? ' act' : ''}" data-btab="builder">Custom Builder</button>
+      </div>
     </div>
+    ${isBuilder ? renderCustomSectionBuilder(st, sel) : `
     <div class="ax-bcats" style="padding:8px 10px 4px">
       ${renderDropdown(st.openDropdown, 'blockCat', st.blockCat, BLOCK_CATEGORIES.map(c => ({ value: c, label: `${c} (${BLOCK_TEMPLATES.filter(t => t.cat === c).length})`, icon: LUCIDE.blocks })))}
     </div>
@@ -420,7 +575,7 @@ function renderBlocksView(st) {
           </button>`
         )
         .join('')}
-    </div>
+    </div>`}
   `;
 }
 
@@ -588,6 +743,7 @@ const SECTION_KEYWORDS = {
   Alignment: 'alignment align flex horizontal vertical left center right top bottom stretch space',
   Typography: 'typography font family google fonts size weight line height tracking letter spacing text color',
   'Fill & Border': 'fill background color gradient radial linear image video border radius pill stroke outline',
+  Media: 'media crop cut trim image video inset clip-path object-fit cover contain',
   'Shapes & Masks': 'shapes masks clip-path arc diagonal wave blob circle hexagon diamond bevel pen polygon roundness',
   Effects: 'effects drop shadow blur backdrop glass noise grain opacity',
   'Motion & Code': 'motion animation hover fade spring slide float parallax custom css code',
@@ -737,7 +893,6 @@ export function renderPanel(pan, api) {
       <button type="button" class="${!isSimple ? 'act' : ''}" data-uimode="pro" data-tip="Master Mode — Full Designer inspector with element-level CSS, Blocks, Layers & Masks">${icon(LUCIDE.palette)}Master</button>
     </div>
     <div style="display:flex;align-items:center;gap:3px;flex:none">
-      <button type="button" class="ax-b ax-hide-btn${st.hideOutline ? ' act' : ''}" data-act="toggle-outline" data-tip="${st.hideOutline ? 'Show blue selection outline on page (H)' : 'Hide blue selection outline on page (H)'}">${icon(st.hideOutline ? LUCIDE.eyeOff : LUCIDE.eye)}<span>${st.hideOutline ? 'Show' : 'Hide'}</span></button>
       <button type="button" class="ax-b ic" data-act="hidepan" data-tip="Close inspector panel">${icon(LUCIDE.x)}</button>
     </div>
   </div>`;
@@ -996,6 +1151,24 @@ export function renderPanel(pan, api) {
     </div>`;
   };
 
+  const mediaHtml = `
+    <div class="ax-hint" style="margin-bottom:6px">Crop / trim edges of any <code>&lt;img&gt;</code>, <code>&lt;video&gt;</code>, or box via <code>clip-path: inset()</code>.</div>
+    ${(() => {
+      const im = (cs.clipPath || '').match(/inset\(([\d.]+)%\s+([\d.]+)%\s+([\d.]+)%\s+([\d.]+)%/);
+      const ct = im ? Math.round(+im[1]) : 0, cr = im ? Math.round(+im[2]) : 0, cb = im ? Math.round(+im[3]) : 0, cl = im ? Math.round(+im[4]) : 0;
+      const row = (lbl, k, v) => `<label class="ax-f"><div class="ax-row"><span>${lbl}</span><span style="color:#7dd3fc">${v}%</span></div><input class="ax-i" type="range" min="0" max="45" value="${v}" data-crop="${k}"></label>`;
+      return `<div class="ax-g" style="gap:6px">${row('Top', 't', ct)}${row('Right', 'r', cr)}${row('Bottom', 'b', cb)}${row('Left', 'l', cl)}</div>` +
+        (im ? `<button type="button" class="ax-b danger ax-wide" style="margin-top:8px;padding:5px 8px;font-size:11px" data-crop-reset>${icon(LUCIDE.trash)}Reset Crop</button>` : '');
+    })()}
+    ${/^(IMG|VIDEO)$/.test(sel.tagName) ? `
+    <div class="ax-f" style="margin-top:8px">
+      <span>Object Fit</span>
+      <div class="ax-seg-sm">
+        ${[['cover', 'Cover'], ['contain', 'Contain'], ['fill', 'Fill']].map(([v, l]) => `<button type="button" class="ax-b${cs.objectFit === v ? ' act' : ''}" data-p="objectFit" data-v="${v}">${l}</button>`).join('')}
+      </div>
+    </div>` : ''}
+  `;
+
   const isPenActive = st.mode === 'pen';
   const shapesHtml = `
     ${favItems.length ? `<div class="ax-row"><span class="ax-f">Favorites (${favItems.length}/5)</span></div><div class="ax-mgrid">${favItems.map(maskBtnHtml).join('')}</div>` : ''}
@@ -1089,6 +1262,16 @@ export function renderPanel(pan, api) {
     ${bl ? fxCard('Layer Blur', 'bl', `${bl}px`, `<label class="ax-f">Blur (px)<div class="ax-iw"><span class="ax-iw-ic">◎</span><input class="ax-i ax-scrub" data-fx="filter" type="number" min="0" value="${bl}"></div></label>`) : ''}
     ${bb ? fxCard('Backdrop Blur', 'bb', `${bb}px`, `<label class="ax-f">Blur (px)<div class="ax-iw"><span class="ax-iw-ic">◎</span><input class="ax-i ax-scrub" data-fx="backdropFilter" type="number" min="0" value="${bb}"></div></label>`) : ''}
     ${nz ? fxCard('SVG Noise', 'nz', 'Active', '<span style="color:#a1a1aa;font-size:11px">Subtle SVG grain overlay active on this element.</span>') : ''}
+    <div class="ax-refbox" style="margin-top:8px">
+      <div class="ax-row">
+        <strong style="font-size:11.5px;color:#f4f4f5">Edge Fade (Transparent)</strong>
+        ${sel.style.maskImage ? `<button type="button" class="ax-b danger" style="padding:2px 6px;font-size:10px" data-efade="none">Reset</button>` : ''}
+      </div>
+      <div class="ax-seg-sm" style="margin-top:6px;flex-wrap:wrap">
+        ${[['bottom', 'Bottom'], ['top', 'Top'], ['tb', 'Top+Bot'], ['lr', 'L+R'], ['rad', 'Vignette']].map(([k, lbl]) => `<button type="button" class="ax-b${sel.dataset.m84Fade === k ? ' act' : ''}" data-efade="${k}">${lbl}</button>`).join('')}
+      </div>
+      ${sel.dataset.m84Fade ? `<div class="ax-f" style="margin-top:6px"><div class="ax-row"><span>Fade Edge Size</span><span style="color:#7dd3fc">${sel.dataset.m84FadePct || 25}%</span></div><input class="ax-i" type="range" min="10" max="50" value="${sel.dataset.m84FadePct || 25}" data-efade-pct></div>` : ''}
+    </div>
   `;
 
   // Motion & Code (Category Filters + Target Library CSS/GSAP/Framer + 1-click Custom CSS Examples!)
@@ -1244,6 +1427,7 @@ export function renderPanel(pan, api) {
         <button type="button" class="${st.activeState === 'focus' ? 'act' : ''}" data-setstate="focus">:focus</button>
       </div>
       <div style="margin-top:8px">${toggleSwitch('Preview on all matching', 'data-sync-same', st.syncSameType, 'Visually mirrors your edits across all matching buttons/headings on the page without repeating them in the AI Patch prompt.')}</div>
+      <div style="margin-top:6px">${toggleSwitch('Move / Drag inside & between blocks (M)', 'data-reparent-tog', st.dragReparent, 'ON (default): drag any element to reorder inside its block or move into another block.')}</div>
       ${stateHint}
       <div class="ax-nav" style="margin-top:8px">
         <button type="button" class="ax-b" data-nav="up" data-tip="Select parent">↑ Parent</button>
@@ -1268,6 +1452,7 @@ export function renderPanel(pan, api) {
         ['Alignment', alignHtml],
         ['Typography', typoHtml],
         ['Fill & Border', fillHtml],
+        ['Media', mediaHtml],
         ['Shapes & Masks', shapesHtml],
         ['Effects', effectsHtml],
         ['Motion & Code', motionCodeHtml],

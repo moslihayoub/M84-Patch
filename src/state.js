@@ -37,6 +37,18 @@ export function createState() {
     }
   } catch (_) {}
 
+  let savedPages = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem('m84-patch-session-pages') || '{}');
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      Object.entries(raw).slice(0, 10).forEach(([k, v]) => {
+        if (typeof k === 'string' && v && typeof v.body === 'string') {
+          savedPages[k.slice(0, 160)] = { count: Math.max(1, parseInt(v.count, 10) || 1), body: v.body.slice(0, 12000) };
+        }
+      });
+    }
+  } catch (_) {}
+
   const customShapes = [];
   try {
     const saved = JSON.parse(localStorage.getItem('m84-patch-shapes') || '[]');
@@ -117,14 +129,31 @@ export function createState() {
     designFilter: '',
     activeGridSec: null,
     blockCat: 'Hero',
+    blockTab: 'templates', // templates | builder
     blockMode: 'replace', // replace | insert
     blockKeepContent: true,
+    customSection: {
+      layout: 'split-right', // split-right | split-left | stack-top | centered
+      hasImage: true,
+      imgShape: 'circle', // rounded | circle | square | pill
+      imgUrl: '',
+      openLayout: true,
+      openBlockId: null,
+      csFloat: false,
+      blocks: [
+        { id: 'cs1', type: 'eyebrow', text: 'FEATURED' },
+        { id: 'cs2', type: 'heading', text: 'Build sections visually' },
+        { id: 'cs3', type: 'body', text: 'Compose titles, paragraphs, imagery, and CTAs in any order while keeping your Design System consistent.' },
+        { id: 'cs4', type: 'ctas', count: 2, primary: 'Get Started', secondary: 'Learn More' }
+      ]
+    },
+    selectedEdits: new Set(),
     viewport: { mode: 'desktop', landscape: false }, // desktop | tablet | mobile
     libView: 'grid', // grid | list
     layerFilter: '',
     collapsedLayers: new WeakSet(),
     activeState: 'default', // default | hover | focus
-    shut: new Set(['Selected Element', 'Alignment', 'Effects', 'Motion & Code', 'Style Reference', 'Accessibility (WCAG)', 'Layout Grid', 'Theme (Light / Dark)', 'Design Styles', 'Layer']),
+    shut: new Set(['Selected Element', 'Alignment', 'Media', 'Effects', 'Motion & Code', 'Style Reference', 'Accessibility (WCAG)', 'Layout Grid', 'Theme (Light / Dark)', 'Design Styles', 'Layer']),
     fxOpen: new Set(['sh']),
     syncSameType: false,
     spacingHighlight: null, // { prop, side } for clean live padding/margin bands (PJ 1 & PJ 8)
@@ -156,6 +185,10 @@ export function createState() {
     gradMeta: new WeakMap(),
     exportPreset: 'auto',
 
+    freezeSiteFx: true,
+    dragReparent: true,
+    pageKey: (typeof location !== 'undefined' ? location.pathname + location.search : '/') || '/',
+    savedPages,
     penPoints: [],
     penTarget: null,
     penCursor: null,
@@ -294,6 +327,13 @@ export function createState() {
   const syncLiveCss = () => {
     syncStatePreviewAttr();
     const chunks = [];
+
+    // -1. Neutralize site custom cursors & distracting animations while editing
+    if (st.on && !st.preview && st.freezeSiteFx) {
+      chunks.push('html, body, body *:not(#apexui-host):not(#apexui-host *) { cursor: default !important; }');
+      chunks.push('body *:not(#apexui-host):not(#apexui-host *) { animation-play-state: paused !important; }');
+      chunks.push('body [class*="cursor"]:not(#apexui-host):not(#apexui-host *), body [id*="cursor"]:not(#apexui-host):not(#apexui-host *) { pointer-events: none !important; opacity: 0 !important; }');
+    }
 
     // 0. Mirror EXISTING stylesheet :hover / :focus rules live when inspecting a state (PJ 6!)
     if (st.on && st.sel && st.activeState !== 'default' && document.contains(st.sel)) {
@@ -1042,13 +1082,61 @@ export function createState() {
       const md = lines.join('\n');
       st.refDraft.designMd = md;
       const applied = applyDesignMdLive(md);
-      return { ok: true, corsBlocked: false, md, count: applied?.appliedCount || 0 };
+      const syncCustomSectionLive = el => {
+    if (!el || !st.blockSwaps.get(el)?.isCustom) return false;
+    const prevMode = st.blockMode;
+    st.blockMode = 'replace';
+    applyCustomSection(el);
+    st.blockMode = prevMode;
+    return true;
+  };
+
+  const saveCurrentPagePatch = body => {
+    const localCount = countChanges() - Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body).reduce((a, [, v]) => a + (v.count || 1), 0);
+    if (localCount > 0 && body && body.trim()) {
+      st.savedPages[st.pageKey] = { count: localCount, body: body.slice(0, 12000) };
+    } else {
+      delete st.savedPages[st.pageKey];
+    }
+    try { localStorage.setItem('m84-patch-session-pages', JSON.stringify(st.savedPages)); } catch (_) {}
+  };
+
+  const clearSavedPages = () => {
+    st.savedPages = {};
+    try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
+  };
+
+  return { ok: true, corsBlocked: false, md, count: applied?.appliedCount || 0 };
     } catch (_) {
       const md = `# Design System — ${host}\nSource URL: ${url}\n# (Browser CORS prevented direct CSS read — your AI coder will clone tokens from this URL when you paste the Patch, or paste CSS/hex tokens below)`;
       st.refDraft.designMd = md;
       st.designMdApplied = { raw: md, parsed: { vars: [], hexes: [], semantic: {}, font: '', radius: '' }, appliedCount: 1 };
       st.onChange();
-      return { ok: true, corsBlocked: true, md, count: 1 };
+      const syncCustomSectionLive = el => {
+    if (!el || !st.blockSwaps.get(el)?.isCustom) return false;
+    const prevMode = st.blockMode;
+    st.blockMode = 'replace';
+    applyCustomSection(el);
+    st.blockMode = prevMode;
+    return true;
+  };
+
+  const saveCurrentPagePatch = body => {
+    const localCount = countChanges() - Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body).reduce((a, [, v]) => a + (v.count || 1), 0);
+    if (localCount > 0 && body && body.trim()) {
+      st.savedPages[st.pageKey] = { count: localCount, body: body.slice(0, 12000) };
+    } else {
+      delete st.savedPages[st.pageKey];
+    }
+    try { localStorage.setItem('m84-patch-session-pages', JSON.stringify(st.savedPages)); } catch (_) {}
+  };
+
+  const clearSavedPages = () => {
+    st.savedPages = {};
+    try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
+  };
+
+  return { ok: true, corsBlocked: true, md, count: 1 };
     }
   };
 
@@ -1129,7 +1217,31 @@ export function createState() {
       }
     }
     st.onChange();
-    return { ok: true, applied, summary: `${applied} items` };
+    const syncCustomSectionLive = el => {
+    if (!el || !st.blockSwaps.get(el)?.isCustom) return false;
+    const prevMode = st.blockMode;
+    st.blockMode = 'replace';
+    applyCustomSection(el);
+    st.blockMode = prevMode;
+    return true;
+  };
+
+  const saveCurrentPagePatch = body => {
+    const localCount = countChanges() - Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body).reduce((a, [, v]) => a + (v.count || 1), 0);
+    if (localCount > 0 && body && body.trim()) {
+      st.savedPages[st.pageKey] = { count: localCount, body: body.slice(0, 12000) };
+    } else {
+      delete st.savedPages[st.pageKey];
+    }
+    try { localStorage.setItem('m84-patch-session-pages', JSON.stringify(st.savedPages)); } catch (_) {}
+  };
+
+  const clearSavedPages = () => {
+    st.savedPages = {};
+    try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
+  };
+
+  return { ok: true, applied, summary: `${applied} items` };
   };
 
   const cloneChildNodes = nodes => nodes.map(n => n.cloneNode(true));
@@ -1218,6 +1330,41 @@ export function createState() {
     st.domMoves.push(entry);
     pushOp({ undo: undoFn, redo: redoFn });
     st.onChange();
+  };
+
+  const moveToContainer = (el, targetContainer, refNode = null, posLabel = '') => {
+    if (!el || !targetContainer || el === targetContainer || el.contains(targetContainer)) return false;
+    const oldPar = el.parentElement;
+    if (!oldPar) return false;
+    if (oldPar === targetContainer && refNode === el) return false;
+    if (oldPar === targetContainer && refNode === el.nextSibling) return false;
+    const nextRef = el.nextSibling;
+    const elSel = getTargetSelector(el);
+    const oldSel = getTargetSelector(oldPar);
+    const destSel = getTargetSelector(targetContainer);
+    const refSel = refNode && refNode.nodeType === 1 ? getTargetSelector(refNode) : '';
+    const desc = oldPar === targetContainer
+      ? `\`${elSel}\` moved ${posLabel || 'before'} \`${refSel || destSel}\` inside \`${destSel}\``
+      : `\`${elSel}\` moved out of \`${oldSel}\` ${refSel ? `${posLabel || 'before'} \`${refSel}\` in ` : 'into '}\`${destSel}\``;
+    const entry = { id: 'mv_' + Date.now().toString(36), el, desc, active: true };
+    const redoFn = () => {
+      if (!targetContainer.isConnected || !el.isConnected) return false;
+      const safeRef = refNode && refNode.parentNode === targetContainer ? refNode : null;
+      targetContainer.insertBefore(el, safeRef);
+      entry.active = true;
+      return true;
+    };
+    const undoFn = () => {
+      if (!oldPar.isConnected || !el.isConnected) return false;
+      oldPar.insertBefore(el, nextRef && nextRef.parentNode === oldPar ? nextRef : null);
+      entry.active = false;
+      return true;
+    };
+    redoFn();
+    st.domMoves.push(entry);
+    pushOp({ undo: undoFn, redo: redoFn });
+    st.onChange();
+    return true;
   };
 
   const addPin = pin => {
@@ -1794,6 +1941,127 @@ export function createState() {
     st.darkMode = prevDark;
   };
 
+  // Custom Section Builder (manual block-by-block composition)
+  const buildCustomSectionHtml = spec => {
+    const bodyCs = getComputedStyle(document.body);
+    const sampleBtn = document.querySelector('button:not([data-apexui]):not(#apexui-host *), .btn-primary, a.btn');
+    const accent = sampleBtn ? normalizeColor(getComputedStyle(sampleBtn).backgroundColor) : '#0d99ff';
+    const ink = contrastTextFor(accent);
+    const isDark = contrastTextFor(normalizeColor(bodyCs.backgroundColor || '#ffffff')) === '#ffffff';
+    const brd = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)';
+    const radius = '10px';
+    const btnSt = `background:${accent};color:${ink};border:0;border-radius:${radius};padding:10px 18px;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center`;
+    const ghostSt = `background:transparent;color:inherit;border:1px solid ${brd};border-radius:${radius};padding:10px 18px;font-weight:600;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center`;
+    const safeImg = u => (/^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test((u || '').trim()) ? u.trim() : '');
+    const renderVisual = (shape, url, inlineMode) => {
+      const clean = safeImg(url);
+      const rad = shape === 'circle' ? '50%' : shape === 'pill' ? '999px' : shape === 'square' ? '6px' : '18px';
+      const sz = shape === 'circle'
+        ? (inlineMode ? 'width:180px;height:180px;aspect-ratio:1/1;' : 'width:min(320px,100%);aspect-ratio:1/1;margin-inline:auto;')
+        : (inlineMode ? 'width:100%;height:190px;' : 'width:100%;min-height:240px;height:100%;');
+      if (clean) {
+        return `<img src="${esc(clean)}" alt="Section visual" style="${sz}border-radius:${rad};object-fit:cover;display:block;border:1px solid ${brd}">`;
+      }
+      return `<div style="${sz}border-radius:${rad};background:linear-gradient(135deg,${accent}33,${accent}11);border:1px solid ${accent}44;display:grid;place-items:center;color:${accent};font-weight:700;font-size:13px;letter-spacing:.04em">VISUAL (${esc(shape.toUpperCase())})</div>`;
+    };
+    const contentHtml = (spec.blocks || []).map(b => {
+      if (b.type === 'eyebrow') return `<span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${accent}">${esc(b.text || 'SECTION')}</span>`;
+      if (b.type === 'heading') return `<h2 style="margin:0;font-size:clamp(22px,3vw,32px);line-height:1.15;font-weight:800">${esc(b.text || 'Section Heading')}</h2>`;
+      if (b.type === 'body') return `<p style="margin:0;font-size:15px;line-height:1.6;opacity:.82">${esc(b.text || '')}</p>`;
+      if (b.type === 'image') return `<div style="margin:4px 0">${renderVisual(b.shape || 'rounded', b.text, true)}</div>`;
+      if (b.type === 'ctas') {
+        const c1 = `<button type="button" style="${btnSt}">${esc(b.primary || 'Get Started')}</button>`;
+        const c2 = (b.count || 1) >= 2 ? `<button type="button" style="${ghostSt}">${esc(b.secondary || 'Learn More')}</button>` : '';
+        return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px${spec.layout === 'centered' ? ';justify-content:center' : ''}">${c1}${c2}</div>`;
+      }
+      return '';
+    }).join('');
+
+    const textCol = `<div style="display:flex;flex-direction:column;gap:12px;min-width:0;${spec.layout === 'centered' ? 'align-items:center;text-align:center;max-width:680px;margin-inline:auto;' : ''}">${contentHtml}</div>`;
+    if (!spec.hasImage || spec.layout === 'centered') return textCol;
+    const visCol = `<div style="min-width:0;display:flex;align-items:center;justify-content:center">${renderVisual(spec.imgShape || 'rounded', spec.imgUrl, false)}</div>`;
+    if (spec.layout === 'split-left') return `${visCol}${textCol}`;
+    if (spec.layout === 'stack-top') return `${visCol}${textCol}`;
+    return `${textCol}${visCol}`;
+  };
+
+  const applyCustomSection = el => {
+    if (!el) return null;
+    const spec = JSON.parse(JSON.stringify(st.customSection));
+    const isStack = spec.layout === 'stack-top' || spec.layout === 'centered' || !spec.hasImage;
+    const lay = isStack
+      ? { display: 'flex', flexDirection: 'column', alignItems: spec.layout === 'centered' ? 'center' : 'stretch', gap: '24px', padding: '36px 28px', borderRadius: '18px' }
+      : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', alignItems: 'center', gap: '32px', padding: '36px 28px', borderRadius: '18px' };
+    const blocksSummary = (spec.blocks || []).map(b => b.type === 'ctas' ? `CTA×${b.count || 1}` : b.type).join(' → ');
+    const desc = `Custom ${spec.layout}${spec.hasImage ? ` + ${spec.imgShape} visual` : ''} [${blocksSummary}]`;
+    const customPayload = {
+      id: 'custom-section',
+      cat: 'Custom',
+      name: 'Custom Section',
+      desc,
+      layout: lay,
+      customSpec: spec
+    };
+
+    if (st.blockMode === 'insert') {
+      const sec = document.createElement('section');
+      sec.setAttribute('data-m84-inserted', 'custom-section');
+      const bodyCs = getComputedStyle(document.body);
+      const isDark = contrastTextFor(normalizeColor(bodyCs.backgroundColor || '#ffffff')) === '#ffffff';
+      Object.assign(sec.style, {
+        width: '100%',
+        maxWidth: '1120px',
+        margin: '24px auto',
+        boxSizing: 'border-box',
+        background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(15,23,42,0.03)',
+        border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)'}`,
+        color: bodyCs.color || 'inherit',
+        fontFamily: bodyCs.fontFamily || 'inherit'
+      });
+      Object.entries(lay).forEach(([k, v]) => { sec.style[k] = v; });
+      sec.innerHTML = buildCustomSectionHtml(spec);
+      const parent = el.parentNode;
+      const nextSib = el.nextSibling;
+      if (!parent) return null;
+      const doInsert = () => {
+        if (parent.isConnected) parent.insertBefore(sec, nextSib && nextSib.parentNode === parent ? nextSib : null);
+        st.blockSwaps.set(sec, { id: 'custom-section', cat: 'Custom', name: 'Custom Section (Inserted)', desc, targetEl: sec, isInserted: true, isCustom: true, customSpec: spec });
+      };
+      const doRemove = () => { sec.remove(); st.blockSwaps.delete(sec); };
+      doInsert();
+      pushOp({ undo: doRemove, redo: doInsert });
+      st.sel = sec;
+      st.onChange();
+      return sec;
+    }
+
+    const container = resolveBlockContainer(el);
+    const prevSwap = st.blockSwaps.get(el) ? { ...st.blockSwaps.get(el) } : null;
+    const prevState = st.activeState;
+    const prevDark = st.darkMode;
+    st.activeState = 'default';
+    st.darkMode = false;
+    withTx(() => {
+      removeLoaderNode(el);
+      Object.entries(lay).forEach(([k, v]) => { setStyle(container, k, v); });
+      if (lay.display === 'flex') setStyle(container, 'gridTemplateColumns', '');
+      else setStyle(container, 'flexDirection', '');
+      const prevHtml = container.innerHTML;
+      const nextHtml = buildCustomSectionHtml(spec);
+      container.innerHTML = nextHtml;
+      pushOp({ undo: () => { container.innerHTML = prevHtml; }, redo: () => { container.innerHTML = nextHtml; } });
+      const nextSwap = { ...customPayload, targetEl: container, isCustom: true };
+      st.blockSwaps.set(el, nextSwap);
+      pushOp({
+        undo: () => { if (prevSwap) st.blockSwaps.set(el, { ...prevSwap }); else st.blockSwaps.delete(el); },
+        redo: () => { st.blockSwaps.set(el, { ...nextSwap }); }
+      });
+    });
+    st.activeState = prevState;
+    st.darkMode = prevDark;
+    return el;
+  };
+
   const undo = () => {
     const op = st.undoStack[st.undoStack.length - 1];
     if (!op) return;
@@ -1888,6 +2156,7 @@ export function createState() {
     n += st.styleRefs.filter(r => r.active).length;
     if (st.designMdApplied) n += 1;
     if (hasSimpleChanges()) n += 1;
+    n += Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body).reduce((acc, [, v]) => acc + (v.count || 1), 0);
     return n;
   };
 
@@ -1914,57 +2183,202 @@ export function createState() {
 
   const getEditsList = () => {
     const list = [];
+    let seq = 0;
+    const pushItem = item => {
+      item.key = `${item.type}:${seq++}`;
+      list.push(item);
+    };
     st.styleDiffs.forEach((ps, el) => {
       const keys = Object.keys(ps);
-      if (keys.length) list.push({ cat: 'Style', label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
+      if (keys.length) pushItem({ type: 'style', cat: 'Style', label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
     });
     st.stateDiffs.forEach((obj, el) => {
       Object.entries(obj).forEach(([sn, ps]) => {
         const keys = Object.keys(ps);
-        if (keys.length) list.push({ cat: `:${sn}`, label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
+        if (keys.length) pushItem({ type: 'state', stateName: sn, cat: `:${sn}`, label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
       });
     });
     st.darkDiffs.forEach((ps, el) => {
       const keys = Object.keys(ps);
-      if (keys.length) list.push({ cat: 'Dark', label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
+      if (keys.length) pushItem({ type: 'dark', cat: 'Dark', label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
     });
-    if (st.darkIncludeInPatch && !st.darkDiffs.size) list.push({ cat: 'Dark', label: 'Dark Mode theme included in patch', el: null });
-    if (st.grid.includeInPatch) list.push({ cat: 'Grid', label: `${st.grid.cols} cols · ${st.grid.gutter}px gutter (${st.grid.maxWidth}px)`, el: null });
-    if (st.a11yIncludeInPatch && st.a11yReport?.issues?.length) list.push({ cat: 'WCAG', label: `${st.a11yReport.issues.length} A11y issues included`, el: null });
+    if (st.darkIncludeInPatch && !st.darkDiffs.size) pushItem({ type: 'darkFlag', cat: 'Dark', label: 'Dark Mode theme included in patch', el: null });
+    if (st.grid.includeInPatch) pushItem({ type: 'gridFlag', cat: 'Grid', label: `${st.grid.cols} cols · ${st.grid.gutter}px gutter (${st.grid.maxWidth}px)`, el: null });
+    if (st.a11yIncludeInPatch && st.a11yReport?.issues?.length) pushItem({ type: 'a11yFlag', cat: 'WCAG', label: `${st.a11yReport.issues.length} A11y issues included`, el: null });
     st.textDiffs.forEach((d, el) => {
-      list.push({ cat: 'Copy', label: `${getFriendlyName(el)} → "${d.a.slice(0, 28)}"`, el });
+      pushItem({ type: 'text', cat: 'Copy', label: `${getFriendlyName(el)} → "${d.a.slice(0, 28)}"`, el });
     });
     st.domMoves.filter(m => m.active).forEach(m => {
-      list.push({ cat: 'Order', label: m.desc.replace(/`/g, ''), el: m.el || null });
+      pushItem({ type: 'move', id: m.id, cat: 'Order', label: m.desc.replace(/`/g, ''), el: m.el || null });
     });
     st.masks.forEach((m, el) => {
-      list.push({ cat: 'Mask', label: `${m.name}${m.round ? ` (${m.round}% round)` : ''} on ${getFriendlyName(el)}`, el });
+      pushItem({ type: 'mask', cat: 'Mask', label: `${m.name}${m.round ? ` (${m.round}% round)` : ''} on ${getFriendlyName(el)}`, el });
     });
     st.bgMedia.forEach((m, el) => {
-      list.push({ cat: m.kind === 'video' ? 'BG Video' : 'BG Image', label: `${m.kind === 'video' ? (m.url ? 'Video URL' : m.preset) : 'Image BG'} on ${getFriendlyName(el)}`, el });
+      pushItem({ type: 'bgMedia', cat: m.kind === 'video' ? 'BG Video' : 'BG Image', label: `${m.kind === 'video' ? (m.url ? 'Video URL' : m.preset) : 'Image BG'} on ${getFriendlyName(el)}`, el });
     });
     st.blockSwaps.forEach((b, el) => {
-      list.push({ cat: 'Block', label: `${b.cat} → ${b.name} on ${getFriendlyName(el)}`, el });
+      pushItem({ type: 'block', cat: 'Block', label: `${b.cat} → ${b.name} on ${getFriendlyName(el)}`, el });
     });
     st.shapes.filter(s => s.active).forEach(s => {
-      list.push({ cat: 'Shape', label: `${s.role} ${s.kind}${s.label ? ' · ' + s.label : ''}`, el: s.el || null });
+      pushItem({ type: 'shape', id: s.id, cat: 'Shape', label: `${s.role} ${s.kind}${s.label ? ' · ' + s.label : ''}`, el: s.el || null });
     });
     st.motionBlocks.forEach((m, el) => {
-      list.push({ cat: 'Motion', label: `${m.name} (${m.duration}ms) on ${getFriendlyName(el)}`, el });
+      pushItem({ type: 'motion', cat: 'Motion', label: `${m.name} (${m.duration}ms) on ${getFriendlyName(el)}`, el });
     });
     st.codeBlocks.forEach((_, el) => {
-      list.push({ cat: 'CSS', label: `Custom CSS on ${getFriendlyName(el)}`, el });
+      pushItem({ type: 'code', cat: 'CSS', label: `Custom CSS on ${getFriendlyName(el)}`, el });
     });
     st.styleRefs.filter(r => r.active).forEach(r => {
-      list.push({ cat: r.scope === 'global' ? 'Theme' : 'Layout', label: r.note || r.url || 'Visual Reference', el: r.el || null });
+      pushItem({ type: 'ref', id: r.id, cat: r.scope === 'global' ? 'Theme' : 'Layout', label: r.note || r.url || 'Visual Reference', el: r.el || null });
     });
     if (st.designMdApplied) {
-      list.push({ cat: 'DESIGN.md', label: `${st.designMdApplied.appliedCount} tokens active live`, el: null });
+      pushItem({ type: 'designMd', cat: 'DESIGN.md', label: `${st.designMdApplied.appliedCount} tokens active live`, el: null });
     }
     st.pins.filter(p => p.active).forEach(p => {
-      list.push({ cat: 'Note', label: p.n.slice(0, 40), el: p.el || null });
+      pushItem({ type: 'pin', id: p.id, cat: 'Note', label: p.n.slice(0, 40), el: p.el || null });
+    });
+    Object.entries(st.savedPages || {}).forEach(([path, entry]) => {
+      if (path !== st.pageKey && entry?.body) {
+        pushItem({ type: 'savedPage', id: path, cat: 'Page', label: `${path} (${entry.count || 1} edits)`, el: null });
+      }
     });
     return list;
+  };
+
+  const removeSingleEditItem = it => {
+    if (!it) return;
+    const prevState = st.activeState;
+    const prevDark = st.darkMode;
+    if (it.type === 'style' && it.el) {
+      st.activeState = 'default';
+      st.darkMode = false;
+      const ps = st.styleDiffs.get(it.el);
+      if (ps) {
+        Object.entries(ps).forEach(([p, d]) => {
+          setStyle(it.el, p, d?.b ?? '');
+        });
+      }
+      st.activeState = prevState;
+      st.darkMode = prevDark;
+    } else if (it.type === 'state' && it.el) {
+      const obj = st.stateDiffs.get(it.el);
+      if (obj && obj[it.stateName]) {
+        const snap = { ...obj[it.stateName] };
+        delete obj[it.stateName];
+        if (!Object.keys(obj).length) st.stateDiffs.delete(it.el);
+        syncLiveCss();
+        pushOp({
+          undo: () => {
+            if (!st.stateDiffs.has(it.el)) st.stateDiffs.set(it.el, {});
+            st.stateDiffs.get(it.el)[it.stateName] = snap;
+            syncLiveCss();
+          },
+          redo: () => {
+            const cur = st.stateDiffs.get(it.el);
+            if (cur) { delete cur[it.stateName]; if (!Object.keys(cur).length) st.stateDiffs.delete(it.el); }
+            syncLiveCss();
+          }
+        });
+      }
+    } else if (it.type === 'dark' && it.el) {
+      const snap = { ...(st.darkDiffs.get(it.el) || {}) };
+      st.darkDiffs.delete(it.el);
+      syncDarkCss();
+      pushOp({
+        undo: () => { st.darkDiffs.set(it.el, snap); syncDarkCss(); },
+        redo: () => { st.darkDiffs.delete(it.el); syncDarkCss(); }
+      });
+    } else if (it.type === 'darkFlag') {
+      st.darkIncludeInPatch = false;
+    } else if (it.type === 'gridFlag') {
+      st.grid.includeInPatch = false;
+    } else if (it.type === 'a11yFlag') {
+      st.a11yIncludeInPatch = false;
+    } else if (it.type === 'text' && it.el) {
+      const d = st.textDiffs.get(it.el);
+      if (d) setText(it.el, d.b);
+    } else if (it.type === 'move') {
+      const m = st.domMoves.find(x => x.id === it.id);
+      if (m) m.active = false;
+    } else if (it.type === 'mask' && it.el) {
+      applyMask(it.el, null);
+    } else if (it.type === 'bgMedia' && it.el) {
+      clearBgMedia(it.el);
+    } else if (it.type === 'block' && it.el) {
+      const b = st.blockSwaps.get(it.el);
+      if (b?.isInserted && it.el.hasAttribute('data-m84-inserted')) {
+        const parent = it.el.parentNode;
+        const next = it.el.nextSibling;
+        const doRm = () => { it.el.remove(); st.blockSwaps.delete(it.el); if (st.sel === it.el) st.sel = null; };
+        const doRestore = () => { if (parent?.isConnected) parent.insertBefore(it.el, next && next.parentNode === parent ? next : null); st.blockSwaps.set(it.el, b); };
+        doRm();
+        pushOp({ undo: doRestore, redo: doRm });
+      } else {
+        clearBlockSwap(it.el);
+      }
+    } else if (it.type === 'shape') {
+      removeShape(it.id);
+    } else if (it.type === 'motion' && it.el) {
+      setMotion(it.el, null);
+    } else if (it.type === 'code' && it.el) {
+      const prev = st.codeBlocks.get(it.el);
+      st.codeBlocks.delete(it.el);
+      syncLiveCss();
+      pushOp({
+        undo: () => { if (prev) st.codeBlocks.set(it.el, prev); syncLiveCss(); },
+        redo: () => { st.codeBlocks.delete(it.el); syncLiveCss(); }
+      });
+    } else if (it.type === 'ref') {
+      removeStyleRef(it.id);
+    } else if (it.type === 'designMd') {
+      clearDesignMd();
+    } else if (it.type === 'pin') {
+      const p = st.pins.find(x => x.id === it.id);
+      if (p) {
+        p.active = false;
+        pushOp({ undo: () => { p.active = true; }, redo: () => { p.active = false; } });
+      }
+    } else if (it.type === 'savedPage') {
+      delete st.savedPages[it.id];
+      try { localStorage.setItem('m84-patch-session-pages', JSON.stringify(st.savedPages)); } catch (_) {}
+    }
+  };
+
+  const removeEditsByKeys = keys => {
+    const keySet = new Set(keys || []);
+    if (!keySet.size) return 0;
+    const items = getEditsList().filter(it => keySet.has(it.key));
+    if (!items.length) return 0;
+    withTx(() => {
+      items.forEach(removeSingleEditItem);
+    });
+    st.selectedEdits.clear();
+    return items.length;
+  };
+
+  const syncCustomSectionLive = el => {
+    if (!el || !st.blockSwaps.get(el)?.isCustom) return false;
+    const prevMode = st.blockMode;
+    st.blockMode = 'replace';
+    applyCustomSection(el);
+    st.blockMode = prevMode;
+    return true;
+  };
+
+  const saveCurrentPagePatch = body => {
+    const localCount = countChanges() - Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body).reduce((a, [, v]) => a + (v.count || 1), 0);
+    if (localCount > 0 && body && body.trim()) {
+      st.savedPages[st.pageKey] = { count: localCount, body: body.slice(0, 12000) };
+    } else {
+      delete st.savedPages[st.pageKey];
+    }
+    try { localStorage.setItem('m84-patch-session-pages', JSON.stringify(st.savedPages)); } catch (_) {}
+  };
+
+  const clearSavedPages = () => {
+    st.savedPages = {};
+    try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
   };
 
   return {
@@ -2006,6 +2420,7 @@ export function createState() {
     setText,
     siblings,
     moveSibling,
+    moveToContainer,
     reverseChildren,
     addPin,
     applyMask,
@@ -2021,12 +2436,17 @@ export function createState() {
     applyBgVideo,
     clearBgMedia,
     applyBlockTemplate,
+    applyCustomSection,
+    syncCustomSectionLive,
     clearBlockSwap,
     undo,
     redo,
     resetAll,
     countChanges,
     getAutoGlobalNote,
-    getEditsList
+    getEditsList,
+    removeEditsByKeys,
+    saveCurrentPagePatch,
+    clearSavedPages
   };
 }

@@ -204,10 +204,40 @@
   </section>
 
   <main class="container timeline">
+    <!-- v2.2 -->
+    <article class="release" id="v2-2">
+      <div class="rel-meta">
+        <span class="ver-badge latest">v2.2 · Latest</span>
+        <span class="rel-date">2026-12-10</span>
+      </div>
+      <div class="rel-body">
+        <h2 data-i18n="v22_title">M84 Patch v2.2 — Smart Drag &amp; Drop, Custom Section Studio, Media Crop, Edge Fade &amp; Multi-Page Persistence</h2>
+        <p class="rel-lead" data-i18n="v22_lead">v2.2 upgrades direct manipulation and section authoring: <strong>Smart Drag &amp; Drop</strong> (enabled by default for both intra-block reordering and cross-container moves with live green insertion lines), a visual <strong>Custom Section Builder &amp; Floating Studio</strong>, <strong>Session Edits</strong> single/bulk delete, <strong>8-handle resize</strong> with left/top anchoring, a dedicated <strong>Media</strong> panel (Image/Video Crop &amp; Object Fit), 1-click <strong>Edge Fade</strong> transparent masks, <strong>Freeze Site FX</strong>, multi-page session persistence, and 1-click Patch + named image clipboard copy.</p>
+
+        <div class="cl-steps">
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill blue" data-i18n="v22_s1_pill">01 · Smart Drag &amp; Drop, Freeze Site FX &amp; Anchored 8-Handle Resize</span>
+              <h3 data-i18n="v22_s1_t">Move elements inside or across blocks, freeze custom site cursors &amp; resize cleanly from any edge</h3>
+              <p data-i18n="v22_s1_d">Drag any element by default to reorder before/after siblings inside its block or move into another container with green drop indicators and full Undo/Redo. Custom site cursors and distracting CSS animations pause automatically while editing, and left/top resize handles now adjust <code>margin-left</code> / <code>margin-top</code> so the opposite edge stays anchored.</p>
+            </div>
+          </div>
+
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill green" data-i18n="v22_s2_pill">02 · Custom Section Studio, Media Crop, Edge Fade &amp; Session Edits Delete</span>
+              <h3 data-i18n="v22_s2_t">Compose sections visually, crop images/videos, add transparent fades &amp; manage Session Edits</h3>
+              <p data-i18n="v22_s2_d">Build custom sections in <strong>Blocks → Custom Builder</strong> (or pop out the wide <strong>Floating Studio</strong> with Live Miniature Preview), trim <code>&lt;img&gt;</code>/<code>&lt;video&gt;</code> edges in the new <strong>Media</strong> section, apply 1-click <strong>Edge Fade</strong> transparent gradients in <strong>Effects</strong>, delete or multiselect items in <strong>Session Edits</strong>, and keep edits across pages via local session persistence.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
     <!-- v2.1 -->
     <article class="release" id="v2-1">
       <div class="rel-meta">
-        <span class="ver-badge latest">v2.1 · Latest</span>
+        <span class="ver-badge">v2.1</span>
         <span class="rel-date">2026-12-06</span>
       </div>
       <div class="rel-body">
@@ -384,7 +414,7 @@
 
   <footer>
     <div class="container foot-inner">
-      <span><strong class="ltr">M84 Patch</strong> v2.1 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
+      <span><strong class="ltr">M84 Patch</strong> v2.2 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
       <span data-i18n="ft_right">Created by <a href="https://moslih84.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#5cb8ff;font-weight:600">Moslih84</a> · <a href="./index.html" style="color:var(--text)">Home</a> · <a href="https://github.com/moslihayoub/M84-Patch" target="_blank" rel="noopener noreferrer" style="color:var(--text)">GitHub</a> · <a href="./demo.html" style="color:var(--text)">Live Playground</a></span>
     </div>
   </footer>
@@ -393,10 +423,18 @@
   <script>
     const DARIJA = {
       nav_back: '← <span class="nav-home-lbl">الرئيسية</span>',
-      nav_play: 'جرب v2.1',
+      nav_play: 'جرب v2.2',
       cl_eyebrow: 'سجل التحديثات · Changelog',
       cl_title: 'شنو الجديد فـ M84 Patch',
       cl_sub: 'كاع التحديثات، المميزات الجديدة، إصلاحات الأمان والصور الحقيقية لكل نسخة باش تبقى ديما عارف شنو تزاد فالأداة.',
+      v22_title: 'تحديث v2.2 — Smart Drag & Drop، Custom Section Studio، قسم Media، Edge Fade وحفظ التعديلات بين الصفحات',
+      v22_lead: 'النسخة v2.2 كتجيب <strong>Smart Drag & Drop</strong> مفعّل بار ديفو للتحريك داخل نفس البلوك أو بين البلوكات بخطوط خضراء واضحة، <strong>Custom Section Studio</strong> عائم مع معاينة مصغرة لايف، حذف وتحديد متعدد فـ <strong>Session Edits</strong>، 8 مقابض للتكبير والتصغير مع تثبيت الجهة المقابلة، قسم <strong>Media</strong> لقص الصور والفيديوهات، تدرج شفاف <strong>Edge Fade</strong>، توقيف مؤقت لكورسور الموقع، وحفظ التعديلات بين الصفحات.',
+      v22_s1_pill: '01 · Smart Drag & Drop، توقيف تأثيرات الموقع وتثبيت التصغير من اليسار',
+      v22_s1_t: 'حرّك العناصر داخل البلوك أو لبلوك آخر، عطّل كورسور الموقع وصغّر من أي جهة بدقة',
+      v22_s1_d: 'جر أي عنصر بار ديفو باش تبدّل ترتيبه فوق أو تحت العناصر اللي حداه أو تدخلو لبلوك آخر مع Undo/Redo كامل. كورسور الموقع المخصص والأنيميشن كيتوقفو أوتوماتيكياً فاش كتكون كتعدّل، والتصغير من اليسار أو الفوق كيضبط <code>margin-left</code> / <code>margin-top</code> باش الجهة المقابلة تبقى ثابتة.',
+      v22_s2_pill: '02 · Custom Section Studio، قص الميديا، Edge Fade وحذف التعديلات',
+      v22_s2_t: 'ركّب سيكسيون يدوياً، قص الصور والفيديوهات، زيد تدرج شفاف وتحكم فـ Session Edits',
+      v22_s2_d: 'ركّب سيكسيون كاملة فـ <strong>Blocks → Custom Builder</strong> أو فـ <strong>Floating Studio</strong> بالمعاينة المباشرة، قص أي صورة أو فيديو فقسم <strong>Media</strong> الجديد، طبق تدرج شفاف <strong>Edge Fade</strong> من <strong>Effects</strong>، امسح أي تعديل أو حدد بزاف فـ <strong>Session Edits</strong>، وخلي تعديلاتك محفوظين بين الصفحات.',
       v33_title: 'تحديث Swift & Master Studio v2.1 — وضعان Swift/Master، زوايا ذكية Smart Radius، Breakpoints 12/8/4، 6 ستيلات، شادو الماسك و Export/Import (.json)',
       v33_lead: 'النسخة v2.1 كتجيب وضعان <strong>Swift</strong> (تعديل شامل فـ 10 ثواني بلا سيلكسيون) و <strong>Master</strong> (محطة الديزاينر الكاملة)، زوايا ذكية Smart Radius، Breakpoints 12/8/4 مع الدوران وتصدير الباتش حسب الشاشة، 6 ستيلات جاهزة مع تحميل Google Fonts أوتوماتيك، الحفاظ على الكونتور والشادو فوق الماسك، عرض Grid + بحث لايف، وتصدير/استيراد الستايل (.json).',
       v33_s1_pill: '01 · Padding/Margin مفصلين، Alignment مستقلة و Effects مطوية',

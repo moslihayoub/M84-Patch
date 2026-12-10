@@ -14,11 +14,11 @@
   <meta property="og:url" content="https://m84patch.vercel.app/demo">
   <meta property="og:title" content="M84 Patch — Interactive Visual Playground">
   <meta property="og:description" content="Live sandbox to test M84 Patch (Shadow DOM Visual UI Editor) and export clean # Visual UI Patch prompts for any AI tool.">
-  <meta property="og:image" content="https://m84patch.vercel.app/assets/social-linkedin-v33.jpg">
+  <meta property="og:image" content="https://m84patch.vercel.app/assets/social-linkedin-v21.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="M84 Patch v2.1 — Interactive Visual Playground">
   <meta name="twitter:description" content="Test M84 Patch v2.1 live: Swift & Master modes, Smart Radius, Breakpoints 12/8/4, Mask Shadows & clean # Visual UI Patch export.">
-  <meta name="twitter:image" content="https://m84patch.vercel.app/assets/social-linkedin-v33.jpg">
+  <meta name="twitter:image" content="https://m84patch.vercel.app/assets/social-linkedin-v21.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -252,9 +252,9 @@
           <p>Click this card and open Fill &amp; Border to test :root color swatches and custom gradient creation.</p>
         </article>
         <article class="card" id="card-shapes">
-          <div class="media m-green">Try: Guide / Real Shapes (S)</div>
-          <h3>Responsive Shapes &amp; Masks</h3>
-          <p>Press S to draw an arrow or Guide frame, or apply a responsive clip-path mask to the media block above.</p>
+          <img id="demo-crop-img" src="../docs/assets/hero-v21-studio.jpg" alt="M84 Patch Studio Preview — click to test Crop / Cut &amp; Masks" style="width:100%;height:140px;object-fit:cover;border-radius:12px;display:block">
+          <h3>Crop, Shapes &amp; Masks</h3>
+          <p>Click this image and open <strong>Shapes &amp; Masks → Crop / Cut</strong> to trim Top / Right / Bottom / Left %, or apply a mask.</p>
         </article>
         <article class="card" id="card-code">
           <div class="media m-amber">Try: Code { } &amp; Zone (Z)</div>
@@ -410,10 +410,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ax-toast .ax-ic{width:14px;height:14px;color:#38bdf8}
 .ax-edpop{pointer-events:auto;position:fixed;top:56px;left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));max-height:340px;overflow:auto;z-index:2147483644;display:none;flex-direction:column;gap:6px;padding:10px;background:#18181b;border:1px solid #3f3f46;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
 .ax-edpop.show{display:flex;animation:ax-pop-in .16s ease}
-.ax-editem{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#232329;border:1px solid #2e2e36;border-radius:8px;font-size:11px;cursor:pointer;transition:border-color .12s}
+.ax-editem{display:flex;align-items:center;gap:7px;padding:6px 8px;background:#232329;border:1px solid #2e2e36;border-radius:8px;font-size:11px;cursor:pointer;transition:border-color .12s,background .12s}
 .ax-editem:hover{border-color:#0d99ff}
+.ax-editem.sel{border-color:#0d99ff;background:rgba(13,153,255,.12)}
 .ax-editem .ax-edcat{padding:2px 6px;border-radius:5px;font:700 9.5px/1 system-ui;text-transform:uppercase;background:rgba(13,153,255,.16);color:#7dd3fc;flex:none}
-.ax-editem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-editem .ax-edlbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-edchk{width:15px;height:15px;border-radius:4px;border:1.5px solid #52525b;background:#18181b;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;padding:0;transition:all .12s}
+.ax-edchk:hover{border-color:#0d99ff}
+.ax-edchk.on{background:#0d99ff;border-color:#0d99ff}
+.ax-edchk .ax-ic{width:10px;height:10px}
+.ax-eddel{width:22px;height:22px;border-radius:6px;border:1px solid transparent;background:transparent;color:#71717a;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;padding:0;transition:all .12s}
+.ax-eddel:hover{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45);color:#fca5a5}
+.ax-eddel .ax-ic{width:12px;height:12px}
+.ax-edbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:4px;border-bottom:1px solid #27272a;margin-bottom:2px}
 
 .ax-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 8px 8px 10px;border-bottom:1px solid #27272a;position:sticky;top:0;background:#141418;z-index:5}
 .ax-tabs{display:flex;flex:1;background:#202027;border:1px solid #3f3f46;border-radius:9px;padding:3px;gap:3px}
@@ -617,6 +626,47 @@ input[type=number]{-moz-appearance:textfield}
 .ax-bsvg{width:100%;height:46px;background:#121217;border:1px solid #2b2b34;border-radius:6px;padding:4px;color:#e4e4e7}
 .ax-bcard strong{font-size:11px;line-height:1.2}
 .ax-bcard span{font-size:9.5px;color:#a1a1aa;line-height:1.3}
+/* Custom Section Builder (Compact Collapsible + Drag & Drop) */
+.ax-cs-wrap{display:flex;flex-direction:column;gap:8px;padding:6px 10px 14px}
+.ax-cs-acc{background:#191920;border:1px solid #2e2e38;border-radius:10px;overflow:hidden}
+.ax-cs-acchd{width:100%;border:0;background:transparent;color:#e4e4e7;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;font:700 11.5px/1.2 'Funnel Display',system-ui;text-align:left}
+.ax-cs-acchd:hover{background:rgba(255,255,255,.03)}
+.ax-cs-acchd em{font-style:normal;font-size:10px;font-weight:500;color:#7dd3fc;margin-left:auto;margin-right:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+.ax-cs-accbody{padding:0 8px 8px;display:flex;flex-direction:column;gap:7px}
+.ax-cs-stack{display:flex;flex-direction:column;gap:4px}
+.ax-cs-item{background:#1d1d24;border:1px solid #2f2f39;border-radius:8px;overflow:hidden;transition:border-color .12s,opacity .12s,transform .12s}
+.ax-cs-item.open{border-color:#0d99ff}
+.ax-cs-item.dragging{opacity:.45;border-style:dashed;border-color:#0d99ff}
+.ax-cs-item.drop-top{box-shadow:0 -2px 0 0 #0d99ff}
+.ax-cs-item.drop-bot{box-shadow:0 2px 0 0 #0d99ff}
+.ax-cs-hd{display:flex;align-items:center;gap:5px;padding:5px 6px;cursor:pointer;user-select:none}
+.ax-cs-hd:hover{background:rgba(255,255,255,.03)}
+.ax-cs-drag{color:#71717a;cursor:grab;display:inline-flex;align-items:center;padding:2px;flex:none;touch-action:none}
+.ax-cs-drag:hover{color:#e4e4e7}
+.ax-cs-drag:active{cursor:grabbing}
+.ax-cs-tag{padding:2px 5px;border-radius:4px;font:700 9px/1 system-ui;text-transform:uppercase;background:rgba(13,153,255,.16);color:#7dd3fc;flex:none}
+.ax-cs-prev{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#d4d4d8}
+.ax-cs-body{padding:0 7px 7px;display:flex;flex-direction:column;gap:5px;border-top:1px solid #272730;padding-top:6px}
+.ax-cs-addbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.ax-cs-tile{background:#1d1d24;border:1px solid #32323c;border-radius:8px;padding:5px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:#d4d4d8;font:600 9.5px/1 'Funnel Display',system-ui;transition:border-color .12s,background .12s,transform .1s}
+.ax-cs-tile:hover{border-color:#0d99ff;background:#24242f;transform:translateY(-1px);color:#fff}
+.ax-cs-tile svg{width:100%;height:22px;display:block}
+.ax-cs-float-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border-radius:8px;border:1px solid rgba(13,153,255,.45);background:rgba(13,153,255,.12);color:#7dd3fc;font:600 11px/1 'Funnel Display',system-ui;cursor:pointer;transition:all .12s}
+.ax-cs-float-btn:hover{background:rgba(13,153,255,.22);color:#fff}
+.ax-cs-float{pointer-events:auto;position:fixed;top:60px;right:324px;width:min(580px,calc(100vw - 344px));max-height:calc(100vh - 76px);overflow:hidden;z-index:2147483644;display:none;flex-direction:column;background:rgba(24,24,29,.98);backdrop-filter:blur(14px);border:1px solid #3f3f4a;border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,.72);color:#f4f4f5}
+.ax-cs-float.show{display:flex;animation:ax-pop-in .16s cubic-bezier(.22,1,.36,1)}
+.ax-cs-float-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #2e2e36;cursor:grab;user-select:none}
+.ax-cs-float-hd:active{cursor:grabbing}
+.ax-cs-float-body{display:grid;grid-template-columns:250px 1fr;gap:12px;padding:12px;overflow-y:auto}
+.ax-cs-preview{background:#0d0e13;border:1px solid #2d2d37;border-radius:12px;padding:16px;display:flex;flex-direction:column;justify-content:center;min-height:240px;overflow:hidden}
+.ax-cs-pgrid{display:grid;gap:14px;align-items:center}
+.ax-cs-pgrid.split{grid-template-columns:1.25fr .9fr}
+.ax-cs-pgrid.split-left{grid-template-columns:.9fr 1.25fr}
+.ax-cs-pvis{background:linear-gradient(135deg,rgba(13,153,255,.28),rgba(13,153,255,.08));border:1px solid rgba(13,153,255,.45);display:grid;place-items:center;color:#7dd3fc;font:700 9px/1 system-ui;letter-spacing:.05em;min-height:92px}
+.ax-cs-pvis.circle{width:96px;height:96px;border-radius:50%;margin-inline:auto}
+.ax-cs-pvis.rounded{border-radius:12px;width:100%}
+.ax-cs-pvis.square{border-radius:4px;width:100%}
+.ax-cs-pvis.pill{border-radius:999px;width:100%;min-height:70px}
 .ax-dsgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .ax-dscard{background:#1d1d24;border:1px solid #32323c;border-radius:10px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:5px;text-align:left;color:#e4e4e7;transition:border-color .15s,background .15s,transform .12s}
 .ax-dscard:hover{border-color:#0d99ff;background:#252530;transform:translateY(-1px)}
@@ -749,6 +799,10 @@ input[type=number]{-moz-appearance:textfield}
 /* Selection & Smart Auto-Hide Outline */
 .ax-hov,.ax-box,.ax-zone,.ax-frame{position:fixed;pointer-events:none;display:none}
 .ax-hov{border:1.5px dashed #0d99ff;z-index:2147483638}
+.ax-drop-ov{position:fixed;display:none;pointer-events:none;z-index:2147483643;border:2px dashed #10b981;background:rgba(16,185,129,.12);border-radius:8px;box-shadow:0 0 0 2px rgba(16,185,129,.25);transition:all .08s ease}
+.ax-drop-ov span{position:absolute;left:6px;top:-22px;background:#10b981;color:#052e16;font:700 10.5px/1 'Funnel Display',system-ui;padding:4px 8px;border-radius:5px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.ax-drop-line{position:fixed;display:none;pointer-events:none;z-index:2147483644;background:#10b981;border-radius:999px;box-shadow:0 0 10px rgba(16,185,129,.7)}
+.ax-drop-line span{position:absolute;left:6px;top:-20px;background:#10b981;color:#052e16;font:700 10px/1 'Funnel Display',system-ui;padding:3px 7px;border-radius:4px;white-space:nowrap}
 .ax-box{border:2px solid #0d99ff;z-index:2147483639;transition:opacity .16s ease}
 .ax-box.dim{opacity:0!important}
 .ax-tag{position:absolute;top:-22px;left:-2px;background:#0d99ff;color:#fff;font:600 10px ui-monospace,monospace;padding:3px 6px;border-radius:4px;white-space:nowrap}
@@ -2134,6 +2188,18 @@ function createState() {
     }
   } catch (_) {}
 
+  let savedPages = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem('m84-patch-session-pages') || '{}');
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      Object.entries(raw).slice(0, 10).forEach(([k, v]) => {
+        if (typeof k === 'string' && v && typeof v.body === 'string') {
+          savedPages[k.slice(0, 160)] = { count: Math.max(1, parseInt(v.count, 10) || 1), body: v.body.slice(0, 12000) };
+        }
+      });
+    }
+  } catch (_) {}
+
   const customShapes = [];
   try {
     const saved = JSON.parse(localStorage.getItem('m84-patch-shapes') || '[]');
@@ -2214,14 +2280,31 @@ function createState() {
     designFilter: '',
     activeGridSec: null,
     blockCat: 'Hero',
+    blockTab: 'templates', // templates | builder
     blockMode: 'replace', // replace | insert
     blockKeepContent: true,
+    customSection: {
+      layout: 'split-right', // split-right | split-left | stack-top | centered
+      hasImage: true,
+      imgShape: 'circle', // rounded | circle | square | pill
+      imgUrl: '',
+      openLayout: true,
+      openBlockId: null,
+      csFloat: false,
+      blocks: [
+        { id: 'cs1', type: 'eyebrow', text: 'FEATURED' },
+        { id: 'cs2', type: 'heading', text: 'Build sections visually' },
+        { id: 'cs3', type: 'body', text: 'Compose titles, paragraphs, imagery, and CTAs in any order while keeping your Design System consistent.' },
+        { id: 'cs4', type: 'ctas', count: 2, primary: 'Get Started', secondary: 'Learn More' }
+      ]
+    },
+    selectedEdits: new Set(),
     viewport: { mode: 'desktop', landscape: false }, // desktop | tablet | mobile
     libView: 'grid', // grid | list
     layerFilter: '',
     collapsedLayers: new WeakSet(),
     activeState: 'default', // default | hover | focus
-    shut: new Set(['Selected Element', 'Alignment', 'Effects', 'Motion & Code', 'Style Reference', 'Accessibility (WCAG)', 'Layout Grid', 'Theme (Light / Dark)', 'Design Styles', 'Layer']),
+    shut: new Set(['Selected Element', 'Alignment', 'Media', 'Effects', 'Motion & Code', 'Style Reference', 'Accessibility (WCAG)', 'Layout Grid', 'Theme (Light / Dark)', 'Design Styles', 'Layer']),
     fxOpen: new Set(['sh']),
     syncSameType: false,
     spacingHighlight: null, // { prop, side } for clean live padding/margin bands (PJ 1 & PJ 8)
@@ -2253,6 +2336,10 @@ function createState() {
     gradMeta: new WeakMap(),
     exportPreset: 'auto',
 
+    freezeSiteFx: true,
+    dragReparent: true,
+    pageKey: (typeof location !== 'undefined' ? location.pathname + location.search : '/') || '/',
+    savedPages,
     penPoints: [],
     penTarget: null,
     penCursor: null,
@@ -2391,6 +2478,13 @@ function createState() {
   const syncLiveCss = () => {
     syncStatePreviewAttr();
     const chunks = [];
+
+    // -1. Neutralize site custom cursors & distracting animations while editing
+    if (st.on && !st.preview && st.freezeSiteFx) {
+      chunks.push('html, body, body *:not(#apexui-host):not(#apexui-host *) { cursor: default !important; }');
+      chunks.push('body *:not(#apexui-host):not(#apexui-host *) { animation-play-state: paused !important; }');
+      chunks.push('body [class*="cursor"]:not(#apexui-host):not(#apexui-host *), body [id*="cursor"]:not(#apexui-host):not(#apexui-host *) { pointer-events: none !important; opacity: 0 !important; }');
+    }
 
     // 0. Mirror EXISTING stylesheet :hover / :focus rules live when inspecting a state (PJ 6!)
     if (st.on && st.sel && st.activeState !== 'default' && document.contains(st.sel)) {
@@ -3139,13 +3233,61 @@ function createState() {
       const md = lines.join('\n');
       st.refDraft.designMd = md;
       const applied = applyDesignMdLive(md);
-      return { ok: true, corsBlocked: false, md, count: applied?.appliedCount || 0 };
+      const syncCustomSectionLive = el => {
+    if (!el || !st.blockSwaps.get(el)?.isCustom) return false;
+    const prevMode = st.blockMode;
+    st.blockMode = 'replace';
+    applyCustomSection(el);
+    st.blockMode = prevMode;
+    return true;
+  };
+
+  const saveCurrentPagePatch = body => {
+    const localCount = countChanges() - Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body).reduce((a, [, v]) => a + (v.count || 1), 0);
+    if (localCount > 0 && body && body.trim()) {
+      st.savedPages[st.pageKey] = { count: localCount, body: body.slice(0, 12000) };
+    } else {
+      delete st.savedPages[st.pageKey];
+    }
+    try { localStorage.setItem('m84-patch-session-pages', JSON.stringify(st.savedPages)); } catch (_) {}
+  };
+
+  const clearSavedPages = () => {
+    st.savedPages = {};
+    try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
+  };
+
+  return { ok: true, corsBlocked: false, md, count: applied?.appliedCount || 0 };
     } catch (_) {
       const md = `# Design System — ${host}\nSource URL: ${url}\n# (Browser CORS prevented direct CSS read — your AI coder will clone tokens from this URL when you paste the Patch, or paste CSS/hex tokens below)`;
       st.refDraft.designMd = md;
       st.designMdApplied = { raw: md, parsed: { vars: [], hexes: [], semantic: {}, font: '', radius: '' }, appliedCount: 1 };
       st.onChange();
-      return { ok: true, corsBlocked: true, md, count: 1 };
+      const syncCustomSectionLive = el => {
+    if (!el || !st.blockSwaps.get(el)?.isCustom) return false;
+    const prevMode = st.blockMode;
+    st.blockMode = 'replace';
+    applyCustomSection(el);
+    st.blockMode = prevMode;
+    return true;
+  };
+
+  const saveCurrentPagePatch = body => {
+    const localCount = countChanges() - Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body).reduce((a, [, v]) => a + (v.count || 1), 0);
+    if (localCount > 0 && body && body.trim()) {
+      st.savedPages[st.pageKey] = { count: localCount, body: body.slice(0, 12000) };
+    } else {
+      delete st.savedPages[st.pageKey];
+    }
+    try { localStorage.setItem('m84-patch-session-pages', JSON.stringify(st.savedPages)); } catch (_) {}
+  };
+
+  const clearSavedPages = () => {
+    st.savedPages = {};
+    try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
+  };
+
+  return { ok: true, corsBlocked: true, md, count: 1 };
     }
   };
 
@@ -3226,7 +3368,31 @@ function createState() {
       }
     }
     st.onChange();
-    return { ok: true, applied, summary: `${applied} items` };
+    const syncCustomSectionLive = el => {
+    if (!el || !st.blockSwaps.get(el)?.isCustom) return false;
+    const prevMode = st.blockMode;
+    st.blockMode = 'replace';
+    applyCustomSection(el);
+    st.blockMode = prevMode;
+    return true;
+  };
+
+  const saveCurrentPagePatch = body => {
+    const localCount = countChanges() - Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body).reduce((a, [, v]) => a + (v.count || 1), 0);
+    if (localCount > 0 && body && body.trim()) {
+      st.savedPages[st.pageKey] = { count: localCount, body: body.slice(0, 12000) };
+    } else {
+      delete st.savedPages[st.pageKey];
+    }
+    try { localStorage.setItem('m84-patch-session-pages', JSON.stringify(st.savedPages)); } catch (_) {}
+  };
+
+  const clearSavedPages = () => {
+    st.savedPages = {};
+    try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
+  };
+
+  return { ok: true, applied, summary: `${applied} items` };
   };
 
   const cloneChildNodes = nodes => nodes.map(n => n.cloneNode(true));
@@ -3315,6 +3481,41 @@ function createState() {
     st.domMoves.push(entry);
     pushOp({ undo: undoFn, redo: redoFn });
     st.onChange();
+  };
+
+  const moveToContainer = (el, targetContainer, refNode = null, posLabel = '') => {
+    if (!el || !targetContainer || el === targetContainer || el.contains(targetContainer)) return false;
+    const oldPar = el.parentElement;
+    if (!oldPar) return false;
+    if (oldPar === targetContainer && refNode === el) return false;
+    if (oldPar === targetContainer && refNode === el.nextSibling) return false;
+    const nextRef = el.nextSibling;
+    const elSel = getTargetSelector(el);
+    const oldSel = getTargetSelector(oldPar);
+    const destSel = getTargetSelector(targetContainer);
+    const refSel = refNode && refNode.nodeType === 1 ? getTargetSelector(refNode) : '';
+    const desc = oldPar === targetContainer
+      ? `\`${elSel}\` moved ${posLabel || 'before'} \`${refSel || destSel}\` inside \`${destSel}\``
+      : `\`${elSel}\` moved out of \`${oldSel}\` ${refSel ? `${posLabel || 'before'} \`${refSel}\` in ` : 'into '}\`${destSel}\``;
+    const entry = { id: 'mv_' + Date.now().toString(36), el, desc, active: true };
+    const redoFn = () => {
+      if (!targetContainer.isConnected || !el.isConnected) return false;
+      const safeRef = refNode && refNode.parentNode === targetContainer ? refNode : null;
+      targetContainer.insertBefore(el, safeRef);
+      entry.active = true;
+      return true;
+    };
+    const undoFn = () => {
+      if (!oldPar.isConnected || !el.isConnected) return false;
+      oldPar.insertBefore(el, nextRef && nextRef.parentNode === oldPar ? nextRef : null);
+      entry.active = false;
+      return true;
+    };
+    redoFn();
+    st.domMoves.push(entry);
+    pushOp({ undo: undoFn, redo: redoFn });
+    st.onChange();
+    return true;
   };
 
   const addPin = pin => {
@@ -3891,6 +4092,127 @@ function createState() {
     st.darkMode = prevDark;
   };
 
+  // Custom Section Builder (manual block-by-block composition)
+  const buildCustomSectionHtml = spec => {
+    const bodyCs = getComputedStyle(document.body);
+    const sampleBtn = document.querySelector('button:not([data-apexui]):not(#apexui-host *), .btn-primary, a.btn');
+    const accent = sampleBtn ? normalizeColor(getComputedStyle(sampleBtn).backgroundColor) : '#0d99ff';
+    const ink = contrastTextFor(accent);
+    const isDark = contrastTextFor(normalizeColor(bodyCs.backgroundColor || '#ffffff')) === '#ffffff';
+    const brd = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)';
+    const radius = '10px';
+    const btnSt = `background:${accent};color:${ink};border:0;border-radius:${radius};padding:10px 18px;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center`;
+    const ghostSt = `background:transparent;color:inherit;border:1px solid ${brd};border-radius:${radius};padding:10px 18px;font-weight:600;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center`;
+    const safeImg = u => (/^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test((u || '').trim()) ? u.trim() : '');
+    const renderVisual = (shape, url, inlineMode) => {
+      const clean = safeImg(url);
+      const rad = shape === 'circle' ? '50%' : shape === 'pill' ? '999px' : shape === 'square' ? '6px' : '18px';
+      const sz = shape === 'circle'
+        ? (inlineMode ? 'width:180px;height:180px;aspect-ratio:1/1;' : 'width:min(320px,100%);aspect-ratio:1/1;margin-inline:auto;')
+        : (inlineMode ? 'width:100%;height:190px;' : 'width:100%;min-height:240px;height:100%;');
+      if (clean) {
+        return `<img src="${esc(clean)}" alt="Section visual" style="${sz}border-radius:${rad};object-fit:cover;display:block;border:1px solid ${brd}">`;
+      }
+      return `<div style="${sz}border-radius:${rad};background:linear-gradient(135deg,${accent}33,${accent}11);border:1px solid ${accent}44;display:grid;place-items:center;color:${accent};font-weight:700;font-size:13px;letter-spacing:.04em">VISUAL (${esc(shape.toUpperCase())})</div>`;
+    };
+    const contentHtml = (spec.blocks || []).map(b => {
+      if (b.type === 'eyebrow') return `<span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${accent}">${esc(b.text || 'SECTION')}</span>`;
+      if (b.type === 'heading') return `<h2 style="margin:0;font-size:clamp(22px,3vw,32px);line-height:1.15;font-weight:800">${esc(b.text || 'Section Heading')}</h2>`;
+      if (b.type === 'body') return `<p style="margin:0;font-size:15px;line-height:1.6;opacity:.82">${esc(b.text || '')}</p>`;
+      if (b.type === 'image') return `<div style="margin:4px 0">${renderVisual(b.shape || 'rounded', b.text, true)}</div>`;
+      if (b.type === 'ctas') {
+        const c1 = `<button type="button" style="${btnSt}">${esc(b.primary || 'Get Started')}</button>`;
+        const c2 = (b.count || 1) >= 2 ? `<button type="button" style="${ghostSt}">${esc(b.secondary || 'Learn More')}</button>` : '';
+        return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px${spec.layout === 'centered' ? ';justify-content:center' : ''}">${c1}${c2}</div>`;
+      }
+      return '';
+    }).join('');
+
+    const textCol = `<div style="display:flex;flex-direction:column;gap:12px;min-width:0;${spec.layout === 'centered' ? 'align-items:center;text-align:center;max-width:680px;margin-inline:auto;' : ''}">${contentHtml}</div>`;
+    if (!spec.hasImage || spec.layout === 'centered') return textCol;
+    const visCol = `<div style="min-width:0;display:flex;align-items:center;justify-content:center">${renderVisual(spec.imgShape || 'rounded', spec.imgUrl, false)}</div>`;
+    if (spec.layout === 'split-left') return `${visCol}${textCol}`;
+    if (spec.layout === 'stack-top') return `${visCol}${textCol}`;
+    return `${textCol}${visCol}`;
+  };
+
+  const applyCustomSection = el => {
+    if (!el) return null;
+    const spec = JSON.parse(JSON.stringify(st.customSection));
+    const isStack = spec.layout === 'stack-top' || spec.layout === 'centered' || !spec.hasImage;
+    const lay = isStack
+      ? { display: 'flex', flexDirection: 'column', alignItems: spec.layout === 'centered' ? 'center' : 'stretch', gap: '24px', padding: '36px 28px', borderRadius: '18px' }
+      : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', alignItems: 'center', gap: '32px', padding: '36px 28px', borderRadius: '18px' };
+    const blocksSummary = (spec.blocks || []).map(b => b.type === 'ctas' ? `CTA×${b.count || 1}` : b.type).join(' → ');
+    const desc = `Custom ${spec.layout}${spec.hasImage ? ` + ${spec.imgShape} visual` : ''} [${blocksSummary}]`;
+    const customPayload = {
+      id: 'custom-section',
+      cat: 'Custom',
+      name: 'Custom Section',
+      desc,
+      layout: lay,
+      customSpec: spec
+    };
+
+    if (st.blockMode === 'insert') {
+      const sec = document.createElement('section');
+      sec.setAttribute('data-m84-inserted', 'custom-section');
+      const bodyCs = getComputedStyle(document.body);
+      const isDark = contrastTextFor(normalizeColor(bodyCs.backgroundColor || '#ffffff')) === '#ffffff';
+      Object.assign(sec.style, {
+        width: '100%',
+        maxWidth: '1120px',
+        margin: '24px auto',
+        boxSizing: 'border-box',
+        background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(15,23,42,0.03)',
+        border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)'}`,
+        color: bodyCs.color || 'inherit',
+        fontFamily: bodyCs.fontFamily || 'inherit'
+      });
+      Object.entries(lay).forEach(([k, v]) => { sec.style[k] = v; });
+      sec.innerHTML = buildCustomSectionHtml(spec);
+      const parent = el.parentNode;
+      const nextSib = el.nextSibling;
+      if (!parent) return null;
+      const doInsert = () => {
+        if (parent.isConnected) parent.insertBefore(sec, nextSib && nextSib.parentNode === parent ? nextSib : null);
+        st.blockSwaps.set(sec, { id: 'custom-section', cat: 'Custom', name: 'Custom Section (Inserted)', desc, targetEl: sec, isInserted: true, isCustom: true, customSpec: spec });
+      };
+      const doRemove = () => { sec.remove(); st.blockSwaps.delete(sec); };
+      doInsert();
+      pushOp({ undo: doRemove, redo: doInsert });
+      st.sel = sec;
+      st.onChange();
+      return sec;
+    }
+
+    const container = resolveBlockContainer(el);
+    const prevSwap = st.blockSwaps.get(el) ? { ...st.blockSwaps.get(el) } : null;
+    const prevState = st.activeState;
+    const prevDark = st.darkMode;
+    st.activeState = 'default';
+    st.darkMode = false;
+    withTx(() => {
+      removeLoaderNode(el);
+      Object.entries(lay).forEach(([k, v]) => { setStyle(container, k, v); });
+      if (lay.display === 'flex') setStyle(container, 'gridTemplateColumns', '');
+      else setStyle(container, 'flexDirection', '');
+      const prevHtml = container.innerHTML;
+      const nextHtml = buildCustomSectionHtml(spec);
+      container.innerHTML = nextHtml;
+      pushOp({ undo: () => { container.innerHTML = prevHtml; }, redo: () => { container.innerHTML = nextHtml; } });
+      const nextSwap = { ...customPayload, targetEl: container, isCustom: true };
+      st.blockSwaps.set(el, nextSwap);
+      pushOp({
+        undo: () => { if (prevSwap) st.blockSwaps.set(el, { ...prevSwap }); else st.blockSwaps.delete(el); },
+        redo: () => { st.blockSwaps.set(el, { ...nextSwap }); }
+      });
+    });
+    st.activeState = prevState;
+    st.darkMode = prevDark;
+    return el;
+  };
+
   const undo = () => {
     const op = st.undoStack[st.undoStack.length - 1];
     if (!op) return;
@@ -3985,6 +4307,7 @@ function createState() {
     n += st.styleRefs.filter(r => r.active).length;
     if (st.designMdApplied) n += 1;
     if (hasSimpleChanges()) n += 1;
+    n += Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body).reduce((acc, [, v]) => acc + (v.count || 1), 0);
     return n;
   };
 
@@ -4011,57 +4334,202 @@ function createState() {
 
   const getEditsList = () => {
     const list = [];
+    let seq = 0;
+    const pushItem = item => {
+      item.key = `${item.type}:${seq++}`;
+      list.push(item);
+    };
     st.styleDiffs.forEach((ps, el) => {
       const keys = Object.keys(ps);
-      if (keys.length) list.push({ cat: 'Style', label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
+      if (keys.length) pushItem({ type: 'style', cat: 'Style', label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
     });
     st.stateDiffs.forEach((obj, el) => {
       Object.entries(obj).forEach(([sn, ps]) => {
         const keys = Object.keys(ps);
-        if (keys.length) list.push({ cat: `:${sn}`, label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
+        if (keys.length) pushItem({ type: 'state', stateName: sn, cat: `:${sn}`, label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
       });
     });
     st.darkDiffs.forEach((ps, el) => {
       const keys = Object.keys(ps);
-      if (keys.length) list.push({ cat: 'Dark', label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
+      if (keys.length) pushItem({ type: 'dark', cat: 'Dark', label: `${getFriendlyName(el)} (${keys.join(', ')})`, el });
     });
-    if (st.darkIncludeInPatch && !st.darkDiffs.size) list.push({ cat: 'Dark', label: 'Dark Mode theme included in patch', el: null });
-    if (st.grid.includeInPatch) list.push({ cat: 'Grid', label: `${st.grid.cols} cols · ${st.grid.gutter}px gutter (${st.grid.maxWidth}px)`, el: null });
-    if (st.a11yIncludeInPatch && st.a11yReport?.issues?.length) list.push({ cat: 'WCAG', label: `${st.a11yReport.issues.length} A11y issues included`, el: null });
+    if (st.darkIncludeInPatch && !st.darkDiffs.size) pushItem({ type: 'darkFlag', cat: 'Dark', label: 'Dark Mode theme included in patch', el: null });
+    if (st.grid.includeInPatch) pushItem({ type: 'gridFlag', cat: 'Grid', label: `${st.grid.cols} cols · ${st.grid.gutter}px gutter (${st.grid.maxWidth}px)`, el: null });
+    if (st.a11yIncludeInPatch && st.a11yReport?.issues?.length) pushItem({ type: 'a11yFlag', cat: 'WCAG', label: `${st.a11yReport.issues.length} A11y issues included`, el: null });
     st.textDiffs.forEach((d, el) => {
-      list.push({ cat: 'Copy', label: `${getFriendlyName(el)} → "${d.a.slice(0, 28)}"`, el });
+      pushItem({ type: 'text', cat: 'Copy', label: `${getFriendlyName(el)} → "${d.a.slice(0, 28)}"`, el });
     });
     st.domMoves.filter(m => m.active).forEach(m => {
-      list.push({ cat: 'Order', label: m.desc.replace(/`/g, ''), el: m.el || null });
+      pushItem({ type: 'move', id: m.id, cat: 'Order', label: m.desc.replace(/`/g, ''), el: m.el || null });
     });
     st.masks.forEach((m, el) => {
-      list.push({ cat: 'Mask', label: `${m.name}${m.round ? ` (${m.round}% round)` : ''} on ${getFriendlyName(el)}`, el });
+      pushItem({ type: 'mask', cat: 'Mask', label: `${m.name}${m.round ? ` (${m.round}% round)` : ''} on ${getFriendlyName(el)}`, el });
     });
     st.bgMedia.forEach((m, el) => {
-      list.push({ cat: m.kind === 'video' ? 'BG Video' : 'BG Image', label: `${m.kind === 'video' ? (m.url ? 'Video URL' : m.preset) : 'Image BG'} on ${getFriendlyName(el)}`, el });
+      pushItem({ type: 'bgMedia', cat: m.kind === 'video' ? 'BG Video' : 'BG Image', label: `${m.kind === 'video' ? (m.url ? 'Video URL' : m.preset) : 'Image BG'} on ${getFriendlyName(el)}`, el });
     });
     st.blockSwaps.forEach((b, el) => {
-      list.push({ cat: 'Block', label: `${b.cat} → ${b.name} on ${getFriendlyName(el)}`, el });
+      pushItem({ type: 'block', cat: 'Block', label: `${b.cat} → ${b.name} on ${getFriendlyName(el)}`, el });
     });
     st.shapes.filter(s => s.active).forEach(s => {
-      list.push({ cat: 'Shape', label: `${s.role} ${s.kind}${s.label ? ' · ' + s.label : ''}`, el: s.el || null });
+      pushItem({ type: 'shape', id: s.id, cat: 'Shape', label: `${s.role} ${s.kind}${s.label ? ' · ' + s.label : ''}`, el: s.el || null });
     });
     st.motionBlocks.forEach((m, el) => {
-      list.push({ cat: 'Motion', label: `${m.name} (${m.duration}ms) on ${getFriendlyName(el)}`, el });
+      pushItem({ type: 'motion', cat: 'Motion', label: `${m.name} (${m.duration}ms) on ${getFriendlyName(el)}`, el });
     });
     st.codeBlocks.forEach((_, el) => {
-      list.push({ cat: 'CSS', label: `Custom CSS on ${getFriendlyName(el)}`, el });
+      pushItem({ type: 'code', cat: 'CSS', label: `Custom CSS on ${getFriendlyName(el)}`, el });
     });
     st.styleRefs.filter(r => r.active).forEach(r => {
-      list.push({ cat: r.scope === 'global' ? 'Theme' : 'Layout', label: r.note || r.url || 'Visual Reference', el: r.el || null });
+      pushItem({ type: 'ref', id: r.id, cat: r.scope === 'global' ? 'Theme' : 'Layout', label: r.note || r.url || 'Visual Reference', el: r.el || null });
     });
     if (st.designMdApplied) {
-      list.push({ cat: 'DESIGN.md', label: `${st.designMdApplied.appliedCount} tokens active live`, el: null });
+      pushItem({ type: 'designMd', cat: 'DESIGN.md', label: `${st.designMdApplied.appliedCount} tokens active live`, el: null });
     }
     st.pins.filter(p => p.active).forEach(p => {
-      list.push({ cat: 'Note', label: p.n.slice(0, 40), el: p.el || null });
+      pushItem({ type: 'pin', id: p.id, cat: 'Note', label: p.n.slice(0, 40), el: p.el || null });
+    });
+    Object.entries(st.savedPages || {}).forEach(([path, entry]) => {
+      if (path !== st.pageKey && entry?.body) {
+        pushItem({ type: 'savedPage', id: path, cat: 'Page', label: `${path} (${entry.count || 1} edits)`, el: null });
+      }
     });
     return list;
+  };
+
+  const removeSingleEditItem = it => {
+    if (!it) return;
+    const prevState = st.activeState;
+    const prevDark = st.darkMode;
+    if (it.type === 'style' && it.el) {
+      st.activeState = 'default';
+      st.darkMode = false;
+      const ps = st.styleDiffs.get(it.el);
+      if (ps) {
+        Object.entries(ps).forEach(([p, d]) => {
+          setStyle(it.el, p, d?.b ?? '');
+        });
+      }
+      st.activeState = prevState;
+      st.darkMode = prevDark;
+    } else if (it.type === 'state' && it.el) {
+      const obj = st.stateDiffs.get(it.el);
+      if (obj && obj[it.stateName]) {
+        const snap = { ...obj[it.stateName] };
+        delete obj[it.stateName];
+        if (!Object.keys(obj).length) st.stateDiffs.delete(it.el);
+        syncLiveCss();
+        pushOp({
+          undo: () => {
+            if (!st.stateDiffs.has(it.el)) st.stateDiffs.set(it.el, {});
+            st.stateDiffs.get(it.el)[it.stateName] = snap;
+            syncLiveCss();
+          },
+          redo: () => {
+            const cur = st.stateDiffs.get(it.el);
+            if (cur) { delete cur[it.stateName]; if (!Object.keys(cur).length) st.stateDiffs.delete(it.el); }
+            syncLiveCss();
+          }
+        });
+      }
+    } else if (it.type === 'dark' && it.el) {
+      const snap = { ...(st.darkDiffs.get(it.el) || {}) };
+      st.darkDiffs.delete(it.el);
+      syncDarkCss();
+      pushOp({
+        undo: () => { st.darkDiffs.set(it.el, snap); syncDarkCss(); },
+        redo: () => { st.darkDiffs.delete(it.el); syncDarkCss(); }
+      });
+    } else if (it.type === 'darkFlag') {
+      st.darkIncludeInPatch = false;
+    } else if (it.type === 'gridFlag') {
+      st.grid.includeInPatch = false;
+    } else if (it.type === 'a11yFlag') {
+      st.a11yIncludeInPatch = false;
+    } else if (it.type === 'text' && it.el) {
+      const d = st.textDiffs.get(it.el);
+      if (d) setText(it.el, d.b);
+    } else if (it.type === 'move') {
+      const m = st.domMoves.find(x => x.id === it.id);
+      if (m) m.active = false;
+    } else if (it.type === 'mask' && it.el) {
+      applyMask(it.el, null);
+    } else if (it.type === 'bgMedia' && it.el) {
+      clearBgMedia(it.el);
+    } else if (it.type === 'block' && it.el) {
+      const b = st.blockSwaps.get(it.el);
+      if (b?.isInserted && it.el.hasAttribute('data-m84-inserted')) {
+        const parent = it.el.parentNode;
+        const next = it.el.nextSibling;
+        const doRm = () => { it.el.remove(); st.blockSwaps.delete(it.el); if (st.sel === it.el) st.sel = null; };
+        const doRestore = () => { if (parent?.isConnected) parent.insertBefore(it.el, next && next.parentNode === parent ? next : null); st.blockSwaps.set(it.el, b); };
+        doRm();
+        pushOp({ undo: doRestore, redo: doRm });
+      } else {
+        clearBlockSwap(it.el);
+      }
+    } else if (it.type === 'shape') {
+      removeShape(it.id);
+    } else if (it.type === 'motion' && it.el) {
+      setMotion(it.el, null);
+    } else if (it.type === 'code' && it.el) {
+      const prev = st.codeBlocks.get(it.el);
+      st.codeBlocks.delete(it.el);
+      syncLiveCss();
+      pushOp({
+        undo: () => { if (prev) st.codeBlocks.set(it.el, prev); syncLiveCss(); },
+        redo: () => { st.codeBlocks.delete(it.el); syncLiveCss(); }
+      });
+    } else if (it.type === 'ref') {
+      removeStyleRef(it.id);
+    } else if (it.type === 'designMd') {
+      clearDesignMd();
+    } else if (it.type === 'pin') {
+      const p = st.pins.find(x => x.id === it.id);
+      if (p) {
+        p.active = false;
+        pushOp({ undo: () => { p.active = true; }, redo: () => { p.active = false; } });
+      }
+    } else if (it.type === 'savedPage') {
+      delete st.savedPages[it.id];
+      try { localStorage.setItem('m84-patch-session-pages', JSON.stringify(st.savedPages)); } catch (_) {}
+    }
+  };
+
+  const removeEditsByKeys = keys => {
+    const keySet = new Set(keys || []);
+    if (!keySet.size) return 0;
+    const items = getEditsList().filter(it => keySet.has(it.key));
+    if (!items.length) return 0;
+    withTx(() => {
+      items.forEach(removeSingleEditItem);
+    });
+    st.selectedEdits.clear();
+    return items.length;
+  };
+
+  const syncCustomSectionLive = el => {
+    if (!el || !st.blockSwaps.get(el)?.isCustom) return false;
+    const prevMode = st.blockMode;
+    st.blockMode = 'replace';
+    applyCustomSection(el);
+    st.blockMode = prevMode;
+    return true;
+  };
+
+  const saveCurrentPagePatch = body => {
+    const localCount = countChanges() - Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body).reduce((a, [, v]) => a + (v.count || 1), 0);
+    if (localCount > 0 && body && body.trim()) {
+      st.savedPages[st.pageKey] = { count: localCount, body: body.slice(0, 12000) };
+    } else {
+      delete st.savedPages[st.pageKey];
+    }
+    try { localStorage.setItem('m84-patch-session-pages', JSON.stringify(st.savedPages)); } catch (_) {}
+  };
+
+  const clearSavedPages = () => {
+    st.savedPages = {};
+    try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
   };
 
   return {
@@ -4103,6 +4571,7 @@ function createState() {
     setText,
     siblings,
     moveSibling,
+    moveToContainer,
     reverseChildren,
     addPin,
     applyMask,
@@ -4118,13 +4587,18 @@ function createState() {
     applyBgVideo,
     clearBgMedia,
     applyBlockTemplate,
+    applyCustomSection,
+    syncCustomSectionLive,
     clearBlockSwap,
     undo,
     redo,
     resetAll,
     countChanges,
     getAutoGlobalNote,
-    getEditsList
+    getEditsList,
+    removeEditsByKeys,
+    saveCurrentPagePatch,
+    clearSavedPages
   };
 }
 
@@ -4331,7 +4805,18 @@ function generatePatchPrompt(st, freeNote = '', opts = {}) {
   if (st.blockSwaps?.size) {
     out.push('## Structural Block Swaps (Keep Existing Real Content & Design System)');
     st.blockSwaps.forEach((b, el) => {
-      out.push(`- [${b.cat} → **${b.name}**] on \`${targetSel(st, el)}\`: restructure this section's layout architecture to **${b.name}** (${b.desc}) while strictly preserving all real copy, media, and existing \`:root\` design tokens.`);
+      if (b.isCustom && b.customSpec) {
+        const sp = b.customSpec;
+        const vis = sp.hasImage && sp.layout !== 'centered' ? `visual slot (${sp.imgShape}${sp.imgUrl ? `, src: ${sp.imgUrl}` : ''})` : 'no side visual';
+        const stack = (sp.blocks || []).map((blk, idx) => {
+          if (blk.type === 'ctas') return `${idx + 1}. CTAs (${blk.count || 1}): "${blk.primary || 'Primary'}"${(blk.count || 1) >= 2 ? ` + "${blk.secondary || 'Secondary'}"` : ''}`;
+          if (blk.type === 'image') return `${idx + 1}. Inline Image (${blk.shape || 'rounded'}${blk.text ? `, src: ${blk.text}` : ''})`;
+          return `${idx + 1}. ${blk.type.toUpperCase()}: "${blk.text || ''}"`;
+        }).join(' | ');
+        out.push(`- [Custom Section · **${sp.layout}** · ${vis}] on \`${targetSel(st, el)}\`: ${b.isInserted ? 'insert new section' : 'restructure section'} with ordered content stack [${stack}] using existing \`:root\` design tokens.`);
+      } else {
+        out.push(`- [${b.cat} → **${b.name}**] on \`${targetSel(st, el)}\`: restructure this section's layout architecture to **${b.name}** (${b.desc}) while strictly preserving all real copy, media, and existing \`:root\` design tokens.`);
+      }
     });
     out.push('');
   }
@@ -4374,7 +4859,7 @@ function generatePatchPrompt(st, freeNote = '', opts = {}) {
   if (activeRefs.length) {
     out.push('## Style References');
     activeRefs.forEach((r, idx) => {
-      const imgTag = r.img ? ` [reference image #${++imgIdx}]` : '';
+      const imgTag = r.img ? ` [reference image: m84-ref-${++imgIdx}.png]` : '';
       const urlTag = r.url ? ` · Reference URL: ${r.url}` : '';
       const palTag = r.extractedColors?.length ? ` · Extracted palette: ${r.extractedColors.join(', ')}` : '';
       if (r.scope === 'section') {
@@ -4390,11 +4875,21 @@ function generatePatchPrompt(st, freeNote = '', opts = {}) {
   if (activePins.length) {
     out.push('## Annotations (Element / Zone)');
     activePins.forEach((p, i) => {
-      const imgRefs = p.imgs.map(() => ` [attached image #${++imgIdx}]`).join('');
+      const imgRefs = p.imgs.map(() => ` [attached image: m84-note-${++imgIdx}.png]`).join('');
       const target = p.group ? `zone (${p.group.length} elements) \`${p.s}\`` : `\`${p.s}\``;
       out.push(`- #${i + 1} on ${target}: ${p.n}${imgRefs}`);
     });
     out.push('');
+  }
+
+  const prevPages = Object.entries(st.savedPages || {}).filter(([k, v]) => k !== st.pageKey && v?.body);
+  if (prevPages.length) {
+    out.push('## Previous Pages in This Session');
+    prevPages.forEach(([path, entry]) => {
+      out.push(`### Page: \`${path}\` (${entry.count || 1} edit${(entry.count || 1) > 1 ? 's' : ''})`);
+      out.push(entry.body);
+      out.push('');
+    });
   }
 
   return out.join('\n').trim();
@@ -4406,6 +4901,7 @@ const SECTION_ICONS = {
   Alignment: LUCIDE.alignCenter,
   Typography: LUCIDE.type,
   'Fill & Border': LUCIDE.palette,
+  Media: LUCIDE.image,
   'Shapes & Masks': LUCIDE.shapes,
   Effects: LUCIDE.sparkles,
   'Motion & Code': LUCIDE.activity,
@@ -4764,10 +5260,157 @@ function renderColorGroup(api, prop, label) {
   </div>`;
 }
 
+function renderCsMiniPreview(cs) {
+  const blocksHtml = (cs.blocks || []).map(b => {
+    if (b.type === 'eyebrow') return `<div style="font-size:8.5px;font-weight:700;letter-spacing:.08em;color:#38bdf8;text-transform:uppercase">${esc(b.text || 'TAG')}</div>`;
+    if (b.type === 'heading') return `<div style="font-size:14px;font-weight:800;line-height:1.15;color:#f4f4f5">${esc(b.text || 'Heading')}</div>`;
+    if (b.type === 'body') return `<div style="font-size:10px;line-height:1.4;color:#a1a1aa">${esc((b.text || '').slice(0, 90))}${(b.text || '').length > 90 ? '…' : ''}</div>`;
+    if (b.type === 'image') return `<div class="ax-cs-pvis ${esc(b.shape || 'rounded')}" style="min-height:46px;${b.shape === 'circle' ? 'width:46px;height:46px' : ''}">IMG</div>`;
+    if (b.type === 'ctas') {
+      const c1 = `<span style="background:#0d99ff;color:#fff;padding:4px 9px;border-radius:6px;font-size:9.5px;font-weight:700">${esc(b.primary || 'Primary')}</span>`;
+      const c2 = (b.count || 1) >= 2 ? `<span style="border:1px solid #3f3f46;color:#e4e4e7;padding:4px 9px;border-radius:6px;font-size:9.5px;font-weight:600">${esc(b.secondary || 'Secondary')}</span>` : '';
+      return `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px${cs.layout === 'centered' ? ';justify-content:center' : ''}">${c1}${c2}</div>`;
+    }
+    return '';
+  }).join('');
+  const textCol = `<div style="display:flex;flex-direction:column;gap:5px;min-width:0;${cs.layout === 'centered' ? 'align-items:center;text-align:center' : ''}">${blocksHtml || '<span style="color:#71717a;font-size:10px">Empty stack</span>'}</div>`;
+  if (!cs.hasImage || cs.layout === 'centered') return `<div class="ax-cs-preview">${textCol}</div>`;
+  const visCol = `<div class="ax-cs-pvis ${esc(cs.imgShape || 'rounded')}">${esc((cs.imgShape || 'rounded').toUpperCase())}</div>`;
+  if (cs.layout === 'stack-top') return `<div class="ax-cs-preview"><div class="ax-cs-pgrid">${visCol}${textCol}</div></div>`;
+  if (cs.layout === 'split-left') return `<div class="ax-cs-preview"><div class="ax-cs-pgrid split-left">${visCol}${textCol}</div></div>`;
+  return `<div class="ax-cs-preview"><div class="ax-cs-pgrid split">${textCol}${visCol}</div></div>`;
+}
+function renderCustomBuilderFloat(el, st) {
+  el.classList.toggle('show', !!(st.on && st.customSection?.csFloat));
+  if (!st.on || !st.customSection?.csFloat) return;
+  const sel = st.sel && document.contains(st.sel) ? st.sel : null;
+  const bodyHtml = renderCustomSectionBuilder(st, sel, true);
+  el.innerHTML = `
+    <div class="ax-cs-float-hd" data-cs-fdrag>
+      <strong style="font-size:12px;display:inline-flex;align-items:center;gap:6px">${icon(LUCIDE.blocks)}Custom Section Studio</strong>
+      <button type="button" class="ax-b ic" style="padding:3px" data-cs-fclose>${icon(LUCIDE.x)}</button>
+    </div>
+    <div class="ax-cs-float-body">
+      <div style="min-width:0;display:flex;flex-direction:column;gap:8px">${bodyHtml}</div>
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+        <div class="ax-row"><span style="font-size:11px;font-weight:700;color:#a1a1aa">LIVE MINIATURE PREVIEW</span><span style="font-size:10px;color:#7dd3fc">${esc(st.customSection.layout)}</span></div>
+        ${renderCsMiniPreview(st.customSection)}
+        <button type="button" class="ax-b pri ax-wide" data-cs-apply ${sel ? '' : 'disabled'}>
+          ${icon(LUCIDE.blocks)}${st.blockMode === 'insert' ? 'Insert Custom Section Below' : 'Apply Custom Section'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderCustomSectionBuilder(st, sel, inFloat = false) {
+  const cs = st.customSection;
+  const layouts = [
+    { id: 'split-right', label: 'Text · Img Right', svg: '<rect x="4" y="6" width="18" height="3" rx="1" fill="currentColor"/><rect x="4" y="11" width="14" height="2" rx="1" fill="currentColor" opacity=".45"/><rect x="4" y="16" width="10" height="4" rx="2" fill="#0d99ff"/><circle cx="35" cy="12" r="8" fill="#0d99ff" opacity=".32" stroke="#0d99ff" stroke-width="1.2"/>' },
+    { id: 'split-left', label: 'Img Left · Text', svg: '<circle cx="13" cy="12" r="8" fill="#0d99ff" opacity=".32" stroke="#0d99ff" stroke-width="1.2"/><rect x="26" y="6" width="18" height="3" rx="1" fill="currentColor"/><rect x="26" y="11" width="14" height="2" rx="1" fill="currentColor" opacity=".45"/><rect x="26" y="16" width="10" height="4" rx="2" fill="#0d99ff"/>' },
+    { id: 'stack-top', label: 'Img Top · Stack', svg: '<rect x="12" y="2" width="24" height="9" rx="3" fill="#0d99ff" opacity=".32" stroke="#0d99ff" stroke-width="1.2"/><rect x="10" y="13" width="28" height="3" rx="1" fill="currentColor"/><rect x="14" y="18" width="20" height="3" rx="1.5" fill="#0d99ff"/>' },
+    { id: 'centered', label: 'Text Centered', svg: '<rect x="12" y="5" width="24" height="3" rx="1" fill="currentColor"/><rect x="8" y="10" width="32" height="2" rx="1" fill="currentColor" opacity=".45"/><rect x="16" y="15" width="16" height="4" rx="2" fill="#0d99ff"/>' }
+  ];
+  const shapes = [['rounded', 'Rounded'], ['circle', 'Circle'], ['square', 'Square'], ['pill', 'Pill']];
+  const curLay = layouts.find(l => l.id === cs.layout)?.label || cs.layout;
+  const laySummary = cs.layout === 'centered' || !cs.hasImage ? curLay : `${curLay} · ${cs.imgShape}`;
+  const gripSvg = '<svg class="ax-ic" viewBox="0 0 16 16" fill="currentColor" width="12" height="12"><circle cx="5.5" cy="3.5" r="1.2"/><circle cx="10.5" cy="3.5" r="1.2"/><circle cx="5.5" cy="8" r="1.2"/><circle cx="10.5" cy="8" r="1.2"/><circle cx="5.5" cy="12.5" r="1.2"/><circle cx="10.5" cy="12.5" r="1.2"/></svg>';
+  const tagName = b => ({ eyebrow: 'TAG', heading: 'TITLE', body: 'TEXT', image: 'IMG', ctas: `CTA×${b.count || 1}` }[b.type] || b.type);
+  const previewText = b => {
+    if (b.type === 'ctas') return (b.count || 1) >= 2 ? `${b.primary || 'Primary'} + ${b.secondary || 'Secondary'}` : (b.primary || 'Primary CTA');
+    if (b.type === 'image') return `${b.shape || 'rounded'}${b.text ? ' · ' + b.text : ' placeholder'}`;
+    return b.text || '(empty)';
+  };
+  const tiles = [
+    { tp: 'heading', lbl: 'Title', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="4" y="4" width="28" height="4" rx="1.5" fill="#e4e4e7"/><rect x="4" y="11" width="18" height="2.5" rx="1" fill="#71717a"/></svg>' },
+    { tp: 'body', lbl: 'Text', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="4" y="3" width="32" height="2.5" rx="1" fill="#a1a1aa"/><rect x="4" y="8" width="28" height="2.5" rx="1" fill="#a1a1aa"/><rect x="4" y="13" width="20" height="2.5" rx="1" fill="#71717a"/></svg>' },
+    { tp: 'image', lbl: 'Image', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="6" y="2" width="28" height="16" rx="4" fill="rgba(13,153,255,.2)" stroke="#0d99ff" stroke-width="1.2"/><circle cx="14" cy="8" r="2.2" fill="#7dd3fc"/><path d="M10 15l6-5 5 4 4-3 5 4" stroke="#7dd3fc" stroke-width="1.2" stroke-linecap="round"/></svg>' },
+    { tp: 'ctas', lbl: 'CTA', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="3" y="5" width="16" height="9" rx="4.5" fill="#0d99ff"/><rect x="21" y="5" width="16" height="9" rx="4.5" stroke="#71717a" stroke-width="1.2"/></svg>' }
+  ];
+
+  return `
+    <div class="ax-cs-wrap" style="${inFloat ? 'padding:0' : ''}">
+      ${!inFloat ? `<button type="button" class="ax-cs-float-btn" data-cs-float>${icon(LUCIDE.maximize)}Open Floating Studio ⤢</button>` : ''}
+      <div class="ax-cs-acc">
+        <button type="button" class="ax-cs-acchd" data-cs-acc-lay>
+          <span>1. Layout &amp; Visual</span>
+          <em>${esc(laySummary)}</em>
+          ${icon(cs.openLayout ? LUCIDE.chevDown : LUCIDE.chevRight)}
+        </button>
+        ${cs.openLayout ? `
+        <div class="ax-cs-accbody">
+          <div class="ax-bgrid" style="padding:0">
+            ${layouts.map(l => `<button type="button" class="ax-bcard${cs.layout === l.id ? ' act' : ''}" data-cs-lay="${l.id}" style="padding:6px">
+              <svg class="ax-bsvg" viewBox="0 0 48 24" fill="none" style="height:36px">${l.svg}</svg>
+              <strong>${l.label}</strong>
+            </button>`).join('')}
+          </div>
+          ${cs.layout !== 'centered' ? `
+          ${toggleSwitch('Visual / Image Slot', 'data-cs-img-tog', cs.hasImage, 'Adds an image/visual column in the chosen shape.')}
+          ${cs.hasImage ? `
+          <div class="ax-seg-sm">${shapes.map(([v, lbl]) => `<button type="button" class="ax-b${cs.imgShape === v ? ' act' : ''}" data-cs-shape="${v}">${lbl}</button>`).join('')}</div>
+          <input class="ax-i" type="text" placeholder="Image URL (optional)" value="${esc(cs.imgUrl || '')}" data-cs-imgurl>
+          ` : ''}` : ''}
+        </div>` : ''}
+      </div>
+
+      <div class="ax-f">
+        <div class="ax-row"><span>2. Content Blocks (${cs.blocks.length})</span><span style="font-size:10px;color:#71717a">Drag ⠿ · Click to edit</span></div>
+        <div class="ax-cs-stack" data-cs-stack>
+          ${cs.blocks.map((b, i) => {
+            const isOpen = cs.openBlockId === b.id;
+            return `
+            <div class="ax-cs-item${isOpen ? ' open' : ''}" data-cs-idx="${i}" data-cs-id="${esc(b.id)}">
+              <div class="ax-cs-hd" data-cs-tog="${esc(b.id)}">
+                <span class="ax-cs-drag" data-cs-drag="${i}" title="Drag to reorder">${gripSvg}</span>
+                <span class="ax-cs-tag">${esc(tagName(b))}</span>
+                <span class="ax-cs-prev">${esc(previewText(b))}</span>
+                <button type="button" class="ax-eddel" data-cs-rm="${i}" title="Remove block" style="width:18px;height:18px">${icon(LUCIDE.x)}</button>
+              </div>
+              ${isOpen ? `<div class="ax-cs-body">
+                ${b.type === 'ctas' ? `
+                  <div class="ax-seg-sm">
+                    <button type="button" class="ax-b${(b.count || 1) === 1 ? ' act' : ''}" data-cs-ctacnt="${i}:1">1 CTA</button>
+                    <button type="button" class="ax-b${(b.count || 1) >= 2 ? ' act' : ''}" data-cs-ctacnt="${i}:2">2 CTAs</button>
+                  </div>
+                  <div class="ax-g">
+                    <input class="ax-i" type="text" placeholder="Primary CTA" value="${esc(b.primary || '')}" data-cs-txt="${i}">
+                    ${(b.count || 1) >= 2 ? `<input class="ax-i" type="text" placeholder="Secondary CTA" value="${esc(b.secondary || '')}" data-cs-txt2="${i}">` : ''}
+                  </div>
+                ` : b.type === 'image' ? `
+                  <div class="ax-seg-sm">
+                    ${[['rounded', 'Rounded'], ['circle', 'Circle'], ['pill', 'Pill']].map(([v, l]) => `<button type="button" class="ax-b${(b.shape || 'rounded') === v ? ' act' : ''}" data-cs-blkshape="${i}:${v}">${l}</button>`).join('')}
+                  </div>
+                  <input class="ax-i" type="text" placeholder="Image URL (optional)" value="${esc(b.text || '')}" data-cs-txt="${i}">
+                ` : b.type === 'body' ? `
+                  <textarea class="ax-i" rows="2" placeholder="Content text..." data-cs-txt="${i}">${esc(b.text || '')}</textarea>
+                ` : `
+                  <input class="ax-i" type="text" placeholder="${b.type === 'eyebrow' ? 'Badge / Eyebrow' : 'Heading title'}" value="${esc(b.text || '')}" data-cs-txt="${i}">
+                `}
+              </div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="ax-cs-addbar">
+        ${tiles.map(t => `<button type="button" class="ax-cs-tile" data-cs-add="${t.tp}">${t.svg}<span>+ ${t.lbl}</span></button>`).join('')}
+      </div>
+
+      ${!inFloat ? `
+      ${renderCsMiniPreview(cs)}
+      <button type="button" class="ax-b pri ax-wide" data-cs-apply ${sel ? '' : 'disabled'}>
+        ${icon(LUCIDE.blocks)}${st.blockMode === 'insert' ? 'Insert Custom Section Below' : 'Apply Custom Section'}
+      </button>` : ''}
+    </div>
+  `;
+}
+
 function renderBlocksView(st) {
   const sel = st.sel && document.contains(st.sel) ? st.sel : null;
   const curSwap = sel ? st.blockSwaps.get(sel) : null;
   const tpls = BLOCK_TEMPLATES.filter(t => t.cat === st.blockCat);
+  const isBuilder = st.blockTab === 'builder';
 
   return `
     <div class="ax-s" style="padding-bottom:6px">
@@ -4777,10 +5420,16 @@ function renderBlocksView(st) {
           ${curSwap ? `<span class="ax-badge real">${esc(curSwap.name)}</span>` : ''}
         </div>
         <div style="margin-top:8px">${toggleSwitch('Insert as new section below', 'data-bmode-tog', st.blockMode === 'insert', 'OFF: replaces the selected section. ON: inserts a brand-new section directly below inheriting your page Design System.')}</div>
-        ${st.blockMode === 'replace' ? `<div style="margin-top:6px">${toggleSwitch('Keep my existing content', 'data-bkeep', st.blockKeepContent, 'ON: rearranges your real text & images. OFF: replaces with clean pattern content styled to your page Design System.')}</div>` : ''}
+        <div style="margin-top:6px">${toggleSwitch('Move / Drag inside & between blocks (M)', 'data-reparent-tog', st.dragReparent, 'ON (default): drag any element to reorder inside its block or move into another block.')}</div>
+        ${st.blockMode === 'replace' && !isBuilder ? `<div style="margin-top:6px">${toggleSwitch('Keep my existing content', 'data-bkeep', st.blockKeepContent, 'ON: rearranges your real text & images. OFF: replaces with clean pattern content styled to your page Design System.')}</div>` : ''}
         ${curSwap ? `<button type="button" class="ax-b danger ax-wide" style="padding:5px 8px;font-size:11px" data-block-clear>${icon(LUCIDE.trash)}Reset Block Layout</button>` : ''}
       </div>
+      <div class="ax-seg" style="margin-top:8px">
+        <button type="button" class="ax-b${!isBuilder ? ' act' : ''}" data-btab="templates">Templates</button>
+        <button type="button" class="ax-b${isBuilder ? ' act' : ''}" data-btab="builder">Custom Builder</button>
+      </div>
     </div>
+    ${isBuilder ? renderCustomSectionBuilder(st, sel) : `
     <div class="ax-bcats" style="padding:8px 10px 4px">
       ${renderDropdown(st.openDropdown, 'blockCat', st.blockCat, BLOCK_CATEGORIES.map(c => ({ value: c, label: `${c} (${BLOCK_TEMPLATES.filter(t => t.cat === c).length})`, icon: LUCIDE.blocks })))}
     </div>
@@ -4794,7 +5443,7 @@ function renderBlocksView(st) {
           </button>`
         )
         .join('')}
-    </div>
+    </div>`}
   `;
 }
 
@@ -4962,6 +5611,7 @@ const SECTION_KEYWORDS = {
   Alignment: 'alignment align flex horizontal vertical left center right top bottom stretch space',
   Typography: 'typography font family google fonts size weight line height tracking letter spacing text color',
   'Fill & Border': 'fill background color gradient radial linear image video border radius pill stroke outline',
+  Media: 'media crop cut trim image video inset clip-path object-fit cover contain',
   'Shapes & Masks': 'shapes masks clip-path arc diagonal wave blob circle hexagon diamond bevel pen polygon roundness',
   Effects: 'effects drop shadow blur backdrop glass noise grain opacity',
   'Motion & Code': 'motion animation hover fade spring slide float parallax custom css code',
@@ -5110,7 +5760,6 @@ function renderPanel(pan, api) {
       <button type="button" class="${!isSimple ? 'act' : ''}" data-uimode="pro" data-tip="Master Mode — Full Designer inspector with element-level CSS, Blocks, Layers & Masks">${icon(LUCIDE.palette)}Master</button>
     </div>
     <div style="display:flex;align-items:center;gap:3px;flex:none">
-      <button type="button" class="ax-b ax-hide-btn${st.hideOutline ? ' act' : ''}" data-act="toggle-outline" data-tip="${st.hideOutline ? 'Show blue selection outline on page (H)' : 'Hide blue selection outline on page (H)'}">${icon(st.hideOutline ? LUCIDE.eyeOff : LUCIDE.eye)}<span>${st.hideOutline ? 'Show' : 'Hide'}</span></button>
       <button type="button" class="ax-b ic" data-act="hidepan" data-tip="Close inspector panel">${icon(LUCIDE.x)}</button>
     </div>
   </div>`;
@@ -5369,6 +6018,24 @@ function renderPanel(pan, api) {
     </div>`;
   };
 
+  const mediaHtml = `
+    <div class="ax-hint" style="margin-bottom:6px">Crop / trim edges of any <code>&lt;img&gt;</code>, <code>&lt;video&gt;</code>, or box via <code>clip-path: inset()</code>.</div>
+    ${(() => {
+      const im = (cs.clipPath || '').match(/inset\(([\d.]+)%\s+([\d.]+)%\s+([\d.]+)%\s+([\d.]+)%/);
+      const ct = im ? Math.round(+im[1]) : 0, cr = im ? Math.round(+im[2]) : 0, cb = im ? Math.round(+im[3]) : 0, cl = im ? Math.round(+im[4]) : 0;
+      const row = (lbl, k, v) => `<label class="ax-f"><div class="ax-row"><span>${lbl}</span><span style="color:#7dd3fc">${v}%</span></div><input class="ax-i" type="range" min="0" max="45" value="${v}" data-crop="${k}"></label>`;
+      return `<div class="ax-g" style="gap:6px">${row('Top', 't', ct)}${row('Right', 'r', cr)}${row('Bottom', 'b', cb)}${row('Left', 'l', cl)}</div>` +
+        (im ? `<button type="button" class="ax-b danger ax-wide" style="margin-top:8px;padding:5px 8px;font-size:11px" data-crop-reset>${icon(LUCIDE.trash)}Reset Crop</button>` : '');
+    })()}
+    ${/^(IMG|VIDEO)$/.test(sel.tagName) ? `
+    <div class="ax-f" style="margin-top:8px">
+      <span>Object Fit</span>
+      <div class="ax-seg-sm">
+        ${[['cover', 'Cover'], ['contain', 'Contain'], ['fill', 'Fill']].map(([v, l]) => `<button type="button" class="ax-b${cs.objectFit === v ? ' act' : ''}" data-p="objectFit" data-v="${v}">${l}</button>`).join('')}
+      </div>
+    </div>` : ''}
+  `;
+
   const isPenActive = st.mode === 'pen';
   const shapesHtml = `
     ${favItems.length ? `<div class="ax-row"><span class="ax-f">Favorites (${favItems.length}/5)</span></div><div class="ax-mgrid">${favItems.map(maskBtnHtml).join('')}</div>` : ''}
@@ -5462,6 +6129,16 @@ function renderPanel(pan, api) {
     ${bl ? fxCard('Layer Blur', 'bl', `${bl}px`, `<label class="ax-f">Blur (px)<div class="ax-iw"><span class="ax-iw-ic">◎</span><input class="ax-i ax-scrub" data-fx="filter" type="number" min="0" value="${bl}"></div></label>`) : ''}
     ${bb ? fxCard('Backdrop Blur', 'bb', `${bb}px`, `<label class="ax-f">Blur (px)<div class="ax-iw"><span class="ax-iw-ic">◎</span><input class="ax-i ax-scrub" data-fx="backdropFilter" type="number" min="0" value="${bb}"></div></label>`) : ''}
     ${nz ? fxCard('SVG Noise', 'nz', 'Active', '<span style="color:#a1a1aa;font-size:11px">Subtle SVG grain overlay active on this element.</span>') : ''}
+    <div class="ax-refbox" style="margin-top:8px">
+      <div class="ax-row">
+        <strong style="font-size:11.5px;color:#f4f4f5">Edge Fade (Transparent)</strong>
+        ${sel.style.maskImage ? `<button type="button" class="ax-b danger" style="padding:2px 6px;font-size:10px" data-efade="none">Reset</button>` : ''}
+      </div>
+      <div class="ax-seg-sm" style="margin-top:6px;flex-wrap:wrap">
+        ${[['bottom', 'Bottom'], ['top', 'Top'], ['tb', 'Top+Bot'], ['lr', 'L+R'], ['rad', 'Vignette']].map(([k, lbl]) => `<button type="button" class="ax-b${sel.dataset.m84Fade === k ? ' act' : ''}" data-efade="${k}">${lbl}</button>`).join('')}
+      </div>
+      ${sel.dataset.m84Fade ? `<div class="ax-f" style="margin-top:6px"><div class="ax-row"><span>Fade Edge Size</span><span style="color:#7dd3fc">${sel.dataset.m84FadePct || 25}%</span></div><input class="ax-i" type="range" min="10" max="50" value="${sel.dataset.m84FadePct || 25}" data-efade-pct></div>` : ''}
+    </div>
   `;
 
   // Motion & Code (Category Filters + Target Library CSS/GSAP/Framer + 1-click Custom CSS Examples!)
@@ -5617,6 +6294,7 @@ function renderPanel(pan, api) {
         <button type="button" class="${st.activeState === 'focus' ? 'act' : ''}" data-setstate="focus">:focus</button>
       </div>
       <div style="margin-top:8px">${toggleSwitch('Preview on all matching', 'data-sync-same', st.syncSameType, 'Visually mirrors your edits across all matching buttons/headings on the page without repeating them in the AI Patch prompt.')}</div>
+      <div style="margin-top:6px">${toggleSwitch('Move / Drag inside & between blocks (M)', 'data-reparent-tog', st.dragReparent, 'ON (default): drag any element to reorder inside its block or move into another block.')}</div>
       ${stateHint}
       <div class="ax-nav" style="margin-top:8px">
         <button type="button" class="ax-b" data-nav="up" data-tip="Select parent">↑ Parent</button>
@@ -5641,6 +6319,7 @@ function renderPanel(pan, api) {
         ['Alignment', alignHtml],
         ['Typography', typoHtml],
         ['Fill & Border', fillHtml],
+        ['Media', mediaHtml],
         ['Shapes & Masks', shapesHtml],
         ['Effects', effectsHtml],
         ['Motion & Code', motionCodeHtml],
@@ -5752,12 +6431,23 @@ function bootApexUI() {
   const gridPop = mk('div', 'ax-gridpop');
   const darkPop = mk('div', 'ax-darkpop');
   const cpopEl = mk('div', 'ax-cpop-float');
+  const csFloatEl = mk('div', 'ax-cs-float');
   const pan = mk('div', 'ax-pan');
   const hov = mk('div', 'ax-hov');
+  const dropOv = mk('div', 'ax-drop-ov', '<span></span>');
+  const dropLine = mk('div', 'ax-drop-line', '<span></span>');
   const box = mk(
     'div',
     'ax-box',
-    '<span class="ax-tag"></span><i class="ax-h" data-c="nw" style="left:-5px;top:-5px;cursor:nwse-resize"></i><i class="ax-h" data-c="ne" style="right:-5px;top:-5px;cursor:nesw-resize"></i><i class="ax-h" data-c="sw" style="left:-5px;bottom:-5px;cursor:nesw-resize"></i><i class="ax-h" data-c="se" style="right:-5px;bottom:-5px;cursor:nwse-resize"></i>'
+    '<span class="ax-tag"></span>' +
+      '<i class="ax-h" data-c="nw" style="left:-5px;top:-5px;cursor:nwse-resize"></i>' +
+      '<i class="ax-h" data-c="ne" style="right:-5px;top:-5px;cursor:nesw-resize"></i>' +
+      '<i class="ax-h" data-c="sw" style="left:-5px;bottom:-5px;cursor:nesw-resize"></i>' +
+      '<i class="ax-h" data-c="se" style="right:-5px;bottom:-5px;cursor:nwse-resize"></i>' +
+      '<i class="ax-h" data-c="n" style="left:50%;top:-5px;transform:translateX(-50%);cursor:ns-resize"></i>' +
+      '<i class="ax-h" data-c="s" style="left:50%;bottom:-5px;transform:translateX(-50%);cursor:ns-resize"></i>' +
+      '<i class="ax-h" data-c="w" style="left:-5px;top:50%;transform:translateY(-50%);cursor:ew-resize"></i>' +
+      '<i class="ax-h" data-c="e" style="right:-5px;top:50%;transform:translateY(-50%);cursor:ew-resize"></i>'
   );
   const zb = mk('div', 'ax-zone');
   const svgLayer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -5788,7 +6478,7 @@ function bootApexUI() {
     </div>`
   );
 
-  [tab, gridOv, top, subbar, edpop, gridPop, darkPop, cpopEl, pan, svgLayer, hov, box, zb, pop, mod, tipEl, toastEl].forEach(n => root.appendChild(n));
+  [tab, gridOv, top, subbar, edpop, gridPop, darkPop, cpopEl, csFloatEl, pan, svgLayer, hov, dropOv, dropLine, box, zb, pop, mod, tipEl, toastEl].forEach(n => root.appendChild(n));
 
   let toastTimer = null;
   const showToast = msg => {
@@ -6003,13 +6693,32 @@ function bootApexUI() {
   const renderEditsPop = () => {
     const items = api.getEditsList();
     if (!items.length) {
+      st.selectedEdits.clear();
       edpop.innerHTML = '<div style="color:#a1a1aa;font-size:11.5px;text-align:center;padding:10px">No edits yet. Click an element to start.</div>';
       return;
     }
     st._editItems = items;
+    const validKeys = new Set(items.map(it => it.key));
+    st.selectedEdits.forEach(k => { if (!validKeys.has(k)) st.selectedEdits.delete(k); });
+    const selCount = st.selectedEdits.size;
+    const allSel = selCount === items.length && items.length > 0;
     edpop.innerHTML =
-      `<div class="ax-row" style="margin-bottom:4px"><strong style="font-size:11.5px">Session Edits (${items.length})</strong><button type="button" class="ax-b ic" style="padding:3px" data-ed-close>${icon(LUCIDE.x)}</button></div>` +
-      items.map((it, i) => `<div class="ax-editem" data-ed-idx="${i}"><span class="ax-edcat">${esc(it.cat)}</span><span title="${esc(it.label)}">${esc(it.label)}</span></div>`).join('');
+      `<div class="ax-row" style="margin-bottom:2px"><strong style="font-size:11.5px">Session Edits (${items.length})</strong><button type="button" class="ax-b ic" style="padding:3px" data-ed-close>${icon(LUCIDE.x)}</button></div>` +
+      `<div class="ax-edbar">
+        <button type="button" class="ax-b" style="padding:3px 7px;font-size:10px" data-ed-all>${allSel ? 'Deselect All' : 'Select All'}</button>
+        ${selCount ? `<button type="button" class="ax-b danger" style="padding:3px 8px;font-size:10px" data-ed-del-sel>${icon(LUCIDE.trash)}Delete (${selCount})</button>` : `<span style="font-size:10px;color:#71717a">Check to multiselect</span>`}
+      </div>` +
+      items
+        .map((it, i) => {
+          const isSel = st.selectedEdits.has(it.key);
+          return `<div class="ax-editem${isSel ? ' sel' : ''}" data-ed-idx="${i}">
+            <button type="button" class="ax-edchk${isSel ? ' on' : ''}" data-ed-chk="${esc(it.key)}" aria-label="Select edit">${isSel ? icon(LUCIDE.check) : ''}</button>
+            <span class="ax-edcat">${esc(it.cat)}</span>
+            <span class="ax-edlbl" title="${esc(it.label)}">${esc(it.label)}</span>
+            <button type="button" class="ax-eddel" data-ed-del="${esc(it.key)}" data-tip="Delete this edit" aria-label="Delete edit">${icon(LUCIDE.trash)}</button>
+          </div>`;
+        })
+        .join('');
   };
 
   const renderGridOverlay = () => {
@@ -6202,12 +6911,21 @@ function bootApexUI() {
   const syncPanel = () => {
     renderPanel(pan, api);
     renderColorStudioFloat(cpopEl, api);
+    renderCustomBuilderFloat(csFloatEl, st);
   };
 
+  let saveTimer = null;
   api.st.onChange = () => {
     updateToolbar();
     syncOverlays();
     if (!scrub && !liveSlider && !svDrag && !st.suppressRender) syncPanel();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        const body = generatePatchPrompt({ ...api, st: { ...st, savedPages: {} } }, '', false);
+        api.saveCurrentPagePatch(body);
+      } catch (_) {}
+    }, 250);
   };
 
   const select = el => {
@@ -6284,6 +7002,7 @@ function bootApexUI() {
       gridPop.classList.remove('show');
       darkPop.classList.remove('show');
       cpopEl.classList.remove('show');
+      csFloatEl.classList.remove('show');
       gridOv.classList.remove('show');
       subbar.classList.remove('show');
       if (st.viewport?.mode !== 'desktop') api.applyViewport('desktop', false);
@@ -6305,6 +7024,44 @@ function bootApexUI() {
 
   edpop.onclick = e => {
     if (e.target.closest('[data-ed-close]')) { edpop.classList.remove('show'); updateToolbar(); return; }
+    if (e.target.closest('[data-ed-all]')) {
+      const items = st._editItems || [];
+      if (st.selectedEdits.size === items.length) st.selectedEdits.clear();
+      else items.forEach(it => st.selectedEdits.add(it.key));
+      renderEditsPop();
+      return;
+    }
+    if (e.target.closest('[data-ed-del-sel]')) {
+      const n = api.removeEditsByKeys([...st.selectedEdits]);
+      if (n) {
+        renderEditsPop();
+        renderPanel(pan, api);
+        updateToolbar();
+        setTimeout(syncOverlays, 60);
+        showToast(`Deleted ${n} edit${n > 1 ? 's' : ''}`);
+      }
+      return;
+    }
+    const delBtn = e.target.closest('[data-ed-del]');
+    if (delBtn) {
+      const n = api.removeEditsByKeys([delBtn.dataset.edDel]);
+      if (n) {
+        renderEditsPop();
+        renderPanel(pan, api);
+        updateToolbar();
+        setTimeout(syncOverlays, 60);
+        showToast('Edit deleted');
+      }
+      return;
+    }
+    const chkBtn = e.target.closest('[data-ed-chk]');
+    if (chkBtn) {
+      const k = chkBtn.dataset.edChk;
+      if (st.selectedEdits.has(k)) st.selectedEdits.delete(k);
+      else st.selectedEdits.add(k);
+      renderEditsPop();
+      return;
+    }
     const row = e.target.closest('[data-ed-idx]');
     if (!row) return;
     const it = (st._editItems || [])[+row.dataset.edIdx];
@@ -6434,6 +7191,7 @@ function bootApexUI() {
       gridPop.classList.remove('show');
       darkPop.classList.remove('show');
       cpopEl.classList.remove('show');
+      csFloatEl.classList.remove('show');
     }
     if (a === 'export') {
       edpop.classList.remove('show');
@@ -6443,17 +7201,18 @@ function bootApexUI() {
       applyExportPreset(st.exportPreset || 'auto');
       mod.querySelector('[data-ms]').textContent = 'Copy and paste into any AI coding assistant.';
       mod.classList.add('show');
-      const refImgs = st.styleRefs.filter(r => r.active && r.img).map(r => r.img);
-      const pinImgs = st.pins.filter(p => p.active).flatMap(p => p.imgs);
+      const refImgs = st.styleRefs.filter(r => r.active && r.img).map((r, i) => ({ u: r.img, name: `m84-ref-${i + 1}.png` }));
+      const pinImgs = st.pins.filter(p => p.active).flatMap(p => p.imgs).map((u, i) => ({ u, name: `m84-note-${refImgs.length + i + 1}.png` }));
       const im = [...refImgs, ...pinImgs];
+      st._exportImgs = im;
       const imgsBox = mod.querySelector('[data-imgs]');
       imgsBox.textContent = '';
       if (im.length) {
         const hint = document.createElement('div');
         hint.style.cssText = 'width:100%;color:#a1a1aa;font-size:11px';
-        hint.textContent = 'Attached images (click Copy Image and press Ctrl+V into your AI chat alongside the patch prompt):';
+        hint.textContent = 'Attached images (referenced by filename in the prompt above — Copy Patch tries to copy both text & image, or use Copy/Save):';
         imgsBox.appendChild(hint);
-        im.forEach((u, k) => {
+        im.forEach(({ u, name }, k) => {
           const fig = document.createElement('figure');
           fig.style.cssText = 'margin:0;padding:6px;background:#23232a;border:1px solid #3f3f46;border-radius:8px;display:flex;flex-direction:column;gap:5px;align-items:flex-start';
           const img = document.createElement('img');
@@ -6464,16 +7223,22 @@ function bootApexUI() {
           row.className = 'ax-row';
           row.style.width = '100%';
           const cap = document.createElement('span');
-          cap.style.cssText = 'font-size:10.5px;color:#a1a1aa;font-weight:600';
-          cap.textContent = 'Image #' + (k + 1);
+          cap.style.cssText = 'font-size:10.5px;color:#7dd3fc;font-weight:600;font-family:ui-monospace,monospace';
+          cap.textContent = name;
           const cpBtn = document.createElement('button');
           cpBtn.type = 'button';
           cpBtn.className = 'ax-b pri';
           cpBtn.style.cssText = 'padding:3px 7px;font-size:10.5px';
           cpBtn.dataset.copyImg = String(k);
-          cpBtn.innerHTML = `${icon(LUCIDE.copy)}Copy Image`;
+          cpBtn.innerHTML = `${icon(LUCIDE.copy)}Copy`;
           cpBtn.onclick = () => copyDataUrlAsPng(u, cpBtn);
-          row.append(cap, cpBtn);
+          const dlBtn = document.createElement('a');
+          dlBtn.href = u;
+          dlBtn.download = name;
+          dlBtn.className = 'ax-b';
+          dlBtn.style.cssText = 'padding:3px 7px;font-size:10.5px;text-decoration:none';
+          dlBtn.textContent = 'Save';
+          row.append(cap, cpBtn, dlBtn);
           fig.append(img, row);
           imgsBox.appendChild(fig);
         });
@@ -7147,6 +7912,183 @@ function bootApexUI() {
     }
   });
 
+  // Shared Drag & Drop + Input + Click helpers for Custom Section Builder (panel + floating studio)
+  const attachCsDrag = container => {
+    container.addEventListener('pointerdown', e => {
+      const handle = e.target.closest('[data-cs-drag]');
+      if (!handle) return;
+      e.preventDefault();
+      const fromIdx = +handle.dataset.csDrag;
+      const stack = container.querySelector('[data-cs-stack]');
+      const srcItem = handle.closest('.ax-cs-item');
+      if (!stack || !srcItem) return;
+      srcItem.classList.add('dragging');
+      let toIdx = fromIdx;
+      let placeAfter = false;
+
+      const clearDrops = () => stack.querySelectorAll('.ax-cs-item').forEach(el => el.classList.remove('drop-top', 'drop-bot'));
+      const onMove = ev => {
+        clearDrops();
+        const rows = [...stack.querySelectorAll('.ax-cs-item')];
+        for (const row of rows) {
+          const rect = row.getBoundingClientRect();
+          if (ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
+            toIdx = +row.dataset.csIdx;
+            placeAfter = ev.clientY > rect.top + rect.height / 2;
+            if (toIdx !== fromIdx) row.classList.add(placeAfter ? 'drop-bot' : 'drop-top');
+            break;
+          }
+        }
+      };
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove, true);
+        window.removeEventListener('pointerup', onUp, true);
+        srcItem.classList.remove('dragging');
+        clearDrops();
+        let dest = toIdx + (placeAfter ? 1 : 0);
+        if (dest > fromIdx) dest -= 1;
+        const arr = st.customSection.blocks;
+        if (dest !== fromIdx && dest >= 0 && dest < arr.length) {
+          const [moved] = arr.splice(fromIdx, 1);
+          arr.splice(dest, 0, moved);
+          api.syncCustomSectionLive(st.sel);
+          syncPanel();
+        }
+      };
+      window.addEventListener('pointermove', onMove, true);
+      window.addEventListener('pointerup', onUp, true);
+    });
+  };
+  attachCsDrag(pan);
+  attachCsDrag(csFloatEl);
+
+  const handleCsInput = t => {
+    if (t.dataset.csImgurl !== undefined) { st.customSection.imgUrl = t.value; api.syncCustomSectionLive(st.sel); return true; }
+    if (t.dataset.csTxt !== undefined) {
+      const blk = st.customSection.blocks[+t.dataset.csTxt];
+      if (blk) {
+        if (blk.type === 'ctas') blk.primary = t.value;
+        else blk.text = t.value;
+        const rowPrev = t.closest('.ax-cs-item')?.querySelector('.ax-cs-prev');
+        if (rowPrev) rowPrev.textContent = blk.type === 'ctas' ? ((blk.count || 1) >= 2 ? `${blk.primary || 'Primary'} + ${blk.secondary || 'Secondary'}` : (blk.primary || 'Primary CTA')) : (blk.text || '(empty)');
+        api.syncCustomSectionLive(st.sel);
+      }
+      return true;
+    }
+    if (t.dataset.csTxt2 !== undefined) {
+      const blk = st.customSection.blocks[+t.dataset.csTxt2];
+      if (blk && blk.type === 'ctas') {
+        blk.secondary = t.value;
+        const rowPrev = t.closest('.ax-cs-item')?.querySelector('.ax-cs-prev');
+        if (rowPrev) rowPrev.textContent = `${blk.primary || 'Primary'} + ${blk.secondary || 'Secondary'}`;
+        api.syncCustomSectionLive(st.sel);
+      }
+      return true;
+    }
+    return false;
+  };
+
+  const handleCsClick = e => {
+    if (e.target.closest('[data-cs-fclose]')) {
+      st.customSection.csFloat = false;
+      renderCustomBuilderFloat(csFloatEl, st);
+      return true;
+    }
+    const csTog = e.target.closest('[data-cs-tog]');
+    if (csTog && !e.target.closest('[data-cs-rm],[data-cs-drag]')) {
+      const id = csTog.dataset.csTog;
+      st.customSection.openBlockId = st.customSection.openBlockId === id ? null : id;
+      syncPanel();
+      return true;
+    }
+    const b = e.target.closest('button');
+    if (!b) return false;
+    if (b.dataset.csFloat !== undefined) {
+      st.customSection.csFloat = !st.customSection.csFloat;
+      renderCustomBuilderFloat(csFloatEl, st);
+      return true;
+    }
+    if (b.dataset.csAccLay !== undefined) { st.customSection.openLayout = !st.customSection.openLayout; syncPanel(); return true; }
+    if (b.dataset.csLay) { st.customSection.layout = b.dataset.csLay; api.syncCustomSectionLive(st.sel); syncPanel(); return true; }
+    if (b.dataset.csImgTog !== undefined) { st.customSection.hasImage = !st.customSection.hasImage; api.syncCustomSectionLive(st.sel); syncPanel(); return true; }
+    if (b.dataset.csShape) { st.customSection.imgShape = b.dataset.csShape; api.syncCustomSectionLive(st.sel); syncPanel(); return true; }
+    if (b.dataset.csCtacnt) {
+      const [idx, cnt] = b.dataset.csCtacnt.split(':').map(Number);
+      const blk = st.customSection.blocks[idx];
+      if (blk) blk.count = cnt;
+      api.syncCustomSectionLive(st.sel);
+      syncPanel();
+      return true;
+    }
+    if (b.dataset.csBlkshape) {
+      const [idxStr, shp] = b.dataset.csBlkshape.split(':');
+      const blk = st.customSection.blocks[+idxStr];
+      if (blk) blk.shape = shp;
+      api.syncCustomSectionLive(st.sel);
+      syncPanel();
+      return true;
+    }
+    if (b.dataset.csRm !== undefined) {
+      const rm = st.customSection.blocks.splice(+b.dataset.csRm, 1)[0];
+      if (rm && st.customSection.openBlockId === rm.id) st.customSection.openBlockId = null;
+      api.syncCustomSectionLive(st.sel);
+      syncPanel();
+      return true;
+    }
+    if (b.dataset.csAdd) {
+      const tp = b.dataset.csAdd;
+      const id = 'cs_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      if (tp === 'heading') st.customSection.blocks.push({ id, type: 'heading', text: 'New Heading' });
+      else if (tp === 'body') st.customSection.blocks.push({ id, type: 'body', text: 'Add supporting content or details here.' });
+      else if (tp === 'image') st.customSection.blocks.push({ id, type: 'image', shape: 'rounded', text: '' });
+      else if (tp === 'ctas') st.customSection.blocks.push({ id, type: 'ctas', count: 2, primary: 'Primary Action', secondary: 'Secondary' });
+      st.customSection.openBlockId = id;
+      api.syncCustomSectionLive(st.sel);
+      syncPanel();
+      return true;
+    }
+    if (b.dataset.csApply !== undefined && st.sel) {
+      pulseHideOutline();
+      const wasInsert = st.blockMode === 'insert';
+      api.applyCustomSection(st.sel);
+      showToast(wasInsert ? 'Inserted Custom Section below!' : 'Custom Section applied!');
+      setTimeout(syncOverlays, 80);
+      return true;
+    }
+    return false;
+  };
+
+  csFloatEl.addEventListener('mousedown', e => {
+    const hd = e.target.closest('[data-cs-fdrag]');
+    if (!hd || e.target.closest('button')) return;
+    e.preventDefault();
+    const r = csFloatEl.getBoundingClientRect();
+    Object.assign(csFloatEl.style, { left: r.left + 'px', top: r.top + 'px', right: 'auto' });
+    const sx = e.clientX, sy = e.clientY, ox = r.left, oy = r.top;
+    const onMv = ev => {
+      csFloatEl.style.left = Math.max(8, Math.min(window.innerWidth - csFloatEl.offsetWidth - 8, ox + ev.clientX - sx)) + 'px';
+      csFloatEl.style.top = Math.max(8, Math.min(window.innerHeight - 60, oy + ev.clientY - sy)) + 'px';
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMv, true);
+      window.removeEventListener('mouseup', onUp, true);
+    };
+    window.addEventListener('mousemove', onMv, true);
+    window.addEventListener('mouseup', onUp, true);
+  });
+  csFloatEl.addEventListener('input', e => {
+    if (handleCsInput(e.target)) {
+      const prev = csFloatEl.querySelector('.ax-cs-preview');
+      if (prev && st.customSection.csFloat) {
+        const tmp = document.createElement('div');
+        renderCustomBuilderFloat(tmp, st);
+        const nextPrev = tmp.querySelector('.ax-cs-preview');
+        if (nextPrev) prev.innerHTML = nextPrev.innerHTML;
+      }
+    }
+  });
+  csFloatEl.addEventListener('click', e => { handleCsClick(e); });
+
   // 60FPS Live Input Handler
   pan.addEventListener('input', e => {
     const t = e.target;
@@ -7166,9 +8108,47 @@ function bootApexUI() {
       if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
       return;
     }
+    if (t.dataset.crop !== undefined && st.sel) {
+      const vals = { t: 0, r: 0, b: 0, l: 0 };
+      pan.querySelectorAll('[data-crop]').forEach(inp => { vals[inp.dataset.crop] = Math.max(0, Math.min(45, parseInt(inp.value, 10) || 0)); });
+      const lbl = t.closest('.ax-f')?.querySelector('.ax-row span:last-child');
+      if (lbl) lbl.textContent = (vals[t.dataset.crop] || 0) + '%';
+      const sum = vals.t + vals.r + vals.b + vals.l;
+      api.withTx(() => {
+        api.setStyle(st.sel, 'clipPath', sum ? `inset(${vals.t}% ${vals.r}% ${vals.b}% ${vals.l}%)` : '');
+        if (/^(IMG|VIDEO)$/.test(st.sel.tagName) && sum) api.setStyle(st.sel, 'objectFit', 'cover');
+      });
+      return;
+    }
+    if (t.dataset.efadePct !== undefined && st.sel) {
+      const pct = Math.max(10, Math.min(50, parseInt(t.value, 10) || 25));
+      st.sel.dataset.m84FadePct = String(pct);
+      const kind = st.sel.dataset.m84Fade || 'bottom';
+      const val = kind === 'bottom' ? `linear-gradient(to bottom, black 0%, black ${100 - pct}%, transparent 100%)`
+        : kind === 'top' ? `linear-gradient(to top, black 0%, black ${100 - pct}%, transparent 100%)`
+        : kind === 'tb' ? `linear-gradient(to bottom, transparent 0%, black ${pct}%, black ${100 - pct}%, transparent 100%)`
+        : kind === 'lr' ? `linear-gradient(to right, transparent 0%, black ${pct}%, black ${100 - pct}%, transparent 100%)`
+        : `radial-gradient(ellipse at center, black ${100 - pct * 1.4}%, transparent 100%)`;
+      api.setStyle(st.sel, 'maskImage', val);
+      api.setStyle(st.sel, 'WebkitMaskImage', val);
+      renderPanel(pan, api);
+      return;
+    }
     if (t.dataset.refUrl !== undefined || t.dataset.dmdUrl !== undefined) { st.refDraft.url = t.value; return; }
     if (t.dataset.refNote !== undefined) { st.refDraft.note = t.value; return; }
     if (t.dataset.refDmd !== undefined) { st.refDraft.designMd = t.value; return; }
+    if (handleCsInput(t)) {
+      const prev = pan.querySelector('.ax-cs-preview');
+      if (prev) {
+        const tmp = document.createElement('div');
+        st.customSection.csFloat = true;
+        renderCustomBuilderFloat(tmp, st);
+        st.customSection.csFloat = false;
+        const nextPrev = tmp.querySelector('.ax-cs-preview');
+        if (nextPrev) prev.innerHTML = nextPrev.innerHTML;
+      }
+      return;
+    }
     if (t.dataset.smHscale !== undefined) {
       const v = parseInt(t.value, 10) || 100;
       const lbl = pan.querySelector('[data-sm-hlbl]');
@@ -7403,6 +8383,12 @@ function bootApexUI() {
       updateToolbar();
       return;
     }
+    if (t.dataset.reparentTog !== undefined) {
+      st.dragReparent = !!t.checked;
+      renderPanel(pan, api);
+      showToast(st.dragReparent ? 'Smart Drag & Drop ON' : 'Free Transform Drag ON');
+      return;
+    }
     if (t.dataset.bmodeTog !== undefined) {
       st.blockMode = t.checked ? 'insert' : 'replace';
       renderPanel(pan, api);
@@ -7601,6 +8587,8 @@ function bootApexUI() {
       pan.querySelectorAll('.ax-dd.open').forEach(d => d.classList.remove('open'));
     }
 
+    if (handleCsClick(e)) return;
+
     const ltog = e.target.closest('[data-ltog]');
     if (ltog) {
       e.stopPropagation();
@@ -7777,6 +8765,11 @@ function bootApexUI() {
       renderPanel(pan, api);
       updateToolbar();
       showToast('Theme overrides cleared');
+      return;
+    }
+    if (b.dataset.btab) {
+      st.blockTab = b.dataset.btab;
+      renderPanel(pan, api);
       return;
     }
     if (b.dataset.blockApply && st.sel) {
@@ -7993,6 +8986,31 @@ function bootApexUI() {
 
     if (b.dataset.mv) { api.moveSibling(st.sel, +b.dataset.mv); return; }
     if (b.dataset.mvf !== undefined) { api.reverseChildren(st.sel); return; }
+    if (b.dataset.cropReset !== undefined && st.sel) {
+      api.setStyle(st.sel, 'clipPath', '');
+      renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.efade && st.sel) {
+      const kind = b.dataset.efade;
+      if (kind === 'none') {
+        delete st.sel.dataset.m84Fade;
+        delete st.sel.dataset.m84FadePct;
+        api.withTx(() => { api.setStyle(st.sel, 'maskImage', ''); api.setStyle(st.sel, 'WebkitMaskImage', ''); });
+      } else {
+        const pct = parseInt(st.sel.dataset.m84FadePct || '25', 10);
+        st.sel.dataset.m84Fade = kind;
+        st.sel.dataset.m84FadePct = String(pct);
+        const val = kind === 'bottom' ? `linear-gradient(to bottom, black 0%, black ${100 - pct}%, transparent 100%)`
+          : kind === 'top' ? `linear-gradient(to top, black 0%, black ${100 - pct}%, transparent 100%)`
+          : kind === 'tb' ? `linear-gradient(to bottom, transparent 0%, black ${pct}%, black ${100 - pct}%, transparent 100%)`
+          : kind === 'lr' ? `linear-gradient(to right, transparent 0%, black ${pct}%, black ${100 - pct}%, transparent 100%)`
+          : `radial-gradient(ellipse at center, black ${100 - pct * 1.4}%, transparent 100%)`;
+        api.withTx(() => { api.setStyle(st.sel, 'maskImage', val); api.setStyle(st.sel, 'WebkitMaskImage', val); });
+      }
+      renderPanel(pan, api);
+      return;
+    }
     if (b.dataset.maskClear !== undefined) { api.applyMask(st.sel, null, st.maskDepth); return; }
     if (b.dataset.cssEx) {
       const ex = CUSTOM_CSS_EXAMPLES.find(x => x.id === b.dataset.cssEx);
@@ -8161,11 +9179,34 @@ function bootApexUI() {
       const ms = mod.querySelector('[data-ms]');
       const payload = lastGeneratedPatch;
       ta.value = payload;
-      const ok = () => (ms.textContent = '✓ Copied! Paste it into GPT, Claude, Antigravity, or Cursor.');
+      const ok = msg => (ms.textContent = msg || '✓ Copied! Paste it into GPT, Claude, Antigravity, or Cursor.');
       const fail = () => { ta.focus(); ta.select(); ms.textContent = 'Copy blocked — press Ctrl+C / Cmd+C to copy manually.'; };
       const fallbackCopy = () => { ta.focus(); ta.select(); let res = false; try { res = document.execCommand('copy'); } catch (_) {} res ? ok() : fail(); };
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(payload).then(ok).catch(fallbackCopy);
-      else fallbackCopy();
+      const firstImg = (st._exportImgs || [])[0];
+      if (firstImg && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+        (async () => {
+          try {
+            const img = new Image();
+            await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = firstImg.u; });
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth || img.width || 1;
+            c.height = img.naturalHeight || img.height || 1;
+            c.getContext('2d').drawImage(img, 0, 0);
+            const pngBlob = await new Promise(res => c.toBlob(res, 'image/png'));
+            if (!pngBlob) throw new Error('blob-fail');
+            const txtBlob = new Blob([payload], { type: 'text/plain' });
+            await navigator.clipboard.write([new ClipboardItem({ 'text/plain': txtBlob, 'image/png': pngBlob })]);
+            ok(`✓ Copied Patch + ${firstImg.name} together! Press Ctrl+V in your AI chat.`);
+          } catch (_) {
+            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(payload).then(() => ok()).catch(fallbackCopy);
+            else fallbackCopy();
+          }
+        })();
+      } else if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(payload).then(() => ok()).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
     }
   };
   mod.querySelector('[data-note]').addEventListener('input', updateModalExport);
@@ -8250,7 +9291,14 @@ function bootApexUI() {
     if (!h || !st.sel || !isInteractive()) return;
     e.preventDefault();
     const r = st.sel.getBoundingClientRect();
-    drag = { k: 'resize', el: st.sel, c: h.dataset.c, x: e.clientX, y: e.clientY, w: r.width, h: r.height, ratio: r.width / (r.height || 1), prevW: st.sel.style.width, prevH: st.sel.style.height };
+    const cs = getComputedStyle(st.sel);
+    drag = {
+      k: 'resize', el: st.sel, c: h.dataset.c, x: e.clientX, y: e.clientY,
+      w: r.width, h: r.height, ratio: r.width / (r.height || 1),
+      ml: parseFloat(cs.marginLeft) || 0, mt: parseFloat(cs.marginTop) || 0,
+      prevW: st.sel.style.width, prevH: st.sel.style.height,
+      prevML: st.sel.style.marginLeft, prevMT: st.sel.style.marginTop
+    };
   });
 
   const targetFromEvent = e => {
@@ -8305,6 +9353,11 @@ function bootApexUI() {
         return;
       }
       if (st.mode === 'select' && st.sel && st.sel === t) {
+        if (st.dragReparent || e.altKey) {
+          e.preventDefault();
+          drag = { k: 'reparent', el: st.sel, x: e.clientX, y: e.clientY, dropTarget: null, refNode: null, posLabel: '' };
+          return;
+        }
         const m = (st.sel.style.transform || '').match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
         drag = { k: 'move', el: st.sel, x: e.clientX, y: e.clientY, tx: m ? +m[1] : 0, ty: m ? +m[2] : 0, prevTransform: st.sel.style.transform };
       }
@@ -8471,9 +9524,58 @@ function bootApexUI() {
     if (drag) {
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
+      if (drag.k === 'reparent') {
+        drag.moved = drag.moved || Math.hypot(dx, dy) > 6;
+        if (!drag.moved) return;
+        const prevVis = drag.el.style.pointerEvents;
+        drag.el.style.pointerEvents = 'none';
+        const raw = document.elementFromPoint(e.clientX, e.clientY);
+        drag.el.style.pointerEvents = prevVis;
+        if (!raw || isApexNode(raw) || drag.el.contains(raw) || raw === drag.el || raw === document.documentElement) {
+          drag.dropTarget = null; drag.refNode = null;
+          dropOv.style.display = 'none'; dropLine.style.display = 'none';
+          return;
+        }
+        const isContainer = /^(SECTION|ARTICLE|MAIN|HEADER|FOOTER|NAV|ASIDE|UL|OL|FORM|BODY)$/.test(raw.tagName);
+        const sibParent = raw.parentElement;
+        // If hovering over a non-container leaf/card sibling (e.g. h1, p, a, button, .kpi), show exact before/after insertion line!
+        if (!isContainer && sibParent && sibParent !== document.documentElement && !drag.el.contains(sibParent)) {
+          const sr = raw.getBoundingClientRect();
+          const pcs = getComputedStyle(sibParent);
+          const isRow = /flex/.test(pcs.display) && /^row/.test(pcs.flexDirection);
+          const after = isRow ? (e.clientX > sr.left + sr.width / 2) : (e.clientY > sr.top + sr.height / 2);
+          drag.dropTarget = sibParent;
+          drag.refNode = after ? raw.nextSibling : raw;
+          drag.posLabel = after ? 'after' : 'before';
+          const lbl = `${after ? 'After' : 'Before'} ${raw.tagName.toLowerCase()}${raw.id ? '#' + raw.id : ''}`;
+          dropOv.style.display = 'none';
+          if (isRow) {
+            Object.assign(dropLine.style, { display: 'block', left: (after ? sr.right - 2 : sr.left - 2) + 'px', top: sr.top + 'px', width: '4px', height: Math.max(18, sr.height) + 'px' });
+          } else {
+            Object.assign(dropLine.style, { display: 'block', left: sr.left + 'px', top: (after ? sr.bottom - 2 : sr.top - 2) + 'px', width: Math.max(40, sr.width) + 'px', height: '4px' });
+          }
+          dropLine.querySelector('span').textContent = lbl;
+        } else {
+          const dest = raw.closest('section,article,main,header,footer,nav,aside,ul,ol,form,div') || raw;
+          if (dest && dest !== document.documentElement && !drag.el.contains(dest)) {
+            drag.dropTarget = dest;
+            drag.refNode = null;
+            drag.posLabel = 'inside';
+            const dr = dest.getBoundingClientRect();
+            dropLine.style.display = 'none';
+            Object.assign(dropOv.style, { display: 'block', left: dr.left + 'px', top: dr.top + 'px', width: dr.width + 'px', height: dr.height + 'px' });
+            dropOv.querySelector('span').textContent = `Drop inside ${dest.tagName.toLowerCase()}${dest.id ? '#' + dest.id : ''}`;
+          } else {
+            drag.dropTarget = null; drag.refNode = null;
+            dropOv.style.display = 'none'; dropLine.style.display = 'none';
+          }
+        }
+        return;
+      }
       if (drag.k === 'resize') {
         drag.moved = true;
-        const rawW = Math.max(24, drag.w + (drag.c.includes('e') ? dx : -dx));
+        const hasX = drag.c.includes('e') || drag.c.includes('w');
+        const hasY = drag.c.includes('n') || drag.c.includes('s');
         const par = drag.el.parentElement;
         let maxW = document.documentElement.clientWidth - 16;
         if (par && par !== document.body && par !== document.documentElement) {
@@ -8482,12 +9584,29 @@ function bootApexUI() {
           const padX = (parseFloat(pcs.paddingLeft) || 0) + (parseFloat(pcs.paddingRight) || 0);
           maxW = Math.min(maxW, Math.max(drag.w, pr.width - padX));
         }
-        const w = Math.min(rawW, maxW);
-        const h = e.shiftKey || st.lock ? Math.round(w / drag.ratio) : Math.max(16, drag.h + (drag.c.includes('s') ? dy : -dy));
+        const rawW = hasX ? Math.max(24, drag.w + (drag.c.includes('e') ? dx : -dx)) : drag.w;
+        const w = hasX ? Math.min(rawW, maxW) : drag.w;
+        const h = (e.shiftKey || st.lock) && hasX ? Math.round(w / drag.ratio) : hasY ? Math.max(16, drag.h + (drag.c.includes('s') ? dy : -dy)) : drag.h;
         drag.el.style.boxSizing = 'border-box';
         drag.el.style.maxWidth = '100%';
-        drag.el.style.width = Math.round(w) + 'px'; drag.el.style.height = Math.round(h) + 'px';
-        drag.finalW = Math.round(w) + 'px'; drag.finalH = Math.round(h) + 'px';
+        if (hasX) {
+          drag.el.style.width = Math.round(w) + 'px';
+          drag.finalW = Math.round(w) + 'px';
+          if (drag.c.includes('w')) {
+            const newML = Math.max(0, Math.round(drag.ml + (drag.w - w)));
+            drag.el.style.marginLeft = newML + 'px';
+            drag.finalML = newML + 'px';
+          }
+        }
+        if (hasY || ((e.shiftKey || st.lock) && hasX)) {
+          drag.el.style.height = Math.round(h) + 'px';
+          drag.finalH = Math.round(h) + 'px';
+          if (drag.c.includes('n')) {
+            const newMT = Math.max(0, Math.round(drag.mt + (drag.h - h)));
+            drag.el.style.marginTop = newMT + 'px';
+            drag.finalMT = newMT + 'px';
+          }
+        }
         syncOverlays();
       } else if (drag.moved || Math.abs(dx) + Math.abs(dy) > 4) {
         drag.moved = true;
@@ -8560,9 +9679,23 @@ function bootApexUI() {
       const d = drag;
       drag = null;
       if (d.moved) {
-        if (d.k === 'resize') {
+        if (d.k === 'reparent') {
+          dropOv.style.display = 'none';
+          dropLine.style.display = 'none';
+          if (d.moved && d.dropTarget && api.moveToContainer(d.el, d.dropTarget, d.refNode, d.posLabel)) {
+            st.sel = d.el;
+            showToast(`Moved ${d.posLabel || 'into'} ${d.dropTarget.tagName.toLowerCase()}`);
+            setTimeout(() => { syncOverlays(); syncPanel(); }, 40);
+          }
+        } else if (d.k === 'resize') {
           d.el.style.width = d.prevW; d.el.style.height = d.prevH;
-          api.withTx(() => { api.setStyle(d.el, 'width', d.finalW); api.setStyle(d.el, 'height', d.finalH); });
+          d.el.style.marginLeft = d.prevML; d.el.style.marginTop = d.prevMT;
+          api.withTx(() => {
+            if (d.finalW) api.setStyle(d.el, 'width', d.finalW);
+            if (d.finalH) api.setStyle(d.el, 'height', d.finalH);
+            if (d.finalML !== undefined) api.setStyle(d.el, 'marginLeft', d.finalML);
+            if (d.finalMT !== undefined) api.setStyle(d.el, 'marginTop', d.finalMT);
+          });
         } else if (d.k === 'move') {
           d.el.style.transform = d.prevTransform;
           api.setStyle(d.el, 'transform', d.finalTransform);
@@ -8677,6 +9810,7 @@ function bootApexUI() {
     if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? api.redo() : api.undo(); return; }
     if (k === ' ' && !spacePreview) { e.preventDefault(); spacePreview = true; hov.style.display = 'none'; updateToolbar(); syncOverlays(); return; }
     if (k === 'v') setMode('select');
+    if (k === 'm') { st.dragReparent = !st.dragReparent; renderPanel(pan, api); showToast(st.dragReparent ? 'Smart Drag & Drop ON' : 'Free Transform Drag ON'); }
     if (k === 't') setMode('text');
     if (k === 'c' || k === 'z') setMode('pin');
     if (k === 's') setMode('shape');

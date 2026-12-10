@@ -148,11 +148,11 @@ function buildDemoHtml(scriptBlock) {
   <meta property="og:url" content="https://m84patch.vercel.app/demo">
   <meta property="og:title" content="M84 Patch — Interactive Visual Playground">
   <meta property="og:description" content="Live sandbox to test M84 Patch (Shadow DOM Visual UI Editor) and export clean # Visual UI Patch prompts for any AI tool.">
-  <meta property="og:image" content="https://m84patch.vercel.app/assets/social-linkedin-v33.jpg">
+  <meta property="og:image" content="https://m84patch.vercel.app/assets/social-linkedin-v21.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="M84 Patch v2.1 — Interactive Visual Playground">
   <meta name="twitter:description" content="Test M84 Patch v2.1 live: Swift & Master modes, Smart Radius, Breakpoints 12/8/4, Mask Shadows & clean # Visual UI Patch export.">
-  <meta name="twitter:image" content="https://m84patch.vercel.app/assets/social-linkedin-v33.jpg">
+  <meta name="twitter:image" content="https://m84patch.vercel.app/assets/social-linkedin-v21.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -386,9 +386,9 @@ function buildDemoHtml(scriptBlock) {
           <p>Click this card and open Fill &amp; Border to test :root color swatches and custom gradient creation.</p>
         </article>
         <article class="card" id="card-shapes">
-          <div class="media m-green">Try: Guide / Real Shapes (S)</div>
-          <h3>Responsive Shapes &amp; Masks</h3>
-          <p>Press S to draw an arrow or Guide frame, or apply a responsive clip-path mask to the media block above.</p>
+          <img id="demo-crop-img" src="../docs/assets/hero-v21-studio.jpg" alt="M84 Patch Studio Preview — click to test Crop / Cut &amp; Masks" style="width:100%;height:140px;object-fit:cover;border-radius:12px;display:block">
+          <h3>Crop, Shapes &amp; Masks</h3>
+          <p>Click this image and open <strong>Shapes &amp; Masks → Crop / Cut</strong> to trim Top / Right / Bottom / Left %, or apply a mask.</p>
         </article>
         <article class="card" id="card-code">
           <div class="media m-amber">Try: Code { } &amp; Zone (Z)</div>
@@ -560,7 +560,7 @@ function main() {
   ensureDir(path.join(ROOT, 'docs'));
   fs.writeFileSync(
     path.join(ROOT, 'docs', 'demo.html'),
-    demoHtml.replace(/\.\.\/docs\/index\.html/g, './index.html'),
+    demoHtml.replace(/\.\.\/docs\/index\.html/g, './index.html').replace(/\.\.\/docs\/assets\//g, './assets/'),
     'utf8'
   );
   fs.writeFileSync(path.join(ROOT, 'docs', 'apple-touch-icon.png'), createIconPng(128));

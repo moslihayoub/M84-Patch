@@ -1,11 +1,11 @@
 # M84 Patch — Project Status
 
-> **Dernière mise à jour** : 2026-12-06 01:31 UTC
-> **Version** : `v2.1` (*Swift & Master Studio* · Open Source · Licence MIT)
+> **Dernière mise à jour** : 2026-12-10 19:37 UTC
+> **Version** : `v2.2` (*Smart Studio & Direct Manipulation* · Open Source · Licence MIT)
 > **Règle de Versioning Officielle** : `v<Big>.<Small>` — Small update : `.1` → `.9` (après `.9` passe automatiquement à `v<Big+1>.1`) ; Big update sur demande : passe directement à `v<Big+1>.1`.
 > **Auteur** : [Moslih84](https://moslih84.vercel.app)
 > **Site Live** : https://m84patch.vercel.app · **Changelog** : https://m84patch.vercel.app/changelog · **GitHub** : https://github.com/moslihayoub/M84-Patch · **Product Hunt** : https://www.producthunt.com/posts/m84-patch · **Muzli** : https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders
-> **Statut** : `v2.1` (*Swift & Master Studio*) auditée (0 secret, 0 erreur console), SEO optimisé (JSON-LD `SoftwareApplication`, OG/Twitter, Sitemap), compilée, poussée sur `main` et déployée en production sur https://m84patch.vercel.app.
+> **Statut** : `v2.2` (*Smart Studio & Direct Manipulation*) compilée (`dist/`, `demo/`, `docs/`), Changelog & LP mis à jour, poussée sur `main` et déployée en production sur https://m84patch.vercel.app.
 
 ## Architecture du projet (`standalone_projects/m84-patch`)
 - `src/` : Code modulaire (`styles.js`, `utils.js`, `state.js`, `export.js`, `panel.js`, `app.js`), interface isolée dans un **Shadow DOM fermé (`mode: 'closed'`)**.
@@ -18,6 +18,38 @@
 - Documentation : `README.md`, `HISTORY.md`, `STATUS.md`, `LICENSE` (MIT).
 
 ## Changelog
+- **2026-12-10** : **Release `v2.2` (*Smart Studio & Direct Manipulation*) — Déploiement Production** :
+  - **Section `Media` dédiée** (`Crop / Cut` 4 côtés sur `<img>`/`<video>` + `Object Fit: Cover | Contain | Fill`), en gardant l'ordre standard des sections de l'inspecteur (réorganisation des sections annulée sur demande).
+  - **Mise à jour `v2.2`** sur `package.json`, `chrome-ext/manifest.json`, `docs/index.html`, `docs/changelog.html` (EN + الدارجة), build final et push `main` → Vercel.
+  - **Ancrage réel du resize gauche/haut (`marginLeft` / `marginTop`)** : tirer la poignée gauche (`w`/`nw`/`sw`) ou haute (`n`/`nw`/`ne`) ajuste automatiquement `margin-left` / `margin-top` pour garder le côté opposé fixe (validé E2E `demo.html?v=6` : `width 593px → 533px`, `margin-left: 60px`, bord droit fixe à `659px`, 0 erreur console).
+  - **Smart Drag & Drop par défaut (`st.dragReparent = true`) + intra-bloc (`Before / After`)** : activé par défaut dès la sélection (sans icône en toolbar), avec ligne d'insertion verte `Before / After` pour déplacer un élément à l'intérieur du même bloc ou vers un autre bloc (validé E2E `demo.html?v=5` · 0 erreur console), plus suppression du bouton redondant `Hide` dans le header de l'inspecteur.
+  - **Freeze Site FX** : neutralisation automatique du curseur custom (`cursor: default !important`), des overlays `[class*="cursor"]` et des animations du site tant que l'éditeur est actif (hors `Preview`).
+  - **Poignées Largeur/Hauteur (`n/s/e/w`)** : 8 poignées sur `.ax-box` permettant de réduire/élargir uniquement `width` (`↔`) ou `height` (`↕`) sans forcer le ratio.
+  - **Crop / Cut (Inset %)** dans `Shapes & Masks` : rognage 4 côtés (`Top/Right/Bottom/Left %` + `object-fit: cover`) sur images, vidéos et conteneurs.
+  - **Edge Fade (Transparent)** dans `Effects` : 5 presets 1-clic (`Bottom`, `Top`, `Top+Bot`, `L+R`, `Vignette`) + slider d'intensité (`10%–50%`) via `mask-image`.
+  - **Persistance multi-pages** : sauvegarde auto de session par route dans `localStorage` (`m84-patch-session-pages`), affichée dans `Session Edits` et exportée sous `## Previous Pages in This Session`.
+  - **Images nommées & Copie 1-clic Patch + Image** : noms explicites (`m84-note-1.png` / `m84-ref-1.png`) dans le prompt + copie combinée `ClipboardItem` (`text/plain` + `image/png`) + bouton `Save`.
+- **2026-12-08** : **Miniatures visuelles & `Floating Custom Section Studio` — validés E2E 5/5 PASS · 0 erreur console (local `http://localhost:4173/demo.html`, sans déploiement)** :
+  - **Miniatures visuelles SVG** pour `+ Title`, `+ Text`, `+ Image`, `+ CTA` + **Live Miniature Preview** temps réel dans le panneau.
+  - **`Open Floating Studio ⤢`** (`Custom Section Studio` déplaçable hors panneau, même pattern que le Floating Color Studio) : colonne édition Drag & Drop à gauche + aperçu miniature temps réel à droite + bouton d'insertion/application.
+- **2026-12-08** : **Refonte UX `Custom Builder` (Lignes pliées par défaut + Drag & Drop) — validée E2E 5/5 PASS · 0 erreur console (local `http://localhost:4173/demo.html`, sans déploiement)** :
+  - `1. Layout & Visual` repliable avec résumé dynamique dans l'en-tête.
+  - `2. Content Blocks` : lignes compactes sur 1 ligne repliées par défaut (`⠿ Drag` + badge + aperçu + `×`), ouverture d'un seul bloc au clic, réorganisation par **Drag & Drop pointeur** (`pointerdown/move/up`) avec indicateur bleu et mise à jour live sur le canvas.
+- **2026-12-08** : **Session Edits Delete/Multiselect (PJ1) + Custom Section Builder dans `Blocks` (PJ2) — validés E2E 100 % PASS · 0 erreur console (local)** :
+  - **Session Edits (`src/state.js`, `src/app.js`, `src/styles.js`)** : case à cocher par edit + bouton `Select All` / `Delete (N)` en multisélection + bouton corbeille 1-clic par ligne (`removeEditsByKeys` réversible avec Undo/Redo et mise à jour live du DOM).
+  - **Custom Section Builder (`src/panel.js`, `src/state.js`, `src/export.js`)** : onglet `Templates | Custom Builder` dans `Blocks` — 4 dispositions (`Text · Img Right`, `Img Left · Text`, `Img Top · Stack`, `Text Centered`), slot visuel optionnel avec forme (`Rounded | Circle | Square | Pill`) + URL, pile de contenu éditable/réordonnable (`↑`/`↓`/`×`) avec `+ Title`, `+ Content`, `+ Image`, `+ CTA (1–2)`, insertion ou remplacement live et export `# Visual UI Patch` structuré.
+- **2026-12-06** : **Pack Instagram `v2.1` (Feed 4:5 + Carré 1:1) & Nettoyage du projet** :
+  - Génération de `docs/assets/social-instagram-feed-v21.jpg` (`1080×1350`) et `docs/assets/social-instagram-square-v21.jpg` (`1080×1080`) avec hook `Vote on Product Hunt & Muzli`.
+  - Suppression de 6 anciens assets obsolètes (`linkedin-launch.jpg`, `v3-designmd.png`, `step-1..4.png`) et alignement des meta OG/Twitter + `README.md` sur `social-linkedin-v21.jpg` & `v21-step-1..4` (`npm run build` OK).
+- **2026-12-06** : **Muzli mis à jour (`v2.1`) & Aperçu Product Hunt** :
+  - **Muzli** (`https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders`) : ancien visuel `v3.2` remplacé en live par `social-linkedin-v21.jpg` (`v2.1 · OPEN SOURCE` + hook `Vote on Product Hunt & Muzli`), lien Product Hunt ajouté en description (`HTTP 200` vérifié).
+  - **Product Hunt** (`launch_id: 1332643`) : déjà `v2.1` en live (tagline, description, Maker comment, 5 captures, icône `512×512`) + lien Muzli ajouté et publié dans `additionalLinks` (`outcome: applied`).
+- **2026-12-06** : **Visuels sociaux `v2.1` + Hook Vote Product Hunt & Muzli** :
+  - Remplacement des 3 visuels obsolètes `social-*-v33.jpg` (`v3.3` + `"Figma-grade"` sur LinkedIn) par `docs/assets/social-linkedin-v21.jpg`, `docs/assets/social-instagram-v21.jpg` et `docs/assets/social-x-v21.jpg`.
+  - Version alignée sur **`v2.1`** + ajout du hook **`Vote on Product Hunt & Muzli`** sur les 3 créas.
+- **2026-12-06** : **Distribution `v2.1` (*Swift & Master Studio*)** :
+  - **Muzli** mis à jour et vérifié en live (`https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders`) avec le titre et la description officiels `v2.1` (sans `"Figma"` dans le titre).
+  - **Product Hunt** (`launch_id: 1332643`) **100% mis à jour en live** : tagline sans `"Figma"`, description `v2.1`, liens GitHub/Demo/Changelog, Maker comment `v2.1`, **nouvelle icône `512×512` HD**, et `Launch Team` nettoyé (`@glitchless` retiré, seul `@moslih84` en Maker).
 - **2026-12-05** : **M84 Patch `v2.1` (*Precision Studio*) — QA Polish 2 (8 PJs) + Breakpoints + Panneau déplaçable (local `http://localhost:4173`, sans déploiement)** :
   - **Toggles unifiés (zéro checkbox)** : composant `.ax-tog-row` à cadre bleu translucide avec icône `(i)` devant le texte et Toggle Switch à droite partout (`Preview on all matching`, `Full-Site Restyle`, `Keep my existing content`, `Grid`, `Theme`, `WCAG`).
   - **Fixes UI** : Shadow Color aligné sur les mêmes pastilles que `Fill & Border` (PJ 2), bloc complexe `Draw Guide / Real shape` supprimé de `Shapes & Masks` (PJ 3), lignes WCAG alignées sans texte coupé (`flex: none; align-items: center;`, PJ 4), clamp du resize manuel sur le parent/viewport (PJ 8).
