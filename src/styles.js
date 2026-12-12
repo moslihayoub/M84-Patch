@@ -26,7 +26,7 @@ html.ax-bp-active body{margin:60px auto 16px!important;width:var(--ax-bp-w,390px
 `;
 
 export const SHADOW_CSS = `
-:host{all:initial;position:fixed;inset:0;z-index:2147483640;pointer-events:none;font:12px/1.4 'Funnel Display',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4f4f5}
+:host{all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;font:12px/1.4 'Funnel Display',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4f4f5}
 *,*::before,*::after{box-sizing:border-box;font-family:'Funnel Display',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 
@@ -250,7 +250,7 @@ input[type=number]{-moz-appearance:textfield}
 .ax-cgrid{display:flex;flex-wrap:wrap;gap:6px}
 .ax-cpop{display:flex;flex-direction:column;gap:8px;animation:ax-pop-in .16s cubic-bezier(.22,1,.36,1)}
 /* Floating Figma-style Fill & Gradient Studio OUTSIDE the right panel (Fixes PJ 2 & PJ 3!) */
-.ax-cpop-float{pointer-events:auto;position:fixed;top:60px;right:324px;width:274px;max-height:calc(100vh - 72px);overflow-y:auto;z-index:2147483644;display:none;flex-direction:column;gap:9px;padding:12px;background:rgba(24,24,29,.98);backdrop-filter:blur(14px);border:1px solid #3f3f4a;border-radius:14px;box-shadow:0 20px 56px rgba(0,0,0,.68);color:#f4f4f5}
+.ax-cpop-float{pointer-events:auto;position:fixed;top:auto;bottom:16px;right:324px;width:274px;max-height:calc(100vh - 88px);overflow-y:auto;z-index:2147483644;display:none;flex-direction:column;gap:9px;padding:12px;background:rgba(24,24,29,.98);backdrop-filter:blur(14px);border:1px solid #3f3f4a;border-radius:14px;box-shadow:0 20px 56px rgba(0,0,0,.68);color:#f4f4f5}
 .ax-cpop-float.show{display:flex;animation:ax-pop-in .16s cubic-bezier(.22,1,.36,1)}
 .ax-cpop-float .ax-ftabs{cursor:grab}
 .ax-cpop-float .ax-ftabs:active{cursor:grabbing}

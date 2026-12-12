@@ -18,6 +18,10 @@
 - Documentation : `README.md`, `HISTORY.md`, `STATUS.md`, `LICENSE` (MIT).
 
 ## Changelog
+- **2026-12-11** : **Fix `v2.2.1` — Popup Fill/Color Studio (Image liée) ancrée en haut + recouverte par la nav du site édité (`src/styles.js`, compilé en local, non déployé)** :
+  1. **`.ax-cpop-float`** (popup Fill & Border / Background Image·URL "liée", drag & drop, color picker) : repositionnée de `top:60px` vers **`bottom:16px` (ancrage bas, non centrée)**, `max-height:calc(100vh - 88px)`, coins arrondis `border-radius:14px` conservés à l'identique.
+  2. **`:host`** (racine Shadow DOM fermé de toute l'UI M84 Patch) : `z-index` relevé de `2147483640` au maximum CSS réel **`2147483647`**, pour qu'aucune nav/overlay du site édité (souvent réglé sur ce même plafond par les sites tiers) ne puisse plus jamais recouvrir l'éditeur, popups inclus.
+  - **Prochaines étapes** : vérification visuelle desktop & mobile par l'utilisateur, puis déploiement si validé.
 - **2026-12-10** : **Release `v2.2` (*Smart Studio & Direct Manipulation*) — Déploiement Production** :
   - **Section `Media` dédiée** (`Crop / Cut` 4 côtés sur `<img>`/`<video>` + `Object Fit: Cover | Contain | Fill`), en gardant l'ordre standard des sections de l'inspecteur (réorganisation des sections annulée sur demande).
   - **Mise à jour `v2.2`** sur `package.json`, `chrome-ext/manifest.json`, `docs/index.html`, `docs/changelog.html` (EN + الدارجة), build final et push `main` → Vercel.
