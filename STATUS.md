@@ -20,7 +20,7 @@
 ## Changelog
 - **2026-12-13** : **Release `v2.3.0` (*Magnetic Snap & Precision Studio*) — buildé & validé en local sur `localhost:4173`, sans déploiement** :
   - **Fix image cassée (`tools/local-server.mjs`)** : fallback `/assets/*` → `docs/assets/*` (`#demo-crop-img` HTTP 200 OK).
-  - **Site & Changelog `v2.3`** : `package.json`, `chrome-ext/manifest.json`, `docs/index.html` (`What's New` + footer) et `docs/changelog.html` (EN + الدارجة) mis à jour en `v2.3` + captures `docs/assets/v23-floating-studio.png` et `docs/assets/v23-quick-presets.png` générées.
+  - **Site & Changelog `v2.3`** : `package.json`, `chrome-ext/manifest.json`, `src/state.js` (`version: '2.3'`), `docs/index.html` (meta, `What's New`, Install Step 3, footer EN + الدارجة), `docs/changelog.html` (meta, CTA `Try v2.3` / `جرب v2.3`, entrée `v2.3 · Latest`), `demo/index.html` mis à jour en `v2.3` + captures `docs/assets/v23-floating-studio.png` et `docs/assets/v23-quick-presets.png` générées.
   - **Muzli & Product Hunt mis à jour (`v2.3`)** : titre, description `v2.3` et 2 nouvelles captures (`v23-floating-studio.png`, `v23-quick-presets.png`) publiés en live sur [Muzli](https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders) (galerie 7 images) et [Product Hunt](https://www.producthunt.com/posts/m84-patch) (galerie 7 images, `Changes saved` vérifié).
   - **Règle Muzli permanente** : ne jamais utiliser le navigateur pour Muzli — passer exclusivement par le serveur MCP `muzli` (scope `projects:write`).
   - **7 améliorations UX/Extension (`v2.3`)** :
