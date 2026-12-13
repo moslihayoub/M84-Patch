@@ -1,10 +1,11 @@
 {
   "name": "m84-patch",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "M84 Patch — Visual UI Patcher & AI Prompt Engine (Chrome Extension MV3 + Standalone HTML Skill) by Moslih84",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "sync-skill": "node build.mjs --sync-skill"
+    "sync-skill": "node build.mjs --sync-skill",
+    "serve": "node tools/local-server.mjs"
   }
 }

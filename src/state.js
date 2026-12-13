@@ -125,7 +125,7 @@ export function createState() {
       headingScale: 100,
       bodyScale: 100
     },
-    designView: 'list', // list | grid (2-col visual launcher in Design tab)
+    designView: 'grid', // list | grid (2-col visual launcher in Design tab)
     designFilter: '',
     activeGridSec: null,
     blockCat: 'Hero',
@@ -187,6 +187,7 @@ export function createState() {
 
     freezeSiteFx: true,
     dragReparent: true,
+    magneticSnap: 'both', // off | grid | elements | both
     pageKey: (typeof location !== 'undefined' ? location.pathname + location.search : '/') || '/',
     savedPages,
     penPoints: [],
@@ -1106,6 +1107,29 @@ export function createState() {
     try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
   };
 
+  const switchPageKey = newKey => {
+    st.sel = null;
+    st.cpop = null;
+    st.shPop = false;
+    st.openDropdown = null;
+    st.styleDiffs.clear();
+    st.stateDiffs.clear();
+    st.textDiffs.clear();
+    st.domMoves = [];
+    st.pins = [];
+    st.shapes = [];
+    st.masks.clear();
+    st.bgMedia.clear();
+    st.blockSwaps.clear();
+    st.codeBlocks.clear();
+    st.motionBlocks.clear();
+    st.styleRefs = [];
+    st.undoStack = [];
+    st.redoStack = [];
+    st.selectedEdits.clear();
+    st.pageKey = newKey || '/';
+  };
+
   return { ok: true, corsBlocked: false, md, count: applied?.appliedCount || 0 };
     } catch (_) {
       const md = `# Design System — ${host}\nSource URL: ${url}\n# (Browser CORS prevented direct CSS read — your AI coder will clone tokens from this URL when you paste the Patch, or paste CSS/hex tokens below)`;
@@ -1134,6 +1158,29 @@ export function createState() {
   const clearSavedPages = () => {
     st.savedPages = {};
     try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
+  };
+
+  const switchPageKey = newKey => {
+    st.sel = null;
+    st.cpop = null;
+    st.shPop = false;
+    st.openDropdown = null;
+    st.styleDiffs.clear();
+    st.stateDiffs.clear();
+    st.textDiffs.clear();
+    st.domMoves = [];
+    st.pins = [];
+    st.shapes = [];
+    st.masks.clear();
+    st.bgMedia.clear();
+    st.blockSwaps.clear();
+    st.codeBlocks.clear();
+    st.motionBlocks.clear();
+    st.styleRefs = [];
+    st.undoStack = [];
+    st.redoStack = [];
+    st.selectedEdits.clear();
+    st.pageKey = newKey || '/';
   };
 
   return { ok: true, corsBlocked: true, md, count: 1 };
@@ -1239,6 +1286,29 @@ export function createState() {
   const clearSavedPages = () => {
     st.savedPages = {};
     try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
+  };
+
+  const switchPageKey = newKey => {
+    st.sel = null;
+    st.cpop = null;
+    st.shPop = false;
+    st.openDropdown = null;
+    st.styleDiffs.clear();
+    st.stateDiffs.clear();
+    st.textDiffs.clear();
+    st.domMoves = [];
+    st.pins = [];
+    st.shapes = [];
+    st.masks.clear();
+    st.bgMedia.clear();
+    st.blockSwaps.clear();
+    st.codeBlocks.clear();
+    st.motionBlocks.clear();
+    st.styleRefs = [];
+    st.undoStack = [];
+    st.redoStack = [];
+    st.selectedEdits.clear();
+    st.pageKey = newKey || '/';
   };
 
   return { ok: true, applied, summary: `${applied} items` };
@@ -2381,6 +2451,29 @@ export function createState() {
     try { localStorage.removeItem('m84-patch-session-pages'); } catch (_) {}
   };
 
+  const switchPageKey = newKey => {
+    st.sel = null;
+    st.cpop = null;
+    st.shPop = false;
+    st.openDropdown = null;
+    st.styleDiffs.clear();
+    st.stateDiffs.clear();
+    st.textDiffs.clear();
+    st.domMoves = [];
+    st.pins = [];
+    st.shapes = [];
+    st.masks.clear();
+    st.bgMedia.clear();
+    st.blockSwaps.clear();
+    st.codeBlocks.clear();
+    st.motionBlocks.clear();
+    st.styleRefs = [];
+    st.undoStack = [];
+    st.redoStack = [];
+    st.selectedEdits.clear();
+    st.pageKey = newKey || '/';
+  };
+
   return {
     st,
     getTargetSelector,
@@ -2447,6 +2540,7 @@ export function createState() {
     getEditsList,
     removeEditsByKeys,
     saveCurrentPagePatch,
-    clearSavedPages
+    clearSavedPages,
+    switchPageKey
   };
 }

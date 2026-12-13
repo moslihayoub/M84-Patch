@@ -1,11 +1,11 @@
 # M84 Patch — Project Status
 
-> **Dernière mise à jour** : 2026-12-10 19:37 UTC
-> **Version** : `v2.2` (*Smart Studio & Direct Manipulation* · Open Source · Licence MIT)
+> **Dernière mise à jour** : 2026-12-13 14:41 UTC
+> **Version** : `v2.3` (*Magnetic Snap & Precision Studio* · Open Source · Licence MIT)
 > **Règle de Versioning Officielle** : `v<Big>.<Small>` — Small update : `.1` → `.9` (après `.9` passe automatiquement à `v<Big+1>.1`) ; Big update sur demande : passe directement à `v<Big+1>.1`.
 > **Auteur** : [Moslih84](https://moslih84.vercel.app)
 > **Site Live** : https://m84patch.vercel.app · **Changelog** : https://m84patch.vercel.app/changelog · **GitHub** : https://github.com/moslihayoub/M84-Patch · **Product Hunt** : https://www.producthunt.com/posts/m84-patch · **Muzli** : https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders
-> **Statut** : `v2.2` (*Smart Studio & Direct Manipulation*) compilée (`dist/`, `demo/`, `docs/`), Changelog & LP mis à jour, poussée sur `main` et déployée en production sur https://m84patch.vercel.app.
+> **Statut** : `v2.3.0` (*Magnetic Snap & Precision Studio*) **déployée en production sur `origin/main` → Vercel** + Muzli & Product Hunt à jour.
 
 ## Architecture du projet (`standalone_projects/m84-patch`)
 - `src/` : Code modulaire (`styles.js`, `utils.js`, `state.js`, `export.js`, `panel.js`, `app.js`), interface isolée dans un **Shadow DOM fermé (`mode: 'closed'`)**.
@@ -18,10 +18,30 @@
 - Documentation : `README.md`, `HISTORY.md`, `STATUS.md`, `LICENSE` (MIT).
 
 ## Changelog
-- **2026-12-11** : **Fix `v2.2.1` — Popup Fill/Color Studio (Image liée) ancrée en haut + recouverte par la nav du site édité (`src/styles.js`, compilé en local, non déployé)** :
+- **2026-12-13** : **Release `v2.3.0` (*Magnetic Snap & Precision Studio*) — buildé & validé en local sur `localhost:4173`, sans déploiement** :
+  - **Fix image cassée (`tools/local-server.mjs`)** : fallback `/assets/*` → `docs/assets/*` (`#demo-crop-img` HTTP 200 OK).
+  - **Site & Changelog `v2.3`** : `package.json`, `chrome-ext/manifest.json`, `docs/index.html` (`What's New` + footer) et `docs/changelog.html` (EN + الدارجة) mis à jour en `v2.3` + captures `docs/assets/v23-floating-studio.png` et `docs/assets/v23-quick-presets.png` générées.
+  - **Muzli & Product Hunt mis à jour (`v2.3`)** : titre, description `v2.3` et 2 nouvelles captures (`v23-floating-studio.png`, `v23-quick-presets.png`) publiés en live sur [Muzli](https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders) (galerie 7 images) et [Product Hunt](https://www.producthunt.com/posts/m84-patch) (galerie 7 images, `Changes saved` vérifié).
+  - **Règle Muzli permanente** : ne jamais utiliser le navigateur pour Muzli — passer exclusivement par le serveur MCP `muzli` (scope `projects:write`).
+  - **7 améliorations UX/Extension (`v2.3`)** :
+  1. **Toast haut-centré (PJ1)** — `src/styles.js` : `.ax-toast` déplacé de `bottom: 18px` vers `top: 60px; left: 50%` pour visibilité immédiate sous la barre d'outils.
+  2. **Select + Magnetic Snap Figma-like** — `src/state.js`, `src/panel.js`, `src/app.js`, `src/styles.js` : `dragReparent` conservé actif par défaut en mode `select`, et toggle `Move / Drag inside & between blocks` remplacé par **Magnetic Snap (`M`)** avec choix **`Grid | Blocks | Both | Off`** + lignes guides magnétiques `.ax-snap-line` sur le resize et `Alt+Drag` move.
+  3. **Grid View par défaut** — `src/state.js` : `designView: 'grid'` par défaut dans l'onglet Design.
+  4. **Persistance multi-pages & réouverture Extension MV3** — `chrome-ext/manifest.json`, `chrome-ext/background.js`, `src/state.js`, `src/app.js` : `chrome.tabs.onUpdated` + `chrome.storage.session` réinjectent automatiquement `m84-patch-content.js` sur navigation page 2 quand l'éditeur est ouvert ; flush synchrone sur `pagehide`/`beforeunload`/`visibilitychange` + détection SPA (`pushState`/`replaceState`/`popstate`/`hashchange`) via `switchPageKey()` préservant `savedPages`.
+  5. **Tooltips multi-lignes & icône `(i)` en haut** — `src/styles.js`, `src/app.js` : `.ax-tip` avec `min-width: 110px; max-width: min(240px, calc(100vw - 16px)); white-space: normal` sans débordement hors écran, et `.ax-tog-lbl` aligné en `flex-start` pour garder l'icône `(i)` en haut du texte.
+  6. **Custom Section Studio (PJ2)** — `src/panel.js`, `src/styles.js`, `src/app.js` : détachement externe propre dans `.ax-cs-float` à gauche du panneau droit (sans répétition de `1. Layout & Visual` déjà dans le panneau droit + `syncPanel()` au dock/undock), zone `Add Block to Section` placée **en premier** au-dessus de `2. Content Blocks` avec tuiles directes **`+ 1 CTA`** et **`+ 2 CTA`**, et footer CTA `Apply / Insert Custom Section Below` **sticky en bas** (`.ax-cs-sticky-ft` & `.ax-cs-float-ft`).
+  7. **Quick Style Presets visuels + aperçu agrandi** — `src/panel.js`, `src/styles.js`, `src/app.js` : miniatures UI réelles (`.ax-ds-thumb`) sur chaque carte + bouton zoom ouvrant la modale d'aperçu agrandi (`.ax-ds-modal`) avec bouton `Apply`.
+- **2026-12-12** : **`v2.2.2` — Typo arabe Firjar + Precision Rule « intention > geste approximatif » (implémenté & validé en local, sans déploiement)** :
+  1. **Firjar (Google Fonts) pour الدارجة** — `docs/index.html` + `docs/changelog.html` : ajoutée au `<link>` Google Fonts existant (même méthode que Funnel Display, poids `400–800`). RTL : `'Firjar', 'Funnel Display', …` ; LTR : `'Funnel Display', 'Firjar', …` (fallback pour tout texte arabe isolé) ; logo `.brand` gardé en Funnel Display en RTL ; label `الدارجة` du switch en Firjar. Référence morte `'Noto Sans Arabic'` (jamais chargée → fallback Segoe/Tahoma) supprimée. CSP `vercel.json` inchangée (`fonts.googleapis.com` / `fonts.gstatic.com` déjà autorisés). Validé Playwright : Firjar 400/600/700/800 chargée en mode AR, 0 débordement horizontal mobile 390px (LP + changelog).
+  2. **Precision Rule (règle de travail permanente)** — `src/export.js` : chaque `# Visual UI Patch` exporté embarque `## Precision Rules` (snap à l'intention : ~centré → centré exact, ~aligné → aligné, valeurs arrondies aux tokens, flex/grid au lieu d'offsets `translate`, respect structure/design system) + nouvelle section calculée **`## Resolved Layout Intent`** : pour tout élément déplacé (`transform`/`margin`/`top`/`left`…), détection géométrique « centré à ±5 % du parent » (H et V) ou « bord gauche/droit à ±5 % » → instruction de snap exact qui prime sur les offsets bruts. `skill/SKILL.md` règle 3 renforcée en conséquence. Validé navigateur sur page test (drag décalé de 20px ≈ 2 % → `horizontally CENTERED`, 0 erreur).
+  - **Convention de travail (toutes les futures corrections UI de ce projet)** : une remarque visuelle imprécise de l'utilisateur est exécutée selon son **intention** (centrage exact, alignements nets, tokens du design system, structure existante), jamais en recopiant le geste approximatif.
+  - **Outillage local ajouté** : `tools/local-server.mjs`, `package.json` (`"serve": "node tools/local-server.mjs"`) et `M84 Patch - localhost.bat` (non trackés).
+  - **Sync GitHub (`origin/main`)** : repo local synchronisé sur `c9bc276` (PR #1 mergée).
+  - **Gate T2 (`preflight.py` + QA visuelle `localhost:4173`)** : **100 % PASS** — 0 secret détecté (`preflight.py`), Firjar `.woff2` chargée en RTL (`docs/index.html` + `docs/changelog.html`), 0 overflow mobile `390×844`, popup Color Studio ancrée en bas sur `docs/demo.html`, 0 erreur console.
+  - **Prochaines étapes (T3 → T4)** : en attente du **OK explicite** sur `http://localhost:4173` avant `npm run build` + commit/push → Vercel.
+- **2026-12-11** : **Fix `v2.2.1` — Popup Fill/Color Studio (Image liée) ancrée en haut + recouverte par la nav du site édité (`src/styles.js`, mergé sur `origin/main` via PR #1 `c9bc276`)** :
   1. **`.ax-cpop-float`** (popup Fill & Border / Background Image·URL "liée", drag & drop, color picker) : repositionnée de `top:60px` vers **`bottom:16px` (ancrage bas, non centrée)**, `max-height:calc(100vh - 88px)`, coins arrondis `border-radius:14px` conservés à l'identique.
   2. **`:host`** (racine Shadow DOM fermé de toute l'UI M84 Patch) : `z-index` relevé de `2147483640` au maximum CSS réel **`2147483647`**, pour qu'aucune nav/overlay du site édité (souvent réglé sur ce même plafond par les sites tiers) ne puisse plus jamais recouvrir l'éditeur, popups inclus.
-  - **Prochaines étapes** : vérification visuelle desktop & mobile par l'utilisateur, puis déploiement si validé.
 - **2026-12-10** : **Release `v2.2` (*Smart Studio & Direct Manipulation*) — Déploiement Production** :
   - **Section `Media` dédiée** (`Crop / Cut` 4 côtés sur `<img>`/`<video>` + `Object Fit: Cover | Contain | Fill`), en gardant l'ordre standard des sections de l'inspecteur (réorganisation des sections annulée sur demande).
   - **Mise à jour `v2.2`** sur `package.json`, `chrome-ext/manifest.json`, `docs/index.html`, `docs/changelog.html` (EN + الدارجة), build final et push `main` → Vercel.

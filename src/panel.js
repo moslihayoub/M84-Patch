@@ -427,10 +427,12 @@ export function renderCustomBuilderFloat(el, st) {
       <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
         <div class="ax-row"><span style="font-size:11px;font-weight:700;color:#a1a1aa">LIVE MINIATURE PREVIEW</span><span style="font-size:10px;color:#7dd3fc">${esc(st.customSection.layout)}</span></div>
         ${renderCsMiniPreview(st.customSection)}
-        <button type="button" class="ax-b pri ax-wide" data-cs-apply ${sel ? '' : 'disabled'}>
-          ${icon(LUCIDE.blocks)}${st.blockMode === 'insert' ? 'Insert Custom Section Below' : 'Apply Custom Section'}
-        </button>
       </div>
+    </div>
+    <div class="ax-cs-float-ft">
+      <button type="button" class="ax-b pri ax-wide" data-cs-apply ${sel ? '' : 'disabled'}>
+        ${icon(LUCIDE.blocks)}${st.blockMode === 'insert' ? 'Insert Custom Section Below' : 'Apply Custom Section'}
+      </button>
     </div>
   `;
 }
@@ -457,12 +459,13 @@ function renderCustomSectionBuilder(st, sel, inFloat = false) {
     { tp: 'heading', lbl: 'Title', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="4" y="4" width="28" height="4" rx="1.5" fill="#e4e4e7"/><rect x="4" y="11" width="18" height="2.5" rx="1" fill="#71717a"/></svg>' },
     { tp: 'body', lbl: 'Text', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="4" y="3" width="32" height="2.5" rx="1" fill="#a1a1aa"/><rect x="4" y="8" width="28" height="2.5" rx="1" fill="#a1a1aa"/><rect x="4" y="13" width="20" height="2.5" rx="1" fill="#71717a"/></svg>' },
     { tp: 'image', lbl: 'Image', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="6" y="2" width="28" height="16" rx="4" fill="rgba(13,153,255,.2)" stroke="#0d99ff" stroke-width="1.2"/><circle cx="14" cy="8" r="2.2" fill="#7dd3fc"/><path d="M10 15l6-5 5 4 4-3 5 4" stroke="#7dd3fc" stroke-width="1.2" stroke-linecap="round"/></svg>' },
-    { tp: 'ctas', lbl: 'CTA', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="3" y="5" width="16" height="9" rx="4.5" fill="#0d99ff"/><rect x="21" y="5" width="16" height="9" rx="4.5" stroke="#71717a" stroke-width="1.2"/></svg>' }
+    { tp: 'cta1', lbl: '1 CTA', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="8" y="5" width="24" height="10" rx="5" fill="#0d99ff"/></svg>' },
+    { tp: 'cta2', lbl: '2 CTA', svg: '<svg viewBox="0 0 40 20" fill="none"><rect x="3" y="5" width="16" height="9" rx="4.5" fill="#0d99ff"/><rect x="21" y="5" width="16" height="9" rx="4.5" stroke="#71717a" stroke-width="1.2"/></svg>' }
   ];
 
   return `
     <div class="ax-cs-wrap" style="${inFloat ? 'padding:0' : ''}">
-      ${!inFloat ? `<button type="button" class="ax-cs-float-btn" data-cs-float>${icon(LUCIDE.maximize)}Open Floating Studio ⤢</button>` : ''}
+      ${!inFloat ? `<button type="button" class="ax-cs-float-btn" data-cs-float>${icon(LUCIDE.maximize)}${cs.csFloat ? 'Floating Studio Open (Outside)' : 'Open Floating Studio ⤢'}</button>
       <div class="ax-cs-acc">
         <button type="button" class="ax-cs-acchd" data-cs-acc-lay>
           <span>1. Layout &amp; Visual</span>
@@ -484,6 +487,19 @@ function renderCustomSectionBuilder(st, sel, inFloat = false) {
           <input class="ax-i" type="text" placeholder="Image URL (optional)" value="${esc(cs.imgUrl || '')}" data-cs-imgurl>
           ` : ''}` : ''}
         </div>` : ''}
+      </div>` : ''}
+
+      ${!inFloat && cs.csFloat ? `
+      <div class="ax-selcard" style="text-align:center;padding:12px;gap:6px;display:flex;flex-direction:column">
+        <strong style="font-size:11.5px;color:#7dd3fc">Editing in Floating Studio (Left)</strong>
+        <span style="font-size:10.5px;color:#a1a1aa">Content Blocks &amp; Live Preview are detached outside so you can see the full right panel.</span>
+        <button type="button" class="ax-b" data-cs-fclose style="margin-top:4px">Dock Back Inside Panel</button>
+      </div>` : `
+      <div class="ax-cs-add-wrap">
+        <div class="ax-row"><span style="font-size:10.5px;font-weight:700;color:#e4e4e7">Add Block to Section</span><span style="font-size:10px;color:#7dd3fc">Click to append</span></div>
+        <div class="ax-cs-addbar">
+          ${tiles.map(t => `<button type="button" class="ax-cs-tile" data-cs-add="${t.tp}">${t.svg}<span>+ ${t.lbl}</span></button>`).join('')}
+        </div>
       </div>
 
       <div class="ax-f">
@@ -525,17 +541,29 @@ function renderCustomSectionBuilder(st, sel, inFloat = false) {
         </div>
       </div>
 
-      <div class="ax-cs-addbar">
-        ${tiles.map(t => `<button type="button" class="ax-cs-tile" data-cs-add="${t.tp}">${t.svg}<span>+ ${t.lbl}</span></button>`).join('')}
-      </div>
-
       ${!inFloat ? `
       ${renderCsMiniPreview(cs)}
-      <button type="button" class="ax-b pri ax-wide" data-cs-apply ${sel ? '' : 'disabled'}>
-        ${icon(LUCIDE.blocks)}${st.blockMode === 'insert' ? 'Insert Custom Section Below' : 'Apply Custom Section'}
-      </button>` : ''}
+      <div class="ax-cs-sticky-ft">
+        <button type="button" class="ax-b pri ax-wide" data-cs-apply ${sel ? '' : 'disabled'}>
+          ${icon(LUCIDE.blocks)}${st.blockMode === 'insert' ? 'Insert Custom Section Below' : 'Apply Custom Section'}
+        </button>
+      </div>` : ''}
+      `}
     </div>
   `;
+}
+
+function renderMagneticSnapControl(st) {
+  const cur = st.magneticSnap || 'off';
+  const on = cur !== 'off';
+  return `<div style="margin-top:6px;display:flex;flex-direction:column;gap:5px">
+    ${toggleSwitch('Magnetic Snap (M)', 'data-mag-tog', on, 'Figma-style magnetic alignment to Grid columns or Block elements during resize or Alt+Drag move. Normal drag moves elements inside & between blocks.')}
+    ${on ? `<div class="ax-seg-sm" style="margin-top:0">
+      <button type="button" class="ax-b${cur === 'grid' ? ' act' : ''}" data-mag-mode="grid" data-tip="Snap magnetically to Grid columns">Grid</button>
+      <button type="button" class="ax-b${cur === 'elements' ? ' act' : ''}" data-mag-mode="elements" data-tip="Snap magnetically to sibling & block elements">Blocks</button>
+      <button type="button" class="ax-b${cur === 'both' ? ' act' : ''}" data-mag-mode="both" data-tip="Snap magnetically to both Grid & Block elements">Both</button>
+    </div>` : ''}
+  </div>`;
 }
 
 function renderBlocksView(st) {
@@ -552,7 +580,7 @@ function renderBlocksView(st) {
           ${curSwap ? `<span class="ax-badge real">${esc(curSwap.name)}</span>` : ''}
         </div>
         <div style="margin-top:8px">${toggleSwitch('Insert as new section below', 'data-bmode-tog', st.blockMode === 'insert', 'OFF: replaces the selected section. ON: inserts a brand-new section directly below inheriting your page Design System.')}</div>
-        <div style="margin-top:6px">${toggleSwitch('Move / Drag inside & between blocks (M)', 'data-reparent-tog', st.dragReparent, 'ON (default): drag any element to reorder inside its block or move into another block.')}</div>
+        ${renderMagneticSnapControl(st)}
         ${st.blockMode === 'replace' && !isBuilder ? `<div style="margin-top:6px">${toggleSwitch('Keep my existing content', 'data-bkeep', st.blockKeepContent, 'ON: rearranges your real text & images. OFF: replaces with clean pattern content styled to your page Design System.')}</div>` : ''}
         ${curSwap ? `<button type="button" class="ax-b danger ax-wide" style="padding:5px 8px;font-size:11px" data-block-clear>${icon(LUCIDE.trash)}Reset Block Layout</button>` : ''}
       </div>
@@ -808,6 +836,50 @@ function renderDesignSections(st, sections, topCardHtml = '') {
   return viewBar + topCardHtml + activeCard + gridHtml;
 }
 
+function renderStylePresetThumb(p, large = false) {
+  const [bg, surf, pri, txt] = p.colors || ['#09090b', '#14141b', '#0d99ff', '#f4f4f5'];
+  const radM = (p.md || '').match(/border-radius:\s*([^;\n]+)/i);
+  const shM = (p.md || '').match(/box-shadow:\s*([^;\n]+)/i);
+  const rad = radM ? radM[1].trim() : '8px';
+  const sh = shM ? shM[1].trim() : 'none';
+  const pad = large ? '18px' : '7px';
+  const cardPad = large ? '14px' : '6px';
+  return `<div class="ax-ds-thumb" style="background:${esc(bg)};color:${esc(txt)};${large ? 'height:auto;min-height:170px;padding:' + pad + ';border-radius:12px' : ''}">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:${large ? '12px' : '4px'}">
+      <span style="display:inline-block;width:${large ? '46px' : '22px'};height:${large ? '7px' : '4px'};border-radius:999px;background:${esc(txt)};opacity:.85"></span>
+      <span style="display:inline-block;width:${large ? '22px' : '12px'};height:${large ? '7px' : '4px'};border-radius:999px;background:${esc(pri)}"></span>
+    </div>
+    <div style="background:${esc(surf)};border:1px solid ${esc(txt)}22;border-radius:${esc(rad)};box-shadow:${esc(sh)};padding:${cardPad};display:flex;flex-direction:column;gap:${large ? '8px' : '4px'}">
+      ${large ? `<div style="font-size:15px;font-weight:700;color:${esc(txt)}">${esc(p.name)}</div>
+      <div style="font-size:11.5px;opacity:.72;color:${esc(txt)}">Clean UI hierarchy, surface depth, radius (${esc(rad)}) &amp; palette tokens.</div>` : `
+      <span style="display:block;width:72%;height:4px;border-radius:2px;background:${esc(txt)};opacity:.82"></span>
+      <span style="display:block;width:48%;height:3px;border-radius:2px;background:${esc(txt)};opacity:.38"></span>`}
+      <div style="display:flex;gap:${large ? '8px' : '4px'};margin-top:${large ? '4px' : '1px'}">
+        <span style="display:inline-flex;align-items:center;justify-content:center;padding:${large ? '6px 14px' : '0'};${large ? 'font-size:11px;font-weight:700;color:#fff;' : 'width:26px;height:7px;'}border-radius:${esc(rad)};background:${esc(pri)}">${large ? 'Primary CTA' : ''}</span>
+        <span style="display:inline-flex;align-items:center;justify-content:center;padding:${large ? '6px 12px' : '0'};${large ? 'font-size:11px;font-weight:600;color:' + esc(txt) + ';' : 'width:20px;height:7px;'}border-radius:${esc(rad)};border:1px solid ${esc(txt)}44">${large ? 'Secondary' : ''}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+export function renderStylePresetModal(p) {
+  if (!p) return '';
+  return `<div class="ax-ds-mcard" role="dialog" aria-modal="true" aria-label="${esc(p.name)} Preview">
+    <div class="ax-row">
+      <div><strong style="font-size:14px">${esc(p.name)}</strong><div style="font-size:11px;color:#a1a1aa">${esc(p.tag)}</div></div>
+      <button type="button" class="ax-b ic" data-ds-mclose aria-label="Close">${icon(LUCIDE.x)}</button>
+    </div>
+    ${renderStylePresetThumb(p, true)}
+    <div class="ax-row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">
+      ${(p.colors || []).map(c => `<span style="display:inline-flex;align-items:center;gap:4px;font:600 10.5px/1 ui-monospace,monospace;background:#23232a;border:1px solid #32323c;padding:4px 7px;border-radius:6px"><i style="width:10px;height:10px;border-radius:3px;background:${esc(c)};display:inline-block;border:1px solid rgba(255,255,255,.2)"></i>${esc(c)}</span>`).join('')}
+    </div>
+    <div class="ax-row">
+      <button type="button" class="ax-b" data-ds-mclose>Close</button>
+      <button type="button" class="ax-b pri" data-ds-mapply="${esc(p.id)}">${icon(LUCIDE.check)}Apply ${esc(p.name)}</button>
+    </div>
+  </div>`;
+}
+
 function renderSimpleModeView(api) {
   const { st } = api;
   const s = st.simple;
@@ -827,7 +899,15 @@ function renderSimpleModeView(api) {
       <div class="ax-dsgrid">
         ${DESIGN_STYLE_PRESETS.map(p => {
           const isAct = (st.designMdApplied?.raw || '').includes(`# ${p.name}`);
-          return `<button type="button" class="ax-dscard${isAct ? ' act' : ''}" data-dstyle="${esc(p.id)}"><div class="ax-dsdots">${p.colors.map(c => `<i style="background:${esc(c)}"></i>`).join('')}</div><strong>${esc(p.name)}</strong><span>${esc(p.tag)}</span></button>`;
+          return `<div class="ax-dscard${isAct ? ' act' : ''}" data-dstyle="${esc(p.id)}" role="button" tabindex="0">
+            <div style="position:relative">
+              ${renderStylePresetThumb(p, false)}
+              <button type="button" class="ax-ds-zoom" data-ds-preview="${esc(p.id)}" data-tip="Preview larger">${icon(LUCIDE.maximize)}</button>
+            </div>
+            <div class="ax-dsdots">${p.colors.map(c => `<i style="background:${esc(c)}"></i>`).join('')}</div>
+            <strong>${esc(p.name)}</strong>
+            <span>${esc(p.tag)}</span>
+          </div>`;
         }).join('')}
       </div>
     </div>
@@ -1427,7 +1507,7 @@ export function renderPanel(pan, api) {
         <button type="button" class="${st.activeState === 'focus' ? 'act' : ''}" data-setstate="focus">:focus</button>
       </div>
       <div style="margin-top:8px">${toggleSwitch('Preview on all matching', 'data-sync-same', st.syncSameType, 'Visually mirrors your edits across all matching buttons/headings on the page without repeating them in the AI Patch prompt.')}</div>
-      <div style="margin-top:6px">${toggleSwitch('Move / Drag inside & between blocks (M)', 'data-reparent-tog', st.dragReparent, 'ON (default): drag any element to reorder inside its block or move into another block.')}</div>
+      ${renderMagneticSnapControl(st)}
       ${stateHint}
       <div class="ax-nav" style="margin-top:8px">
         <button type="button" class="ax-b" data-nav="up" data-tip="Select parent">↑ Parent</button>

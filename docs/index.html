@@ -6,7 +6,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <meta name="theme-color" content="#09090b">
-  <title>M84 Patch v2.2 — Open-Source Visual UI Editor (Swift &amp; Master) for AI Coders | Moslih84</title>
+  <title>M84 Patch v2.3 — Open-Source Visual UI Editor (Swift &amp; Master) for AI Coders | Moslih84</title>
   <meta name="description" content="M84 Patch v2.1 is a free, open-source Visual UI Studio (Shadow DOM, Chrome MV3 & AI Skill) by Moslih84. Switch between Swift & Master modes, preview Mobile/Tablet breakpoints, apply Smart Optical Radius & Design Styles, and export clean # Visual UI Patch prompts for GPT, Claude, Antigravity, Cursor & Windsurf.">
   <meta name="keywords" content="M84 Patch, visual UI editor, Swift Master UI mode, Product Designer, UX UI Designer, Vibecoder, Chrome extension MV3, AI patch prompt, DESIGN.md, WCAG 2.1 AA, ChatGPT, Claude, Antigravity, Cursor, Windsurf, Shadow DOM, open source, Moslih84">
   <meta name="author" content="Moslih84 (Ayoub Moslih)">
@@ -27,7 +27,7 @@
   <meta name="twitter:image" content="https://m84patch.vercel.app/assets/social-linkedin-v21.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&family=Firjar:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -77,7 +77,7 @@
     body {
       margin: 0;
       overflow-x: clip;
-      font-family: 'Funnel Display', Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: 'Funnel Display', 'Firjar', Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.65;
@@ -85,9 +85,10 @@
     }
     button, input, textarea, select { font-family: inherit; }
     html[dir="rtl"] body {
-      font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+      font-family: 'Firjar', 'Funnel Display', 'Segoe UI', Tahoma, system-ui, sans-serif;
       line-height: 1.8;
     }
+    html[dir="rtl"] .brand { font-family: 'Funnel Display', 'Firjar', system-ui, sans-serif; }
     a { color: inherit; text-decoration: none; }
     code {
       direction: ltr; unicode-bidi: isolate;
@@ -187,9 +188,10 @@
       border-radius: 9px; padding: 2px; gap: 2px;
     }
     .lang-sw button {
-      background: transparent; border: 0; color: var(--muted); font: 600 12px/1 system-ui, 'Noto Sans Arabic', sans-serif;
+      background: transparent; border: 0; color: var(--muted); font: 600 12px/1 system-ui, 'Firjar', sans-serif;
       padding: 6px 10px; border-radius: 7px; cursor: pointer; transition: background .15s, color .15s;
     }
+    .lang-sw button[data-lang="ar-MA"] { font-family: 'Firjar', system-ui, sans-serif; }
     .lang-sw button.act { background: var(--brand); color: #fff; }
 
     /* Buttons */
@@ -532,24 +534,24 @@
       <div class="card highlight" style="padding:28px;border-radius:20px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px">
           <div>
-            <span class="tag good" style="margin-bottom:8px" data-i18n="wn_tag">NEW · v2.2 · 2026-12-10</span>
-            <h2 style="margin:0 0 6px;font-size:clamp(22px,3vw,30px)" data-i18n="wn_title">What’s New in M84 Patch v2.2</h2>
-            <p style="margin:0;color:var(--muted);font-size:15px" data-i18n="wn_sub">Smart Drag &amp; Drop (intra &amp; cross-block), Custom Section Studio, Media Crop &amp; Edge Fade, Session Edits Delete/Multiselect &amp; Multi-Page Persistence.</p>
+            <span class="tag good" style="margin-bottom:8px" data-i18n="wn_tag">NEW · v2.3 · 2026-12-13</span>
+            <h2 style="margin:0 0 6px;font-size:clamp(22px,3vw,30px)" data-i18n="wn_title">What’s New in M84 Patch v2.3</h2>
+            <p style="margin:0;color:var(--muted);font-size:15px" data-i18n="wn_sub">Figma-style Magnetic Snap (Grid | Blocks | Both), Grid View default, Visual Quick Style Presets with zoom preview, Floating Custom Studio (+ 1 CTA / + 2 CTA), Multi-Page Extension Persistence &amp; Precision Rules.</p>
           </div>
           <a class="btn btn-primary" href="./changelog.html" data-i18n="wn_cta">View Full Changelog &amp; Screenshots →</a>
         </div>
         <div class="bento" style="gap:14px">
           <div class="card" style="padding:16px;background:rgba(9,9,11,.55)">
-            <strong style="font-size:14px;color:#7dd3fc" data-i18n="wn_1_t">Swift Mode &amp; Smart Optical Radius</strong>
-            <p style="margin:6px 0 0;font-size:13px;color:var(--muted)" data-i18n="wn_1_d">1-panel global styling for PMs &amp; Vibecoders (6 Style Presets, Brand Color, Fonts, H1–H3/Body scale, Density) + Smart Corners that keep Buttons Pill (999px) &amp; Cards 26px automatically.</p>
+            <strong style="font-size:14px;color:#7dd3fc" data-i18n="wn_1_t">Magnetic Snap &amp; Multi-Page Persistence</strong>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted)" data-i18n="wn_1_d">Smart Drag &amp; Drop stays default while Magnetic Snap (M) aligns elements &amp; resize handles to Grid, Blocks, or Both with live guide lines. Chrome MV3 auto-reopens on Page 2 and keeps all session edits.</p>
           </div>
           <div class="card" style="padding:16px;background:rgba(9,9,11,.55)">
-            <strong style="font-size:14px;color:#7dd3fc" data-i18n="wn_2_t">Breakpoints 12/8/4, Grid View &amp; Live Search</strong>
-            <p style="margin:6px 0 0;font-size:13px;color:var(--muted)" data-i18n="wn_2_d">Test Desktop/Tablet/Mobile + Portrait/Landscape with auto-synced canvas-clipped 12/8/4 Grid, breakpoint-scoped Patch export, 2-col Inspector Grid View &amp; instant option Search.</p>
+            <strong style="font-size:14px;color:#7dd3fc" data-i18n="wn_2_t">Floating Studio (+ 1 / + 2 CTA) &amp; Sticky Footer</strong>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted)" data-i18n="wn_2_d">Custom Section Studio detaches cleanly without duplicating Layout &amp; Visual, puts Add Block (+ Title, + Text, + Image, + 1 CTA, + 2 CTA) first, and pins Apply / Insert Custom Section Below at the bottom.</p>
           </div>
           <div class="card" style="padding:16px;background:rgba(9,9,11,.55)">
-            <strong style="font-size:14px;color:#7dd3fc" data-i18n="wn_3_t">Master Precision, Mask Shadows &amp; Style .json</strong>
-            <p style="margin:6px 0 0;font-size:13px;color:var(--muted)" data-i18n="wn_3_d">Split 4-side Padding/Margin bands, preserved Border+Shadow on clip-path masks, Google Fonts auto-loader, Design System Visual Sync, insertable UI Patterns &amp; Export/Import .json.</p>
+            <strong style="font-size:14px;color:#7dd3fc" data-i18n="wn_3_t">Visual Quick Presets, Grid Default &amp; UX Polish</strong>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted)" data-i18n="wn_3_d">Mini UI thumbnails + enlarged preview modal on Quick Style Presets, 2-col Grid View by default, top-center Toasts, wrapped Tooltips with top-aligned (i) icons, and Precision Layout Intent in AI exports.</p>
           </div>
         </div>
       </div>
@@ -812,7 +814,7 @@
 
   <footer>
     <div class="container foot-inner">
-      <span><strong class="ltr">M84 Patch</strong> v2.2 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
+      <span><strong class="ltr">M84 Patch</strong> v2.3 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
       <span data-i18n="ft_right">Created by <a href="https://moslih84.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#5cb8ff;font-weight:600">Moslih84</a> · <a href="./changelog.html" style="color:var(--text)">Changelog</a> · <a href="https://github.com/moslihayoub/M84-Patch" target="_blank" rel="noopener noreferrer" style="color:var(--text)">GitHub</a> · <a href="./demo.html" style="color:var(--text)">Live Playground</a></span>
     </div>
   </footer>
@@ -838,16 +840,16 @@
       nav_gh_btn: 'GitHub ↗',
       nav_play_btn: 'جرب لايف',
       dr_lang: 'اللغة',
-      wn_tag: 'جديد · v2.2 · 2026-12-10',
-      wn_title: 'شنو الجديد فـ M84 Patch v2.2',
-      wn_sub: 'وضعان Swift و Master، زوايا ذكية Smart Radius، Breakpoints 12/8/4 مع الدوران، 6 ستيلات جاهزة، عرض Grid + بحث لايف و Export/Import (.json).',
+      wn_tag: 'جديد · v2.3 · 2026-12-13',
+      wn_title: 'شنو الجديد فـ M84 Patch v2.3',
+      wn_sub: 'مغناطيس المحاذاة بحال Figma (Grid | Blocks | Both)، عرض Grid بار ديفو، ستيلات Quick Presets بالمعاينة المكبرة، ستوديو عائم منظم (+ 1 CTA / + 2 CTA)، وحفظ التعديلات بين الصفحات.',
       wn_cta: 'شوف سجل التحديثات والصور كاملة ←',
-      wn_1_t: 'وضع Swift السريع + زوايا ذكية Smart Radius',
-      wn_1_d: 'بانيل وحدة للتعديل الشامل (6 ستيلات جاهزة، لون البراند، الخطوط، حجم العناوين والكثافة) مع زوايا متناسقة: البوطونات Pill (999px) والكروت 26px أوتوماتيك.',
-      wn_2_t: 'Breakpoints 12/8/4، عرض Grid وبحث فوري',
-      wn_2_d: 'جرب Desktop/Tablet/Mobile مع Portrait/Landscape وشبكة 12/8/4 محبوسة وسط الكانفا، تصدير الباتش حسب الشاشة، عرض Grid بـ 2 أعمدة وبحث autocomplete لايف.',
-      wn_3_t: 'دقة Master، شادو الماسك و Style Presets (.json)',
-      wn_3_d: 'Padding/Margin مفصلين بتظليل لايف، الحفاظ على الكونتور والشادو فوق الماسك، تحميل Google Fonts تلقائياً، معاينة جماعية، إدراج Patterns وتصدير/استيراد .json.',
+      wn_1_t: 'مغناطيس المحاذاة وحفظ التعديلات بين الصفحات',
+      wn_1_d: 'التحريك داخل البلوكات كيبقى مفعّل بار ديفو، ومغناطيس المحاذاة (M) كيلصق العناصر مع الشبكة أو البلوكات بخطوط توجيه لايف. إضافة Chrome كتبقى محلولة منين كدوز للصفحة 2 بلا ما يضيع والو.',
+      wn_2_t: 'ستوديو عائم منظم (+ 1 / + 2 CTA) وزر ثابت فالأسفل',
+      wn_2_d: 'الستوديو العائم كيتفتح بلا ما يعاود Layout & Visual، كيحط أزرار الإضافة (+ Title, + Text, + Image, + 1 CTA, + 2 CTA) هي الأولى، ويثبّت زر Apply / Insert ديما فالأسفل.',
+      wn_3_t: 'معاينة بصرية للستيلات، Grid بار ديفو وتنبيهات الفوق',
+      wn_3_d: 'بطاقات Quick Style Presets بصور مصغرة وزر تكبير للمعاينة، عرض Grid بـ 2 أعمدة بار ديفو، إشعارات Toast الفوق فالوسط، تلميحات منسقة، وقواعد Precision Intent فالتصدير.',
       hero_eyebrow: 'أداة Open Source · رخصة MIT · إضافة Chrome MV3 و Skill للذكاء الاصطناعي',
       hero_title: '<span>ستوديو UI بصري</span> كيهضر مع كاع أدوات الذكاء الاصطناعي.',
       hero_sub: 'مصاوب لـ <strong class="ltr">Product Designers</strong> و <strong class="ltr">UX/UI Designers</strong> و <strong class="ltr">Vibecoders</strong> : عدل أي موقع على <code>localhost</code> أولا أونلاين بصرياً وكوبي <code style="white-space:nowrap"># Visual UI Patch</code> نقي — خدام مع <strong>كاع أدوات AI</strong> <span class="ltr">(ChatGPT / GPT, Claude, Antigravity, Cursor, Windsurf, Copilot, Gemini, v0, Bolt, Lovable…)</span>',

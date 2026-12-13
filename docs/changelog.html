@@ -22,7 +22,7 @@
   <meta name="twitter:image" content="https://m84patch.vercel.app/assets/hero-v21-studio.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&family=Firjar:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #09090b;
@@ -42,12 +42,13 @@
     html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       margin: 0; overflow-x: clip;
-      font-family: 'Funnel Display', Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: 'Funnel Display', 'Firjar', Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.65;
       -webkit-font-smoothing: antialiased;
     }
     button, input, textarea, select { font-family: inherit; }
-    html[dir="rtl"] body { font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif; line-height: 1.8; }
+    html[dir="rtl"] body { font-family: 'Firjar', 'Funnel Display', 'Segoe UI', Tahoma, system-ui, sans-serif; line-height: 1.8; }
+    html[dir="rtl"] .brand { font-family: 'Funnel Display', 'Firjar', system-ui, sans-serif; }
     a { color: inherit; text-decoration: none; }
     code {
       direction: ltr; unicode-bidi: isolate;
@@ -77,9 +78,10 @@
       border-radius: 9px; padding: 2px; gap: 2px;
     }
     .lang-sw button {
-      background: transparent; border: 0; color: var(--muted); font: 600 12px/1 system-ui, 'Noto Sans Arabic', sans-serif;
+      background: transparent; border: 0; color: var(--muted); font: 600 12px/1 system-ui, 'Firjar', sans-serif;
       padding: 6px 10px; border-radius: 7px; cursor: pointer;
     }
+    .lang-sw button[data-lang="ar-MA"] { font-family: 'Firjar', system-ui, sans-serif; }
     .lang-sw button.act { background: var(--brand); color: #fff; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -204,10 +206,40 @@
   </section>
 
   <main class="container timeline">
+    <!-- v2.3 -->
+    <article class="release" id="v2-3">
+      <div class="rel-meta">
+        <span class="ver-badge latest">v2.3 · Latest</span>
+        <span class="rel-date">2026-12-13</span>
+      </div>
+      <div class="rel-body">
+        <h2 data-i18n="v23_title">M84 Patch v2.3 — Magnetic Snap, Visual Quick Presets, Floating Studio (+ 1 / + 2 CTA) &amp; Multi-Page Extension Persistence</h2>
+        <p class="rel-lead" data-i18n="v23_lead">v2.3 refines daily designer ergonomics: <strong>Magnetic Snap (M)</strong> with selectable <strong>Grid | Blocks | Both</strong> alignment guides, <strong>Grid View</strong> enabled by default in Design, <strong>Visual Quick Style Presets</strong> with an enlarged preview modal, a cleaner <strong>Floating Custom Section Studio</strong> (<code>+ 1 CTA</code> / <code>+ 2 CTA</code> first, sticky bottom CTA), top-center Toasts, wrapped Tooltips with top-aligned <code>(i)</code> icons, <strong>Precision Layout Intent</strong> in AI exports, and automatic Chrome MV3 re-injection across Page 2 navigation.</p>
+
+        <div class="cl-steps">
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill blue" data-i18n="v23_s1_pill">01 · Magnetic Snap, Multi-Page MV3 Persistence &amp; Precision Intent</span>
+              <h3 data-i18n="v23_s1_t">Snap to Grid or Blocks like Figma and keep your session alive across pages</h3>
+              <p data-i18n="v23_s1_d">Smart Drag &amp; Drop stays active by default while <strong>Magnetic Snap</strong> snaps resize handles and <code>Alt+Drag</code> moves to Grid columns or sibling Block edges/centers. Navigating to Page 2 in SPAs or multi-page sites automatically re-opens the Chrome extension and preserves previous page edits, while exported patches include <code>## Resolved Layout Intent</code>.</p>
+            </div>
+          </div>
+
+          <div class="cl-card">
+            <div class="cl-card-head">
+              <span class="cl-pill green" data-i18n="v23_s2_pill">02 · Floating Studio (+ 1 / + 2 CTA), Visual Presets &amp; Top-Center Toasts</span>
+              <h3 data-i18n="v23_s2_t">Faster section composition, visual style thumbnails &amp; cleaner feedback</h3>
+              <p data-i18n="v23_s2_d">The detached <strong>Custom Section Studio</strong> removes duplicate layout controls, places <strong>Add Block to Section</strong> (<code>+ Title</code>, <code>+ Text</code>, <code>+ Image</code>, <code>+ 1 CTA</code>, <code>+ 2 CTA</code>) at the top, and keeps <strong>Apply / Insert Custom Section Below</strong> sticky at the bottom. Quick Style Presets now show live mini UI cards with 1-click zoom preview.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
     <!-- v2.2 -->
     <article class="release" id="v2-2">
       <div class="rel-meta">
-        <span class="ver-badge latest">v2.2 · Latest</span>
+        <span class="ver-badge">v2.2</span>
         <span class="rel-date">2026-12-10</span>
       </div>
       <div class="rel-body">
@@ -414,7 +446,7 @@
 
   <footer>
     <div class="container foot-inner">
-      <span><strong class="ltr">M84 Patch</strong> v2.2 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
+      <span><strong class="ltr">M84 Patch</strong> v2.3 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
       <span data-i18n="ft_right">Created by <a href="https://moslih84.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#5cb8ff;font-weight:600">Moslih84</a> · <a href="./index.html" style="color:var(--text)">Home</a> · <a href="https://github.com/moslihayoub/M84-Patch" target="_blank" rel="noopener noreferrer" style="color:var(--text)">GitHub</a> · <a href="./demo.html" style="color:var(--text)">Live Playground</a></span>
     </div>
   </footer>
@@ -423,10 +455,18 @@
   <script>
     const DARIJA = {
       nav_back: '← <span class="nav-home-lbl">الرئيسية</span>',
-      nav_play: 'جرب v2.2',
+      nav_play: 'جرب v2.3',
       cl_eyebrow: 'سجل التحديثات · Changelog',
       cl_title: 'شنو الجديد فـ M84 Patch',
       cl_sub: 'كاع التحديثات، المميزات الجديدة، إصلاحات الأمان والصور الحقيقية لكل نسخة باش تبقى ديما عارف شنو تزاد فالأداة.',
+      v23_title: 'تحديث v2.3 — مغناطيس المحاذاة، ستيلات بمعاينة مكبرة، ستوديو عائم (+ 1 / + 2 CTA) وحفظ الصفحات',
+      v23_lead: 'النسخة v2.3 كتسهل الخدمة اليومية: <strong>Magnetic Snap (M)</strong> مع اختيار <strong>Grid | Blocks | Both</strong>، عرض <strong>Grid View</strong> بار ديفو، بطاقات <strong>Quick Style Presets</strong> بمعاينة بصرية ومودال تكبير، <strong>Custom Section Studio</strong> منظم (<code>+ 1 CTA</code> / <code>+ 2 CTA</code> هي الأولى وزر Apply ثابت فالأسفل)، إشعارات Toast الفوق فالوسط، تلميحات منسقة، وقواعد <strong>Precision Intent</strong> مع بقاء إضافة Chrome محلولة منين كدوز للصفحة 2.',
+      v23_s1_pill: '01 · مغناطيس المحاذاة، استمرار الإضافة فـ Page 2 و Precision Intent',
+      v23_s1_t: 'لصّق العناصر مع الشبكة أو البلوكات بحال Figma وخلي تعديلاتك محفوظة بين الصفحات',
+      v23_s1_d: 'التحريك داخل البلوكات كيبقى مفعّل بار ديفو، و<strong>Magnetic Snap</strong> كيضبط التكبير والتحريك بـ <code>Alt+Drag</code> مع خطوط توجيه لايف. ملي كدوز للصفحة 2، إضافة Chrome كتعاود تتحل أوتوماتيكياً وتحتافظ بتعديلات الصفحة السابقة.',
+      v23_s2_pill: '02 · ستوديو عائم (+ 1 / + 2 CTA)، ستيلات بصرية و Toast الفوق',
+      v23_s2_t: 'تركيب أسرع للسيكسيونات، صور مصغرة للستيلات وتنبيهات واضحة',
+      v23_s2_d: '<strong>Custom Section Studio</strong> العائم ما بقاش كيعاود إعدادات Layout، كيحط أزرار الإضافة (<code>+ Title</code>، <code>+ Text</code>، <code>+ Image</code>، <code>+ 1 CTA</code>، <code>+ 2 CTA</code>) هي الأولى، ويثبّت زر التطبيق فالأسفل.',
       v22_title: 'تحديث v2.2 — Smart Drag & Drop، Custom Section Studio، قسم Media، Edge Fade وحفظ التعديلات بين الصفحات',
       v22_lead: 'النسخة v2.2 كتجيب <strong>Smart Drag & Drop</strong> مفعّل بار ديفو للتحريك داخل نفس البلوك أو بين البلوكات بخطوط خضراء واضحة، <strong>Custom Section Studio</strong> عائم مع معاينة مصغرة لايف، حذف وتحديد متعدد فـ <strong>Session Edits</strong>، 8 مقابض للتكبير والتصغير مع تثبيت الجهة المقابلة، قسم <strong>Media</strong> لقص الصور والفيديوهات، تدرج شفاف <strong>Edge Fade</strong>، توقيف مؤقت لكورسور الموقع، وحفظ التعديلات بين الصفحات.',
       v22_s1_pill: '01 · Smart Drag & Drop، توقيف تأثيرات الموقع وتثبيت التصغير من اليسار',

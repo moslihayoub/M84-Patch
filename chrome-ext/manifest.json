@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
   "name": "M84 Patch — Visual UI Patcher",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Open-source Visual UI Editor (Shadow DOM) by Moslih84. Tweak any site and export clean # Visual UI Patch prompts for all AI tools.",
-  "permissions": ["activeTab", "scripting"],
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://*/*", "https://*/*"],
   "action": {
     "default_title": "Toggle M84 Patch (Alt+Shift+M)",
     "default_icon": {

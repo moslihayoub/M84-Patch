@@ -28,7 +28,7 @@ import {
   BLOCK_TEMPLATES
 } from './utils.js';
 import { createState } from './state.js';
-import { renderPanel, renderDropdown, renderColorStudioFloat, renderCustomBuilderFloat, toggleSwitch } from './panel.js';
+import { renderPanel, renderDropdown, renderColorStudioFloat, renderCustomBuilderFloat, renderStylePresetModal, toggleSwitch } from './panel.js';
 import { generatePatchPrompt } from './export.js';
 
 const SAMPLE_DESIGN_MD = `# Midnight Crimson Design System
@@ -131,10 +131,13 @@ export function bootApexUI() {
   const darkPop = mk('div', 'ax-darkpop');
   const cpopEl = mk('div', 'ax-cpop-float');
   const csFloatEl = mk('div', 'ax-cs-float');
+  const dsModalEl = mk('div', 'ax-ds-modal');
   const pan = mk('div', 'ax-pan');
   const hov = mk('div', 'ax-hov');
   const dropOv = mk('div', 'ax-drop-ov', '<span></span>');
   const dropLine = mk('div', 'ax-drop-line', '<span></span>');
+  const snapXLine = mk('div', 'ax-snap-line v');
+  const snapYLine = mk('div', 'ax-snap-line h');
   const box = mk(
     'div',
     'ax-box',
@@ -177,7 +180,7 @@ export function bootApexUI() {
     </div>`
   );
 
-  [tab, gridOv, top, subbar, edpop, gridPop, darkPop, cpopEl, csFloatEl, pan, svgLayer, hov, dropOv, dropLine, box, zb, pop, mod, tipEl, toastEl].forEach(n => root.appendChild(n));
+  [tab, gridOv, top, subbar, edpop, gridPop, darkPop, cpopEl, csFloatEl, dsModalEl, pan, svgLayer, hov, dropOv, dropLine, snapXLine, snapYLine, box, zb, pop, mod, tipEl, toastEl].forEach(n => root.appendChild(n));
 
   let toastTimer = null;
   const showToast = msg => {
@@ -195,6 +198,8 @@ export function bootApexUI() {
     if (!txt) { tipEl.classList.remove('show'); tipTarget = null; return; }
     tipTarget = el;
     tipEl.textContent = txt;
+    tipEl.style.left = '0px';
+    tipEl.style.top = '0px';
     tipEl.classList.add('show');
     const r = el.getBoundingClientRect();
     const tr = tipEl.getBoundingClientRect();
@@ -508,7 +513,7 @@ export function bootApexUI() {
   };
 
   darkPop.addEventListener('click', e => {
-    const b = e.target.closest('button');
+    const b = e.target.closest('button,[data-dstyle]');
     if (!b) return;
     if (b.dataset.dpClose !== undefined) { darkPop.classList.remove('show'); updateToolbar(); return; }
     if (b.dataset.dpTarget) {
@@ -538,7 +543,7 @@ export function bootApexUI() {
   });
 
   gridPop.addEventListener('click', e => {
-    const b = e.target.closest('button');
+    const b = e.target.closest('button,[data-dstyle]');
     if (!b) return;
     if (b.dataset.gpClose !== undefined) { gridPop.classList.remove('show'); updateToolbar(); return; }
     if (b.dataset.gpPreset) {
@@ -614,18 +619,55 @@ export function bootApexUI() {
   };
 
   let saveTimer = null;
+  const flushCurrentPagePatch = () => {
+    clearTimeout(saveTimer);
+    try {
+      const body = generatePatchPrompt({ ...api, st: { ...st, savedPages: {} } }, '', false);
+      api.saveCurrentPagePatch(body);
+    } catch (_) {}
+  };
+
   api.st.onChange = () => {
     updateToolbar();
     syncOverlays();
     if (!scrub && !liveSlider && !svDrag && !st.suppressRender) syncPanel();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      try {
-        const body = generatePatchPrompt({ ...api, st: { ...st, savedPages: {} } }, '', false);
-        api.saveCurrentPagePatch(body);
-      } catch (_) {}
-    }, 250);
+    saveTimer = setTimeout(flushCurrentPagePatch, 250);
   };
+
+  const handleRouteChange = () => {
+    const nextKey = (typeof location !== 'undefined' ? location.pathname + location.search : '/') || '/';
+    if (nextKey === st.pageKey) return;
+    flushCurrentPagePatch();
+    api.switchPageKey(nextKey);
+    api.syncLiveCss();
+    updateToolbar();
+    syncOverlays();
+    syncPanel();
+  };
+
+  if (typeof history !== 'undefined' && !window.__apexuiHistPatched) {
+    window.__apexuiHistPatched = true;
+    const origPush = history.pushState;
+    const origReplace = history.replaceState;
+    history.pushState = function (...args) {
+      const r = origPush.apply(this, args);
+      setTimeout(handleRouteChange, 0);
+      return r;
+    };
+    history.replaceState = function (...args) {
+      const r = origReplace.apply(this, args);
+      setTimeout(handleRouteChange, 0);
+      return r;
+    };
+  }
+  window.addEventListener('popstate', handleRouteChange);
+  window.addEventListener('hashchange', handleRouteChange);
+  window.addEventListener('pagehide', flushCurrentPagePatch);
+  window.addEventListener('beforeunload', flushCurrentPagePatch);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushCurrentPagePatch();
+  });
 
   const select = el => {
     api.setLivePreview(null, '');
@@ -702,8 +744,10 @@ export function bootApexUI() {
       darkPop.classList.remove('show');
       cpopEl.classList.remove('show');
       csFloatEl.classList.remove('show');
+      dsModalEl.classList.remove('show');
       gridOv.classList.remove('show');
       subbar.classList.remove('show');
+      snapXLine.style.display = snapYLine.style.display = 'none';
       if (st.viewport?.mode !== 'desktop') api.applyViewport('desktop', false);
       delete document.documentElement.dataset.apexm;
     } else {
@@ -713,11 +757,21 @@ export function bootApexUI() {
     api.syncLiveCss();
     updateToolbar();
     setTimeout(syncOverlays, 30);
+    try {
+      if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
+        chrome.runtime.sendMessage({ type: 'APEXUI_STATE', open: st.on });
+      }
+    } catch (_) {}
   };
 
   window.__apexuiToggle = toggle;
   if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
-    chrome.runtime.onMessage.addListener(msg => { if (msg?.type === 'APEXUI_TOGGLE') toggle(); });
+    chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+      if (msg?.type === 'APEXUI_TOGGLE') {
+        toggle();
+        try { sendResponse?.({ open: st.on }); } catch (_) {}
+      }
+    });
   }
   tab.onclick = () => toggle(true);
 
@@ -815,7 +869,7 @@ export function bootApexUI() {
   };
 
   top.onclick = e => {
-    const b = e.target.closest('button');
+    const b = e.target.closest('button,[data-dstyle]');
     if (!b) return;
     if (b.dataset.m) { setMode(b.dataset.m); return; }
     if (b.dataset.bp) {
@@ -891,6 +945,7 @@ export function bootApexUI() {
       darkPop.classList.remove('show');
       cpopEl.classList.remove('show');
       csFloatEl.classList.remove('show');
+      dsModalEl.classList.remove('show');
     }
     if (a === 'export') {
       edpop.classList.remove('show');
@@ -946,7 +1001,7 @@ export function bootApexUI() {
   };
 
   subbar.onclick = e => {
-    const b = e.target.closest('button');
+    const b = e.target.closest('button,[data-dstyle]');
     if (!b) return;
     if (b.dataset.sk) {
       st.shapeKind = b.dataset.sk;
@@ -1388,7 +1443,7 @@ export function bootApexUI() {
       renderColorStudioFloat(cpopEl, api);
       return;
     }
-    const b = e.target.closest('button');
+    const b = e.target.closest('button,[data-dstyle]');
     if (!b) return;
     if (b.dataset.cpopClose !== undefined) {
       api.setLivePreview(null, '');
@@ -1690,7 +1745,7 @@ export function bootApexUI() {
   const handleCsClick = e => {
     if (e.target.closest('[data-cs-fclose]')) {
       st.customSection.csFloat = false;
-      renderCustomBuilderFloat(csFloatEl, st);
+      syncPanel();
       return true;
     }
     const csTog = e.target.closest('[data-cs-tog]');
@@ -1700,11 +1755,11 @@ export function bootApexUI() {
       syncPanel();
       return true;
     }
-    const b = e.target.closest('button');
+    const b = e.target.closest('button,[data-dstyle]');
     if (!b) return false;
     if (b.dataset.csFloat !== undefined) {
       st.customSection.csFloat = !st.customSection.csFloat;
-      renderCustomBuilderFloat(csFloatEl, st);
+      syncPanel();
       return true;
     }
     if (b.dataset.csAccLay !== undefined) { st.customSection.openLayout = !st.customSection.openLayout; syncPanel(); return true; }
@@ -1740,7 +1795,8 @@ export function bootApexUI() {
       if (tp === 'heading') st.customSection.blocks.push({ id, type: 'heading', text: 'New Heading' });
       else if (tp === 'body') st.customSection.blocks.push({ id, type: 'body', text: 'Add supporting content or details here.' });
       else if (tp === 'image') st.customSection.blocks.push({ id, type: 'image', shape: 'rounded', text: '' });
-      else if (tp === 'ctas') st.customSection.blocks.push({ id, type: 'ctas', count: 2, primary: 'Primary Action', secondary: 'Secondary' });
+      else if (tp === 'cta1') st.customSection.blocks.push({ id, type: 'ctas', count: 1, primary: 'Primary Action', secondary: 'Secondary' });
+      else if (tp === 'cta2' || tp === 'ctas') st.customSection.blocks.push({ id, type: 'ctas', count: 2, primary: 'Primary Action', secondary: 'Secondary' });
       st.customSection.openBlockId = id;
       api.syncCustomSectionLive(st.sel);
       syncPanel();
@@ -2082,10 +2138,14 @@ export function bootApexUI() {
       updateToolbar();
       return;
     }
-    if (t.dataset.reparentTog !== undefined) {
-      st.dragReparent = !!t.checked;
+    if (t.dataset.magTog !== undefined) {
+      if (t.checked) {
+        st.magneticSnap = st._lastMagMode || 'both';
+      } else {
+        st.magneticSnap = 'off';
+      }
       renderPanel(pan, api);
-      showToast(st.dragReparent ? 'Smart Drag & Drop ON' : 'Free Transform Drag ON');
+      showToast(st.magneticSnap === 'off' ? 'Magnetic Snap OFF' : `Magnetic Snap ON (${st.magneticSnap})`);
       return;
     }
     if (t.dataset.bmodeTog !== undefined) {
@@ -2218,6 +2278,23 @@ export function bootApexUI() {
       }
     }
   });
+
+  dsModalEl.onclick = e => {
+    if (e.target === dsModalEl || e.target.closest('[data-ds-mclose]')) {
+      dsModalEl.classList.remove('show');
+      return;
+    }
+    const ap = e.target.closest('[data-ds-mapply]');
+    if (ap) {
+      const preset = DESIGN_STYLE_PRESETS.find(p => p.id === ap.dataset.dsMapply);
+      if (preset) {
+        st.refDraft.designMd = preset.md;
+        api.applyDesignMdLive(preset.md);
+        dsModalEl.classList.remove('show');
+        showToast(`Style applied: ${preset.name}`);
+      }
+    }
+  };
 
   // Panel Click Handler
   pan.addEventListener('click', e => {
@@ -2357,7 +2434,7 @@ export function bootApexUI() {
       return;
     }
 
-    const b = e.target.closest('button');
+    const b = e.target.closest('button,[data-dstyle]');
     if (!b) return;
 
     if (b.dataset.a11yScope) { st.a11yScope = b.dataset.a11yScope; api.refreshA11y(); return; }
@@ -2408,6 +2485,13 @@ export function bootApexUI() {
       showToast('Simple styles reset');
       return;
     }
+    if (b.dataset.magMode) {
+      st.magneticSnap = b.dataset.magMode;
+      st._lastMagMode = b.dataset.magMode;
+      renderPanel(pan, api);
+      showToast(`Magnetic Snap: ${b.dataset.magMode === 'both' ? 'Grid & Blocks' : b.dataset.magMode === 'grid' ? 'Grid' : 'Blocks'}`);
+      return;
+    }
     if (b.dataset.dview) {
       st.designView = b.dataset.dview;
       renderPanel(pan, api);
@@ -2422,6 +2506,14 @@ export function bootApexUI() {
     if (b.dataset.gsecClose !== undefined) {
       st.activeGridSec = null;
       renderPanel(pan, api);
+      return;
+    }
+    if (b.dataset.dsPreview) {
+      const preset = DESIGN_STYLE_PRESETS.find(p => p.id === b.dataset.dsPreview);
+      if (preset) {
+        dsModalEl.innerHTML = renderStylePresetModal(preset);
+        dsModalEl.classList.add('show');
+      }
       return;
     }
     if (b.dataset.dstyle) {
@@ -3052,17 +3144,86 @@ export function bootApexUI() {
         return;
       }
       if (st.mode === 'select' && st.sel && st.sel === t) {
-        if (st.dragReparent || e.altKey) {
+        if (st.dragReparent && !e.altKey) {
           e.preventDefault();
           drag = { k: 'reparent', el: st.sel, x: e.clientX, y: e.clientY, dropTarget: null, refNode: null, posLabel: '' };
           return;
         }
         const m = (st.sel.style.transform || '').match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
-        drag = { k: 'move', el: st.sel, x: e.clientX, y: e.clientY, tx: m ? +m[1] : 0, ty: m ? +m[2] : 0, prevTransform: st.sel.style.transform };
+        drag = { k: 'move', el: st.sel, x: e.clientX, y: e.clientY, tx: m ? +m[1] : 0, ty: m ? +m[2] : 0, prevTransform: st.sel.style.transform, startRect: st.sel.getBoundingClientRect() };
       }
     },
     true
   );
+
+  const clearSnapLines = () => {
+    snapXLine.style.display = 'none';
+    snapYLine.style.display = 'none';
+  };
+
+  const getMagneticTargets = el => {
+    const mode = st.magneticSnap || 'off';
+    const xs = [], ys = [];
+    if (mode === 'off') return { xs, ys };
+    if (mode === 'grid' || mode === 'both') {
+      const g = st.grid || {};
+      const cols = Math.max(1, g.cols || 12);
+      const gutter = Math.max(0, g.gutter || 24);
+      const margin = Math.max(0, g.margin || 32);
+      const maxW = Math.min(innerWidth - margin * 2, g.maxWidth || 1200);
+      const startX = Math.max(margin, (innerWidth - maxW) / 2);
+      const colW = (maxW - gutter * (cols - 1)) / cols;
+      if (colW > 2) {
+        for (let i = 0; i < cols; i++) {
+          const cx1 = startX + i * (colW + gutter);
+          xs.push(cx1, cx1 + colW);
+        }
+        xs.push(innerWidth / 2);
+      }
+    }
+    if (mode === 'elements' || mode === 'both') {
+      const candidates = new Set();
+      const par = el.parentElement;
+      if (par) {
+        if (par !== document.body && par !== document.documentElement) candidates.add(par);
+        [...par.children].forEach(c => { if (c !== el && !isApexNode(c)) candidates.add(c); });
+      }
+      document.querySelectorAll('section, main, article, header, footer, nav, div').forEach(n => {
+        if (candidates.size < 45 && n !== el && !el.contains(n) && !isApexNode(n)) candidates.add(n);
+      });
+      candidates.forEach(n => {
+        const r = n.getBoundingClientRect();
+        if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight) return;
+        xs.push(r.left, r.left + r.width / 2, r.right);
+        ys.push(r.top, r.top + r.height / 2, r.bottom);
+      });
+    }
+    return { xs, ys };
+  };
+
+  const snapRectMove = (el, r) => {
+    const { xs, ys } = getMagneticTargets(el);
+    const T = 7;
+    let bestDx = 0, bestDistX = T + 1, guideX = null;
+    for (const tx of xs) {
+      for (const px of [r.left, r.left + r.width / 2, r.right]) {
+        const d = tx - px;
+        if (Math.abs(d) < bestDistX) { bestDistX = Math.abs(d); bestDx = d; guideX = tx; }
+      }
+    }
+    let bestDy = 0, bestDistY = T + 1, guideY = null;
+    for (const ty of ys) {
+      for (const py of [r.top, r.top + r.height / 2, r.bottom]) {
+        const d = ty - py;
+        if (Math.abs(d) < bestDistY) { bestDistY = Math.abs(d); bestDy = d; guideY = ty; }
+      }
+    }
+    if (guideX !== null) { snapXLine.style.display = 'block'; snapXLine.style.left = Math.round(guideX) + 'px'; }
+    else snapXLine.style.display = 'none';
+    if (guideY !== null) { snapYLine.style.display = 'block'; snapYLine.style.top = Math.round(guideY) + 'px'; }
+    else snapYLine.style.display = 'none';
+    return { dx: bestDx, dy: bestDy };
+  };
 
   window.addEventListener('mousemove', e => {
     if (gpinDrag && st.cpop) {
@@ -3284,8 +3445,34 @@ export function bootApexUI() {
           maxW = Math.min(maxW, Math.max(drag.w, pr.width - padX));
         }
         const rawW = hasX ? Math.max(24, drag.w + (drag.c.includes('e') ? dx : -dx)) : drag.w;
-        const w = hasX ? Math.min(rawW, maxW) : drag.w;
-        const h = (e.shiftKey || st.lock) && hasX ? Math.round(w / drag.ratio) : hasY ? Math.max(16, drag.h + (drag.c.includes('s') ? dy : -dy)) : drag.h;
+        let w = hasX ? Math.min(rawW, maxW) : drag.w;
+        let h = (e.shiftKey || st.lock) && hasX ? Math.round(w / drag.ratio) : hasY ? Math.max(16, drag.h + (drag.c.includes('s') ? dy : -dy)) : drag.h;
+        if (st.magneticSnap && st.magneticSnap !== 'off') {
+          const { xs, ys } = getMagneticTargets(drag.el);
+          const curR = drag.el.getBoundingClientRect();
+          const T = 7;
+          let gx = null, gy = null;
+          if (hasX && xs.length) {
+            const edgeX = drag.c.includes('e') ? curR.left + w : curR.right - w;
+            let bestD = T + 1, snapX = null;
+            for (const tx of xs) { const d = tx - edgeX; if (Math.abs(d) < bestD) { bestD = Math.abs(d); snapX = tx; } }
+            if (snapX !== null) {
+              w = Math.max(24, Math.min(maxW, drag.c.includes('e') ? snapX - curR.left : curR.right - snapX));
+              gx = snapX;
+            }
+          }
+          if (hasY && ys.length && !(e.shiftKey || st.lock)) {
+            const edgeY = drag.c.includes('s') ? curR.top + h : curR.bottom - h;
+            let bestD = T + 1, snapY = null;
+            for (const ty of ys) { const d = ty - edgeY; if (Math.abs(d) < bestD) { bestD = Math.abs(d); snapY = ty; } }
+            if (snapY !== null) {
+              h = Math.max(16, drag.c.includes('s') ? snapY - curR.top : curR.bottom - snapY);
+              gy = snapY;
+            }
+          }
+          if (gx !== null) { snapXLine.style.display = 'block'; snapXLine.style.left = Math.round(gx) + 'px'; } else snapXLine.style.display = 'none';
+          if (gy !== null) { snapYLine.style.display = 'block'; snapYLine.style.top = Math.round(gy) + 'px'; } else snapYLine.style.display = 'none';
+        }
         drag.el.style.boxSizing = 'border-box';
         drag.el.style.maxWidth = '100%';
         if (hasX) {
@@ -3309,7 +3496,20 @@ export function bootApexUI() {
         syncOverlays();
       } else if (drag.moved || Math.abs(dx) + Math.abs(dy) > 4) {
         drag.moved = true;
-        drag.finalTransform = composeTranslate(drag.prevTransform, drag.tx + dx, drag.ty + dy);
+        let sx = 0, sy = 0;
+        if (st.magneticSnap && st.magneticSnap !== 'off' && drag.startRect) {
+          const candR = {
+            left: drag.startRect.left + dx,
+            right: drag.startRect.right + dx,
+            top: drag.startRect.top + dy,
+            bottom: drag.startRect.bottom + dy,
+            width: drag.startRect.width,
+            height: drag.startRect.height
+          };
+          const sn = snapRectMove(drag.el, candR);
+          sx = sn.dx; sy = sn.dy;
+        }
+        drag.finalTransform = composeTranslate(drag.prevTransform, Math.round(drag.tx + dx + sx), Math.round(drag.ty + dy + sy));
         drag.el.style.transform = drag.finalTransform;
         syncOverlays();
       }
@@ -3377,6 +3577,7 @@ export function bootApexUI() {
     if (drag) {
       const d = drag;
       drag = null;
+      clearSnapLines();
       if (d.moved) {
         if (d.k === 'reparent') {
           dropOv.style.display = 'none';
@@ -3498,6 +3699,7 @@ export function bootApexUI() {
     if ((e.altKey && e.shiftKey && k === 'm') || (e.altKey && !e.shiftKey && k === 'e')) { e.preventDefault(); toggle(); return; }
     if (!st.on) return;
     if (k === 'escape' && st.openDropdown) { st.openDropdown = null; renderPanel(pan, api); return; }
+    if (k === 'escape' && dsModalEl.classList.contains('show')) { dsModalEl.classList.remove('show'); return; }
     if (k === 'escape' && mod.classList.contains('show')) { mod.classList.remove('show'); return; }
     if (k === 'escape' && edpop.classList.contains('show')) { edpop.classList.remove('show'); updateToolbar(); return; }
     if (k === 'escape' && gridPop.classList.contains('show')) { gridPop.classList.remove('show'); updateToolbar(); return; }
@@ -3509,7 +3711,14 @@ export function bootApexUI() {
     if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? api.redo() : api.undo(); return; }
     if (k === ' ' && !spacePreview) { e.preventDefault(); spacePreview = true; hov.style.display = 'none'; updateToolbar(); syncOverlays(); return; }
     if (k === 'v') setMode('select');
-    if (k === 'm') { st.dragReparent = !st.dragReparent; renderPanel(pan, api); showToast(st.dragReparent ? 'Smart Drag & Drop ON' : 'Free Transform Drag ON'); }
+    if (k === 'm') {
+      const order = ['both', 'grid', 'elements', 'off'];
+      const nxt = order[(order.indexOf(st.magneticSnap || 'off') + 1) % order.length];
+      st.magneticSnap = nxt;
+      if (nxt !== 'off') st._lastMagMode = nxt;
+      renderPanel(pan, api);
+      showToast(nxt === 'off' ? 'Magnetic Snap OFF' : `Magnetic Snap: ${nxt === 'both' ? 'Grid & Blocks' : nxt === 'grid' ? 'Grid' : 'Blocks'}`);
+    }
     if (k === 't') setMode('text');
     if (k === 'c' || k === 'z') setMode('pin');
     if (k === 's') setMode('shape');
