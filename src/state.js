@@ -2247,6 +2247,7 @@ export function createState() {
     if (st.styleRefs.some(r => r.active)) parts.push('visual style references');
     if (st.domMoves.some(m => m.active)) parts.push('DOM reordering');
     if (st.pins.some(p => p.active)) parts.push('anchored notes');
+    if (Object.entries(st.savedPages || {}).some(([k, v]) => k !== st.pageKey && v?.body)) parts.push('previous page edits in this session');
     if (!parts.length) return 'Apply these UI refinements cleanly using existing :root design tokens, responsive CSS, and reusable classes.';
     return `Apply ${parts.join(', ')} cleanly in source stylesheets and :root tokens while keeping the design system consistent and responsive.`;
   };

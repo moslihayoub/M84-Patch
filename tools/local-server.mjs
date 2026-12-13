@@ -32,9 +32,9 @@ const server = http.createServer((req, res) => {
     let urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
     if (urlPath === '/') urlPath = '/docs/demo.html'; // land on the playground by default
     let filePath = path.join(ROOT, urlPath);
-    if (!fs.existsSync(filePath) && urlPath.startsWith('/assets/')) {
-      const docsAsset = path.join(ROOT, 'docs', urlPath);
-      if (fs.existsSync(docsAsset)) filePath = docsAsset;
+    if (!fs.existsSync(filePath)) {
+      const docsFallback = path.join(ROOT, 'docs', urlPath);
+      if (fs.existsSync(docsFallback)) filePath = docsFallback;
     }
 
     // Never serve outside the project root.
