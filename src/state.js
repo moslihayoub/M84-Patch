@@ -186,7 +186,7 @@ export function createState() {
     exportPreset: 'auto',
 
     freezeSiteFx: true,
-    dragReparent: true,
+    dragReparent: false,
     magneticSnap: 'both', // off | grid | elements | both
     pageKey: (typeof location !== 'undefined' ? location.pathname + location.search : '/') || '/',
     savedPages,

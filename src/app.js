@@ -2138,6 +2138,12 @@ export function bootApexUI() {
       updateToolbar();
       return;
     }
+    if (t.dataset.reparentTog !== undefined) {
+      st.dragReparent = !!t.checked;
+      renderPanel(pan, api);
+      showToast(st.dragReparent ? 'Drag between blocks ON' : 'Free / Magnetic Move ONLY');
+      return;
+    }
     if (t.dataset.magTog !== undefined) {
       if (t.checked) {
         st.magneticSnap = st._lastMagMode || 'both';
@@ -3145,12 +3151,12 @@ export function bootApexUI() {
       }
       if (st.mode === 'select' && e.button === 0 && st.sel && st.sel === t) {
         e.preventDefault();
-        if (e.altKey) {
+        if (st.dragReparent || e.altKey) {
           drag = { k: 'reparent', el: st.sel, x: e.clientX, y: e.clientY, dropTarget: null, refNode: null, posLabel: '' };
           return;
         }
         const m = (st.sel.style.transform || '').match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
-        drag = { k: 'move', el: st.sel, x: e.clientX, y: e.clientY, tx: m ? +m[1] : 0, ty: m ? +m[2] : 0, prevTransform: st.sel.style.transform, startRect: st.sel.getBoundingClientRect(), dropTarget: null };
+        drag = { k: 'move', el: st.sel, x: e.clientX, y: e.clientY, tx: m ? +m[1] : 0, ty: m ? +m[2] : 0, prevTransform: st.sel.style.transform, startRect: st.sel.getBoundingClientRect() };
       }
     },
     true
@@ -3518,23 +3524,6 @@ export function bootApexUI() {
         }
         drag.finalTransform = composeTranslate(drag.prevTransform, Math.round(drag.tx + dx + sx), Math.round(drag.ty + dy + sy));
         drag.el.style.transform = drag.finalTransform;
-        // Also detect drop into a different block/container
-        if (st.dragReparent) {
-          const prevVis = drag.el.style.pointerEvents;
-          drag.el.style.pointerEvents = 'none';
-          const raw = document.elementFromPoint(e.clientX, e.clientY);
-          drag.el.style.pointerEvents = prevVis;
-          const dest = raw && !isApexNode(raw) ? raw.closest('section,article,main,header,footer,nav,aside,ul,ol,form,div') : null;
-          if (dest && dest !== drag.el.parentElement && dest !== drag.el && dest !== document.documentElement && !drag.el.contains(dest)) {
-            drag.dropTarget = dest;
-            const dr = dest.getBoundingClientRect();
-            Object.assign(dropOv.style, { display: 'block', left: dr.left + 'px', top: dr.top + 'px', width: dr.width + 'px', height: dr.height + 'px' });
-            dropOv.querySelector('span').textContent = `Drop inside ${dest.tagName.toLowerCase()}${dest.id ? '#' + dest.id : ''}`;
-          } else {
-            drag.dropTarget = null;
-            dropOv.style.display = 'none';
-          }
-        }
         syncOverlays();
       }
       return;
@@ -3606,10 +3595,13 @@ export function bootApexUI() {
         if (d.k === 'reparent') {
           dropOv.style.display = 'none';
           dropLine.style.display = 'none';
-          if (d.moved && d.dropTarget && api.moveToContainer(d.el, d.dropTarget, d.refNode, d.posLabel)) {
-            st.sel = d.el;
-            showToast(`Moved ${d.posLabel || 'into'} ${d.dropTarget.tagName.toLowerCase()}`);
-            setTimeout(() => { syncOverlays(); syncPanel(); }, 40);
+          if (d.moved && d.dropTarget) {
+            if (d.el.style.transform) api.setStyle(d.el, 'transform', '');
+            if (api.moveToContainer(d.el, d.dropTarget, d.refNode, d.posLabel)) {
+              st.sel = d.el;
+              showToast(`Moved ${d.posLabel || 'into'} ${d.dropTarget.tagName.toLowerCase()}`);
+              setTimeout(() => { syncOverlays(); syncPanel(); }, 40);
+            }
           }
         } else if (d.k === 'resize') {
           d.el.style.width = d.prevW; d.el.style.height = d.prevH;
@@ -3621,16 +3613,8 @@ export function bootApexUI() {
             if (d.finalMT !== undefined) api.setStyle(d.el, 'marginTop', d.finalMT);
           });
         } else if (d.k === 'move') {
-          dropOv.style.display = 'none';
-          if (d.dropTarget && api.moveToContainer(d.el, d.dropTarget, null, 'inside')) {
-            d.el.style.transform = d.prevTransform;
-            st.sel = d.el;
-            showToast(`Moved inside ${d.dropTarget.tagName.toLowerCase()}`);
-            setTimeout(() => { syncOverlays(); syncPanel(); }, 40);
-          } else {
-            d.el.style.transform = d.prevTransform;
-            api.setStyle(d.el, 'transform', d.finalTransform);
-          }
+          d.el.style.transform = d.prevTransform;
+          api.setStyle(d.el, 'transform', d.finalTransform);
         }
       }
     }

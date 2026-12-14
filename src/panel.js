@@ -557,7 +557,8 @@ function renderMagneticSnapControl(st) {
   const cur = st.magneticSnap || 'off';
   const on = cur !== 'off';
   return `<div style="margin-top:6px;display:flex;flex-direction:column;gap:5px">
-    ${toggleSwitch('Magnetic Snap (M)', 'data-mag-tog', on, 'Snaps drag & resize magnetically to Grid or Blocks. Drag inside parent = free/magnetic move; drag into another block = insert inside (Alt+Drag = Before/After sibling).')}
+    ${toggleSwitch('Drag inside & between blocks', 'data-reparent-tog', st.dragReparent, 'ON: dragging onto another container inserts the element inside that block. OFF: pure free/magnetic pixel positioning without reparenting.')}
+    ${toggleSwitch('Magnetic Snap (M)', 'data-mag-tog', on, 'Snaps drag & resize magnetically to Grid or Blocks with live alignment guide lines.')}
     ${on ? `<div class="ax-seg-sm" style="margin-top:0">
       <button type="button" class="ax-b${cur === 'grid' ? ' act' : ''}" data-mag-mode="grid" data-tip="Snap magnetically to Grid columns">Grid</button>
       <button type="button" class="ax-b${cur === 'elements' ? ' act' : ''}" data-mag-mode="elements" data-tip="Snap magnetically to sibling & block elements">Blocks</button>
