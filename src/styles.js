@@ -519,14 +519,14 @@ input[type=number]{-moz-appearance:textfield}
 .ax-svg{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483638;overflow:visible}
 
 .ax-pop,.ax-mod{pointer-events:auto;position:fixed;z-index:2147483645;display:none;background:#18181b;color:#f4f4f5;border:1px solid #3f3f46;box-shadow:0 16px 40px rgba(0,0,0,.55)}
-.ax-pop{width:264px;padding:10px;border-radius:11px;flex-direction:column;gap:8px}
+.ax-pop{width:264px;max-height:calc(100vh - 24px);overflow-y:auto;padding:10px;border-radius:11px;flex-direction:column;gap:8px}
 .ax-pop.show{display:flex;animation:ax-pop-in .15s ease}
 .ax-mod{inset:0;background:rgba(0,0,0,.68);align-items:center;justify-content:center;padding:20px;border:0}
 .ax-mod.show{display:flex}
 .ax-card{width:min(740px,100%);max-height:92vh;overflow:auto;background:#18181b;border:1px solid #3f3f46;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;animation:ax-pop-in .18s cubic-bezier(.22,1,.36,1)}
 .ax-card textarea{width:100%;background:#0b0b0d;color:#f4f4f5;border:1px solid #3f3f46;border-radius:8px;padding:10px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;outline:none}
 .ax-card textarea:focus{border-color:#0d99ff;box-shadow:0 0 0 2px rgba(13,153,255,.3)}
-.ax-th{max-width:100%;max-height:90px;border-radius:6px;display:block;margin-top:4px;border:1px solid #3f3f46}
+.ax-th{max-width:100%;max-height:80px;object-fit:contain;border-radius:6px;display:block;margin-top:4px;border:1px solid #3f3f46}
 
 .ax-pan,.ax-card,.ax-card textarea,.ax-top,.ax-edpop,.ax-dd-menu,.ax-cpop-float,.ax-a11y-list{scrollbar-width:thin;scrollbar-color:#71717a transparent}
 @media(max-width:1180px){.ax-lbl{display:none}}

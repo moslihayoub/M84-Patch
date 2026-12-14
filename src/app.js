@@ -370,6 +370,13 @@ export function bootApexUI() {
 
   const placePin = p => {
     if (!p.active || !st.on) { p.node.style.display = 'none'; if (p.frame) p.frame.style.display = 'none'; return; }
+    if (p.zoneBox && p.frame) {
+      const l = p.zoneBox.x - window.scrollX;
+      const t = p.zoneBox.y - window.scrollY;
+      Object.assign(p.frame.style, { display: 'block', left: l + 'px', top: t + 'px', width: p.zoneBox.w + 'px', height: p.zoneBox.h + 'px' });
+      p.node.style.left = l + 'px'; p.node.style.top = t + 'px'; p.node.style.display = '';
+      return;
+    }
     if (p.group) {
       const g = p.group.filter(n => document.contains(n));
       if (!g.length) { p.node.style.display = p.frame.style.display = 'none'; return; }
@@ -2876,6 +2883,29 @@ export function bootApexUI() {
 
   // Annotations popup
   const PIN_TITLE = 'Comment';
+  const clampPop = () => {
+    if (!pop.classList.contains('show')) return;
+    const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
+    const vh = Math.min(window.innerHeight, document.documentElement.clientHeight || window.innerHeight);
+    const pw = pop.offsetWidth || 264;
+    const ph = pop.offsetHeight || 220;
+    let curL = parseFloat(pop.style.left) || 12;
+    let curT = parseFloat(pop.style.top) || 12;
+    if (!pan.classList.contains('hid') && curL + pw > vw - 322) curL = Math.max(12, vw - 326 - pw);
+    pop.style.left = Math.max(12, Math.min(vw - pw - 12, curL)) + 'px';
+    pop.style.top = Math.max(12, Math.min(vh - ph - 12, curT)) + 'px';
+  };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(clampPop).observe(pop);
+
+  const placePop = (x, y) => {
+    pop.classList.add('show');
+    const vh = Math.min(window.innerHeight, document.documentElement.clientHeight || window.innerHeight);
+    const ph = pop.offsetHeight || 220;
+    if (x !== undefined) pop.style.left = (x + 10) + 'px';
+    if (y !== undefined) pop.style.top = (y > vh * 0.55 ? y - ph - 12 : y + 10) + 'px';
+    clampPop();
+  };
+
   const closePop = () => {
     popDraftSeq++;
     zb.style.display = 'none';
@@ -2902,13 +2932,23 @@ export function bootApexUI() {
       node.setAttribute('data-tip', note || '(image)');
       root.appendChild(node);
       const group = pendingPin.group || null;
-      const frame = group ? mk('div', 'ax-frame') : null;
+      const zoneBox = pendingPin.zoneBox || null;
+      const frame = (group || zoneBox) ? mk('div', 'ax-frame') : null;
       if (frame) root.appendChild(frame);
-      api.addPin({
+      const pinObj = {
         s: pendingPin.s, el: group ? group[0] : pendingPin.el,
         dx: pendingPin.dx || 0, dy: pendingPin.dy || 0,
-        group, frame, n: note || '(image)', imgs: pendingImgs.splice(0), node
-      });
+        group, zoneBox, frame, n: note || '(image)', imgs: pendingImgs.splice(0), node
+      };
+      node.onclick = ev => {
+        ev.stopPropagation();
+        if (pinObj.el && document.contains(pinObj.el)) {
+          pinObj.el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+          setTimeout(syncOverlays, 180);
+        }
+        showToast(`#${activeCount}: ${pinObj.n.slice(0, 60)}`);
+      };
+      api.addPin(pinObj);
     }
     closePop();
   };
@@ -2938,6 +2978,7 @@ export function bootApexUI() {
           pendingImgs.push(fr.result);
           const img = document.createElement('img'); img.className = 'ax-th'; img.src = fr.result;
           pop.querySelector('[data-th]').appendChild(img);
+          placePop();
         };
         fr.readAsDataURL(file);
       }
@@ -3630,16 +3671,25 @@ export function bootApexUI() {
           const br = t.getBoundingClientRect();
           pendingPin = { s: api.getTargetSelector(t), el: t, dx: zd.x - br.left, dy: zd.y - br.top };
           pop.querySelector('strong').textContent = PIN_TITLE;
-          Object.assign(pop.style, { left: Math.min(e.clientX + 10, innerWidth - 270) + 'px', top: Math.min(e.clientY + 10, innerHeight - 160) + 'px' });
-          pop.classList.add('show');
+          placePop(e.clientX, e.clientY);
           pop.querySelector('textarea').focus();
         }
         return;
       }
+      const zoneW = Math.max(1, r.r - r.l), zoneH = Math.max(1, r.b - r.t);
+      const zoneArea = zoneW * zoneH;
       const all = [...document.body.querySelectorAll('*')].filter(n => {
-        if (isApexNode(n) || /^(SCRIPT|STYLE|LINK|BR)$/.test(n.tagName)) return false;
+        if (isApexNode(n) || /^(SCRIPT|STYLE|LINK|BR|HTML|BODY)$/.test(n.tagName)) return false;
         const b = n.getBoundingClientRect();
-        return b.width > 0 && b.height > 0 && b.left >= r.l - 2 && b.right <= r.r + 2 && b.top >= r.t - 2 && b.bottom <= r.b + 2;
+        if (b.width <= 0 || b.height <= 0) return false;
+        const ix = Math.max(0, Math.min(r.r, b.right) - Math.max(r.l, b.left));
+        const iy = Math.max(0, Math.min(r.b, b.bottom) - Math.max(r.t, b.top));
+        if (ix <= 0 || iy <= 0) return false;
+        const enclosed = b.left >= r.l - 4 && b.right <= r.r + 4 && b.top >= r.t - 4 && b.bottom <= r.b + 4;
+        if (enclosed) return true;
+        const interArea = ix * iy;
+        const elArea = b.width * b.height;
+        return elArea <= zoneArea * 3.5 && (interArea / elArea >= 0.25 || interArea / zoneArea >= 0.2);
       });
       const setAll = new Set(all);
       let g = all.filter(n => { for (let p = n.parentElement; p; p = p.parentElement) if (setAll.has(p)) return false; return true; });
@@ -3648,13 +3698,102 @@ export function bootApexUI() {
         if (c && !isApexNode(c)) g = [c];
       }
       if (!g.length) { zb.style.display = 'none'; return; }
-      const u = getUnionRect(g);
-      Object.assign(zb.style, { display: 'block', left: u.l - 4 + 'px', top: u.t - 4 + 'px', width: u.r - u.l + 8 + 'px', height: u.b - u.t + 8 + 'px' });
-      pendingPin = { s: g.map(api.getTargetSelector).join(' + '), group: g };
+      const zoneBox = { x: r.l + window.scrollX, y: r.t + window.scrollY, w: Math.round(zoneW), h: Math.round(zoneH) };
+      Object.assign(zb.style, { display: 'block', left: r.l + 'px', top: r.t + 'px', width: zoneW + 'px', height: zoneH + 'px' });
+      pendingPin = { s: g.map(api.getTargetSelector).join(' + '), group: g, zoneBox };
       pop.querySelector('strong').textContent = `Comment · Zone (${g.length} element${g.length > 1 ? 's' : ''})`;
-      Object.assign(pop.style, { left: Math.min(e.clientX + 10, innerWidth - 270) + 'px', top: Math.min(e.clientY + 10, innerHeight - 190) + 'px' });
-      pop.classList.add('show');
+      placePop(e.clientX, e.clientY);
       pop.querySelector('textarea').focus();
+
+      // Auto-capture PNG snapshot of the selected zone for AI & Copy PNG
+      const draftId = popDraftSeq;
+      const attachZoneImg = dataUrl => {
+        if (!dataUrl || draftId !== popDraftSeq || !pendingPin) return;
+        if (pendingImgs.length >= 6) return;
+        pendingImgs.push(dataUrl);
+        const img = document.createElement('img');
+        img.className = 'ax-th';
+        img.onload = () => placePop();
+        img.src = dataUrl;
+        img.title = 'Zone capture (auto-attached)';
+        pop.querySelector('[data-th]').appendChild(img);
+        placePop();
+        requestAnimationFrame(() => placePop());
+      };
+      const cropFromFullDataUrl = fullUrl => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const dpr = img.naturalWidth / (window.innerWidth || 1);
+            const sx = Math.max(0, Math.round(r.l * dpr));
+            const sy = Math.max(0, Math.round(r.t * dpr));
+            const sw = Math.max(1, Math.min(img.naturalWidth - sx, Math.round(zoneW * dpr)));
+            const sh = Math.max(1, Math.min(img.naturalHeight - sy, Math.round(zoneH * dpr)));
+            const scale = Math.min(1, 1200 / sw);
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(sw * scale));
+            c.height = Math.max(1, Math.round(sh * scale));
+            c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+            attachZoneImg(c.toDataURL('image/png'));
+          } catch (_) {}
+        };
+        img.src = fullUrl;
+      };
+      const renderFallbackZoneCanvas = () => {
+        try {
+          const scale = Math.min(2, 1000 / Math.max(1, zoneW));
+          const cw = Math.max(1, Math.round(zoneW * scale));
+          const ch = Math.max(1, Math.round(zoneH * scale));
+          const c = document.createElement('canvas');
+          c.width = cw; c.height = ch;
+          const ctx = c.getContext('2d');
+          const bodyBg = getComputedStyle(document.body).backgroundColor;
+          ctx.fillStyle = (bodyBg && bodyBg !== 'rgba(0, 0, 0, 0)' && bodyBg !== 'transparent') ? bodyBg : '#0f172a';
+          ctx.fillRect(0, 0, cw, ch);
+          g.forEach(el => {
+            const b = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            const x = (b.left - r.l) * scale, y = (b.top - r.t) * scale;
+            const w = b.width * scale, h = b.height * scale;
+            const bg = cs.backgroundColor;
+            if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
+              ctx.fillStyle = bg;
+              ctx.fillRect(x, y, w, h);
+            }
+            ctx.strokeStyle = (cs.borderColor && cs.borderWidth !== '0px') ? cs.borderColor : 'rgba(148,163,184,0.35)';
+            ctx.lineWidth = Math.max(1, scale);
+            ctx.strokeRect(x, y, w, h);
+            const txt = (el.innerText || el.tagName || '').trim().replace(/\s+/g, ' ').slice(0, 48);
+            if (txt) {
+              ctx.fillStyle = cs.color || '#f8fafc';
+              ctx.font = `600 ${Math.max(11, Math.round(13 * scale))}px system-ui, sans-serif`;
+              ctx.fillText(txt, x + 8 * scale, y + 20 * scale, Math.max(20, w - 16 * scale));
+            }
+          });
+          ctx.strokeStyle = '#0d99ff';
+          ctx.lineWidth = Math.max(2, 2 * scale);
+          ctx.setLineDash([6 * scale, 4 * scale]);
+          ctx.strokeRect(1, 1, cw - 2, ch - 2);
+          attachZoneImg(c.toDataURL('image/png'));
+        } catch (_) {}
+      };
+      if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
+        host.style.visibility = 'hidden';
+        setTimeout(() => {
+          try {
+            chrome.runtime.sendMessage({ type: 'APEXUI_CAPTURE_TAB' }, res => {
+              host.style.visibility = '';
+              if (res?.dataUrl) cropFromFullDataUrl(res.dataUrl);
+              else renderFallbackZoneCanvas();
+            });
+          } catch (_) {
+            host.style.visibility = '';
+            renderFallbackZoneCanvas();
+          }
+        }, 35);
+      } else {
+        renderFallbackZoneCanvas();
+      }
     }
 
     if (shapeDrag) {
@@ -3672,7 +3811,7 @@ export function bootApexUI() {
       };
       pendingPin = { isShape: true, shape };
       pop.querySelector('strong').textContent = `${st.shapeRole === 'real' ? 'Real' : 'Guide'} Shape (${st.shapeKind}) · Label (optional)`;
-      Object.assign(pop.style, { left: Math.min(e.clientX + 10, innerWidth - 270) + 'px', top: Math.min(e.clientY + 10, innerHeight - 170) + 'px' });
+      placePop(e.clientX, e.clientY);
       pop.classList.add('show');
       pop.querySelector('textarea').focus();
       renderShapesOverlay();
@@ -3763,6 +3902,7 @@ export function bootApexUI() {
   });
 
   const onWindowScroll = () => {
+    hov.style.display = 'none';
     syncOverlays();
     if (!st.on || !st.motionBlocks.size) return;
     const vh = innerHeight || 800;

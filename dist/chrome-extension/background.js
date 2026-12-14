@@ -49,9 +49,16 @@ chrome.commands.onCommand.addListener(async command => {
   toggleApexOnTab(tab);
 });
 
-chrome.runtime.onMessage.addListener((msg, sender) => {
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg?.type === 'APEXUI_STATE' && sender.tab?.id) {
     setTabOpen(sender.tab.id, !!msg.open);
+    return;
+  }
+  if (msg?.type === 'APEXUI_CAPTURE_TAB' && sender.tab?.windowId) {
+    chrome.tabs.captureVisibleTab(sender.tab.windowId, { format: 'png' })
+      .then(dataUrl => sendResponse({ dataUrl: dataUrl || '' }))
+      .catch(() => sendResponse({ dataUrl: '' }));
+    return true;
   }
 });
 
