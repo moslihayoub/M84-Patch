@@ -1,11 +1,11 @@
 # M84 Patch — Project Status
 
-> **Dernière mise à jour** : 2026-12-13 17:34 UTC
+> **Dernière mise à jour** : 2026-12-15 11:14 UTC
 > **Version** : `v2.3` (*Magnetic Snap & Precision Studio* · Open Source · Licence MIT)
 > **Règle de Versioning Officielle** : `v<Big>.<Small>` — Small update : `.1` → `.9` (après `.9` passe automatiquement à `v<Big+1>.1`) ; Big update sur demande : passe directement à `v<Big+1>.1`.
 > **Auteur** : [Moslih84](https://moslih84.vercel.app)
 > **Site Live** : https://m84patch.vercel.app · **Changelog** : https://m84patch.vercel.app/changelog · **GitHub** : https://github.com/moslihayoub/M84-Patch · **Product Hunt** : https://www.producthunt.com/posts/m84-patch · **Muzli** : https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders
-> **Statut** : `v2.3.0` (*Magnetic Snap & Precision Studio*) **déployée en production sur `origin/main` → Vercel** + Muzli & Product Hunt à jour.
+> **Statut** : `v2.3.0` (*Magnetic Snap & Precision Studio*) **déployée en production sur `origin/main` (`6236343`) → Vercel** + Muzli & Product Hunt à jour. Working tree propre.
 
 ## Architecture du projet (`standalone_projects/m84-patch`)
 - `src/` : Code modulaire (`styles.js`, `utils.js`, `state.js`, `export.js`, `panel.js`, `app.js`), interface isolée dans un **Shadow DOM fermé (`mode: 'closed'`)**.
@@ -21,7 +21,7 @@
 - **2026-12-13 (16:42 UTC)** : **Vidéo démo `docs/assets/m84-patch-v23-demo.mp4` refaite via OpenMontage (`remotion-composer`)** :
   - Composition `M84PatchDemo` (`1440×1080`, `4:3`, `30fps`, `32.04s`, `9.5 MB`, `2.37 Mbps`) : Intro + Outro avec logo icône bleu M84 Patch + 4 screenvideos live sur `http://localhost:4173/demo.html` montrant les vrais changements UI (`01 Drag + Dégradé + Pill CTA`, `02 Swift Mode Neo-Brutalism live`, `03 Panneau Layers + Custom Builder +2 CTA`, `04 Export # Visual UI Patch`) + `voiceover.mp3` (`1.15`) + musique `Modern Tech` fortement baissée sous la voix (`0.035`, `0.28` sur Intro/Outro) + sous-titres synchronisés.
   - Validée `ffprobe` + inspection visuelle sur 4 frames d'action (`8.5s`, `13.5s`, `22.5s`, `28.0s`) + `npm run build` OK + `preflight.py` PASS — **poussée en production sur `origin/main` → Vercel**.
-- **2026-12-13** : **Release `v2.3.0` (*Magnetic Snap & Precision Studio*) — buildé & validé en local sur `localhost:4173`, sans déploiement** :
+- **2026-12-13** : **Release `v2.3.0` (*Magnetic Snap & Precision Studio*) — buildé, validé E2E sur `localhost:4173` & déployé sur `origin/main` (`6236343`)** :
   - **Fix image cassée (`tools/local-server.mjs`)** : fallback `/assets/*` → `docs/assets/*` (`#demo-crop-img` HTTP 200 OK).
   - **Site & Changelog `v2.3`** : `package.json`, `chrome-ext/manifest.json`, `src/state.js` (`version: '2.3'`), `docs/index.html` (meta, vidéo motion Remotion `4:3` `m84-patch-v23-demo.mp4` 32s avec Intro/Outro animés + voix-off ElevenLabs + sous-titres, `What's New`, Install Step 3, footer EN + الدارجة), `docs/changelog.html` (meta, CTA `Try v2.3` / `جرب v2.3`, entrée `v2.3 · Latest` + 2 captures `.cl-shot` zoomables `v23-floating-studio.png` & `v23-quick-presets.png`), `demo/index.html` mis à jour en `v2.3`.
   - **Muzli & Product Hunt mis à jour (`v2.3`)** : titre, description `v2.3` et 2 nouvelles captures (`v23-floating-studio.png`, `v23-quick-presets.png`) publiés en live sur [Muzli](https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders) (galerie 7 images) et [Product Hunt](https://www.producthunt.com/posts/m84-patch) (galerie 7 images, `Changes saved` vérifié).
