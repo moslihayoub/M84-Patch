@@ -3058,7 +3058,7 @@ function createState() {
     });
     return JSON.stringify({
       type: 'm84-style-preset',
-      version: '2.3',
+      version: '2.4',
       exportedAt: new Date().toISOString(),
       themeTarget: st.themeTarget,
       darkMode: st.darkMode,

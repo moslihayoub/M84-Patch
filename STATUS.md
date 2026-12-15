@@ -1,11 +1,11 @@
 # M84 Patch — Project Status
 
-> **Dernière mise à jour** : 2026-12-15 14:48 UTC
-> **Version** : `v2.3` (*Magnetic Snap & Precision Studio* · Open Source · Licence MIT)
+> **Dernière mise à jour** : 2026-12-15 16:01 UTC
+> **Version** : `v2.4` (*4 Ways to Launch: Chrome MV3, 1-Line Script, npx CLI & AI Skill* · Open Source · Licence MIT)
 > **Règle de Versioning Officielle** : `v<Big>.<Small>` — Small update : `.1` → `.9` (après `.9` passe automatiquement à `v<Big+1>.1`) ; Big update sur demande : passe directement à `v<Big+1>.1`.
 > **Auteur** : [Moslih84](https://moslih84.vercel.app)
 > **Site Live** : https://m84patch.vercel.app · **Changelog** : https://m84patch.vercel.app/changelog · **GitHub** : https://github.com/moslihayoub/M84-Patch · **Product Hunt** : https://www.producthunt.com/posts/m84-patch · **Muzli** : https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders
-> **Statut** : `v2.3.0` (*Magnetic Snap & Precision Studio*) + **9 correctifs UX/Interaction** **déployés en production sur `origin/main` → Vercel** + Muzli & Product Hunt à jour. Working tree propre.
+> **Statut** : `v2.4.0` (*4 Ways to Launch*) **déployée en production sur `origin/main` → Vercel** + Muzli & Product Hunt à jour. Working tree propre.
 
 ## Architecture du projet (`standalone_projects/m84-patch`)
 - `src/` : Code modulaire (`styles.js`, `utils.js`, `state.js`, `export.js`, `panel.js`, `app.js`), interface isolée dans un **Shadow DOM fermé (`mode: 'closed'`)**.
@@ -18,6 +18,12 @@
 - Documentation : `README.md`, `HISTORY.md`, `STATUS.md`, `LICENSE` (MIT).
 
 ## Changelog
+- **2026-12-15 (16:01 UTC)** : **Release `v2.4.0` (*4 Ways to Launch*) — buildée, validée E2E & déployée sur `origin/main` → Vercel** :
+  - **Option 1 — Script CDN 1-ligne & Bookmarklet** (`build.mjs`, `vercel.json`, `docs/m84-patch.js`) : bundle généré dans `docs/m84-patch.js` (`539.9 KB`, CORS `Access-Control-Allow-Origin: *` dans `vercel.json`) + bouton copie 1-clic & Bookmarklet `★ M84 Patch` sur `docs/index.html`.
+  - **Option 2 — CLI `npx` zéro-dépendance** (`bin/m84-patch.mjs`, `package.json`) : `npx github:moslihayoub/M84-Patch` (`init` auto-détecte Next.js/Vite/HTML en mode dev-only, `serve [dir]` injecte à la volée sans modifier de fichier, `remove` nettoie en 1 commande).
+  - **Site, Changelog `v2.4` & Visuels d'étapes** (`docs/index.html`, `docs/changelog.html`, `docs/assets/install-cdn-script.svg`, `docs/assets/install-npx-cli.svg`) : mis à jour EN + الدارجة (RTL), 4 modes d'installation, snippets copiables + téléchargement direct `m84-patch.js` dans **What's New `v2.4`**, **Install** et **Changelog `v2.4`**, guide visuel zéro-extension + Chrome.
+  - **Visuels sociaux `v2.4`** : `docs/assets/social-linkedin-v24.jpg` (`16:9`) et `docs/assets/social-mobile-v24.jpg` (`9:16` Facebook/Instagram Mobile).
+  - **QA T2** : `node build.mjs` OK · `node bin/m84-patch.mjs --version/--help` OK · `preflight.py` PASS (0 secret) · DevTools Desktop + Mobile `390×844` (0 overflow, 0 erreur console).
 - **2026-12-15 (14:48 UTC)** : **Correctifs UX & Interaction (9 retours utilisateur — validés E2E & déployés sur `origin/main` → Vercel)** :
   1. **Sélection, resize & repositionnement (`src/app.js`)** : résolution des primitives SVG (`path`, `circle`, etc.) vers leur `<svg>` parent ; drag autorisé sur tout élément sélectionné même en cliquant un enfant (`st.sel.contains(t)`) avec garde `justDragged` ; promotion auto `display: inline` → `inline-block` lors du resize/move/flèches ; levée automatique des blocages CSS (`min-width`, `min-height`, `flex-basis`, `box-sizing: border-box`) au resize.
   2. **Panneau Layers persistant (`src/app.js`)** : `jumpToElement(el, { keepTab: true })` conserve l'onglet `Layers` ouvert lors de la sélection d'un élément dans l'arbre.

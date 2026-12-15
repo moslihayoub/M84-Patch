@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" fill="none">
+  <defs>
+    <linearGradient id="bgn" x1="0" y1="0" x2="800" y2="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111116"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="460" rx="16" fill="url(#bgn)"/>
+  <rect x="0" y="0" width="800" height="44" rx="16" fill="#18181f"/>
+  <rect x="0" y="28" width="800" height="16" fill="#18181f"/>
+  <line x1="0" y1="44" x2="800" y2="44" stroke="#27272f"/>
+  <circle cx="24" cy="22" r="6" fill="#ef4444"/>
+  <circle cx="44" cy="22" r="6" fill="#f59e0b"/>
+  <circle cx="64" cy="22" r="6" fill="#10b981"/>
+  <text x="92" y="27" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600">Terminal — npx m84-patch CLI</text>
+  <rect x="668" y="10" width="112" height="24" rx="12" fill="rgba(13,153,255,0.16)" stroke="rgba(13,153,255,0.45)"/>
+  <text x="724" y="26" text-anchor="middle" fill="#7dd3fc" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="700">CLI · v2.4</text>
+
+  <!-- Terminal body -->
+  <rect x="44" y="76" width="712" height="236" rx="14" fill="#0d0d12" stroke="#27272f"/>
+  <text x="72" y="116" fill="#38bdf8" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700">$</text>
+  <text x="92" y="116" fill="#f4f4f5" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700">npx github:moslihayoub/M84-Patch</text>
+  <text x="72" y="148" fill="#10b981" font-family="ui-monospace,Menlo,monospace" font-size="13.5">✓ M84 Patch v2.4.0 injected into app/layout.tsx (dev-only)</text>
+  <text x="72" y="172" fill="#a1a1aa" font-family="ui-monospace,Menlo,monospace" font-size="13">  Open localhost and press Alt+E to start visual editing.</text>
+
+  <line x1="72" y1="196" x2="728" y2="196" stroke="#1f1f29"/>
+
+  <text x="72" y="228" fill="#38bdf8" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700">$</text>
+  <text x="92" y="228" fill="#f4f4f5" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700">npx github:moslihayoub/M84-Patch serve .</text>
+  <text x="72" y="260" fill="#7dd3fc" font-family="ui-monospace,Menlo,monospace" font-size="13.5">  URL : http://localhost:4173  (auto-injected, zero file edits)</text>
+  <text x="72" y="286" fill="#71717a" font-family="ui-monospace,Menlo,monospace" font-size="13">  Remove anytime: npx github:moslihayoub/M84-Patch remove</text>
+
+  <!-- Bottom 3 pills -->
+  <rect x="44" y="334" width="224" height="82" rx="12" fill="#14141a" stroke="#27272f"/>
+  <text x="64" y="366" fill="#7dd3fc" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="700">init</text>
+  <text x="64" y="392" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">Auto-detects Next.js / Vite / HTML</text>
+
+  <rect x="288" y="334" width="224" height="82" rx="12" fill="#14141a" stroke="#0d99ff" stroke-width="1.5"/>
+  <text x="308" y="366" fill="#7dd3fc" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="700">serve [dir]</text>
+  <text x="308" y="392" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">Instant local server + auto-inject</text>
+
+  <rect x="532" y="334" width="224" height="82" rx="12" fill="#14141a" stroke="#27272f"/>
+  <text x="552" y="366" fill="#fca5a5" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="700">remove</text>
+  <text x="552" y="392" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">Clean 1-command uninstall</text>
+</svg>

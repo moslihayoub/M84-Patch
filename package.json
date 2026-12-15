@@ -1,8 +1,19 @@
 {
   "name": "m84-patch",
-  "version": "2.3.0",
-  "description": "M84 Patch — Visual UI Patcher & AI Prompt Engine (Chrome Extension MV3 + Standalone HTML Skill) by Moslih84",
+  "version": "2.4.0",
+  "description": "M84 Patch — Visual UI Patcher & AI Prompt Engine (Chrome Extension MV3, 1-Line CDN Script, npx CLI & AI Skill) by Moslih84",
   "type": "module",
+  "bin": {
+    "m84-patch": "./bin/m84-patch.mjs"
+  },
+  "files": [
+    "bin/",
+    "docs/m84-patch.js",
+    "dist/",
+    "skill/",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "node build.mjs",
     "sync-skill": "node build.mjs --sync-skill",

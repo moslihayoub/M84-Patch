@@ -565,14 +565,16 @@ function main() {
   );
   fs.writeFileSync(path.join(ROOT, 'docs', 'apple-touch-icon.png'), createIconPng(128));
 
-  // 5. Publish ready-to-download ZIPs into docs/downloads/ (served by Vercel & GitHub Pages)
+  // 5. Publish ready-to-download ZIPs & 1-Line CDN Script into docs/ (served by Vercel & GitHub Pages)
   const downloadsDir = path.join(ROOT, 'docs', 'downloads');
   ensureDir(downloadsDir);
   fs.writeFileSync(path.join(downloadsDir, 'm84-patch-chrome-extension.zip'), extZipBuf);
   fs.writeFileSync(path.join(downloadsDir, 'm84-patch-skill.zip'), zipBuf);
+  fs.writeFileSync(path.join(ROOT, 'docs', 'm84-patch.js'), htmlCode, 'utf8');
 
   console.log(`M84 Patch build OK:`);
   console.log(`  - Chrome Ext MV3 : ${DIST_EXT} (${(extCode.length / 1024).toFixed(1)} KB · ZIP ${(extZipBuf.length / 1024).toFixed(1)} KB)`);
+  console.log(`  - CDN Script     : ${path.join(ROOT, 'docs', 'm84-patch.js')} (${(htmlCode.length / 1024).toFixed(1)} KB)`);
   console.log(`  - Skill HTML     : ${path.join(DIST_SKILL, 'm84-patch.html')} (${(scriptBlock.length / 1024).toFixed(1)} KB)`);
   console.log(`  - Skill ZIP      : ${zipPath} (${(zipBuf.length / 1024).toFixed(1)} KB)`);
   if (GLOBAL_SKILL) console.log(`  - Global Skill   : ${GLOBAL_SKILL}`);

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" fill="none">
+  <defs>
+    <linearGradient id="bgc" x1="0" y1="0" x2="800" y2="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111116"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+    <linearGradient id="bluec" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d99ff"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="460" rx="16" fill="url(#bgc)"/>
+  <rect x="0" y="0" width="800" height="44" rx="16" fill="#18181f"/>
+  <rect x="0" y="28" width="800" height="16" fill="#18181f"/>
+  <line x1="0" y1="44" x2="800" y2="44" stroke="#27272f"/>
+  <circle cx="24" cy="22" r="6" fill="#ef4444"/>
+  <circle cx="44" cy="22" r="6" fill="#f59e0b"/>
+  <circle cx="64" cy="22" r="6" fill="#10b981"/>
+  <text x="92" y="27" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600">index.html / layout.tsx — 1-Line CDN Script</text>
+  <rect x="652" y="10" width="128" height="24" rx="12" fill="rgba(13,153,255,0.16)" stroke="rgba(13,153,255,0.45)"/>
+  <text x="716" y="26" text-anchor="middle" fill="#7dd3fc" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="700">1-LINE SCRIPT</text>
+
+  <!-- Code editor card -->
+  <rect x="44" y="76" width="712" height="190" rx="14" fill="#14141a" stroke="#27272f"/>
+  <text x="68" y="108" fill="#71717a" font-family="ui-monospace,Menlo,monospace" font-size="13">&lt;!doctype html&gt;</text>
+  <text x="68" y="132" fill="#71717a" font-family="ui-monospace,Menlo,monospace" font-size="13">&lt;body&gt;</text>
+  <text x="92" y="156" fill="#a1a1aa" font-family="ui-monospace,Menlo,monospace" font-size="13">&lt;div id="app"&gt;...&lt;/div&gt;</text>
+
+  <!-- Highlighted 1-line script -->
+  <rect x="64" y="170" width="672" height="44" rx="10" fill="rgba(13,153,255,0.14)" stroke="#0d99ff" stroke-width="1.5"/>
+  <text x="82" y="197" fill="#7dd3fc" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="700">&lt;script src="https://m84patch.vercel.app/m84-patch.js" defer&gt;&lt;/script&gt;</text>
+  <text x="68" y="242" fill="#71717a" font-family="ui-monospace,Menlo,monospace" font-size="13">&lt;/body&gt;</text>
+
+  <!-- Bottom 2 cards: Bookmarklet + Instant Alt+E -->
+  <rect x="44" y="290" width="344" height="126" rx="14" fill="#14141a" stroke="#27272f"/>
+  <rect x="66" y="312" width="136" height="28" rx="8" fill="url(#bluec)"/>
+  <text x="134" y="330" text-anchor="middle" fill="#ffffff" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="700">★ M84 Patch</text>
+  <text x="66" y="366" fill="#f4f4f5" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700">Or Drag Bookmarklet</text>
+  <text x="66" y="388" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">Drop into Chrome bookmarks bar to run</text>
+  <text x="66" y="404" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">on any live page with 1 click.</text>
+
+  <rect x="412" y="290" width="344" height="126" rx="14" fill="#14141a" stroke="#10b981" stroke-width="1.5"/>
+  <rect x="434" y="312" width="76" height="28" rx="8" fill="rgba(16,185,129,0.16)" stroke="rgba(16,185,129,0.45)"/>
+  <text x="472" y="330" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700">Alt + E</text>
+  <text x="434" y="366" fill="#f4f4f5" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700">Live Shadow DOM Studio</text>
+  <text x="434" y="388" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">Zero CSS conflict, zero npm install,</text>
+  <text x="434" y="404" fill="#6ee7b7" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600">✓ Works on localhost &amp; staging</text>
+</svg>
