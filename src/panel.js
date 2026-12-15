@@ -675,7 +675,7 @@ function renderThemeBody(st) {
 function renderLayersView(st) {
   const rows = [];
   const q = (st.layerFilter || '').trim().toLowerCase();
-  const maxNodes = 220;
+  const maxNodes = 800;
   let seq = 0;
   const nodeMap = [];
 
@@ -814,12 +814,12 @@ function renderDesignSections(st, sections, topCardHtml = '') {
   }
 
   const activeSec = filtered.find(([t]) => t === st.activeGridSec) || (q && filtered.length === 1 ? filtered[0] : null);
-  const gridHtml = `<div class="ax-dgrid">${filtered
+  const gridTiles = activeSec ? filtered.filter(([t]) => t !== activeSec[0]) : filtered;
+  const gridHtml = `<div class="ax-dgrid">${gridTiles
     .map(([title]) => {
       const ic = SECTION_ICONS[title] || LUCIDE.sparkles;
       const shortTitle = title === 'Accessibility (WCAG)' ? 'WCAG A11y' : title === 'Theme (Light / Dark)' ? 'Light / Dark' : title;
-      const isAct = activeSec?.[0] === title;
-      return `<button type="button" class="ax-dtile${isAct ? ' act' : ''}" data-gsec="${esc(title)}" data-tip="Open ${esc(title)}">${icon(ic)}<span>${esc(shortTitle)}</span></button>`;
+      return `<button type="button" class="ax-dtile" data-gsec="${esc(title)}" data-tip="Open ${esc(title)}">${icon(ic)}<span>${esc(shortTitle)}</span></button>`;
     })
     .join('')}</div>`;
 
@@ -998,6 +998,19 @@ export function renderPanel(pan, api) {
 
   if (st.panelTab === 'layers') {
     pan.innerHTML = header + modeSw + renderLayersView(st);
+    if (st._scrollLayerToSel && st.sel) {
+      st._scrollLayerToSel = false;
+      let actRow = pan.querySelector('.ax-lrow.act');
+      if (!actRow && st.layerFilter) {
+        st.layerFilter = '';
+        pan.innerHTML = header + modeSw + renderLayersView(st);
+        actRow = pan.querySelector('.ax-lrow.act');
+      }
+      if (actRow) {
+        actRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
+    }
     pan.scrollTop = scrollTop;
     return;
   }

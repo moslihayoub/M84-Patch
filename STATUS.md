@@ -1,11 +1,11 @@
 # M84 Patch — Project Status
 
-> **Dernière mise à jour** : 2026-12-15 11:14 UTC
+> **Dernière mise à jour** : 2026-12-15 14:48 UTC
 > **Version** : `v2.3` (*Magnetic Snap & Precision Studio* · Open Source · Licence MIT)
 > **Règle de Versioning Officielle** : `v<Big>.<Small>` — Small update : `.1` → `.9` (après `.9` passe automatiquement à `v<Big+1>.1`) ; Big update sur demande : passe directement à `v<Big+1>.1`.
 > **Auteur** : [Moslih84](https://moslih84.vercel.app)
 > **Site Live** : https://m84patch.vercel.app · **Changelog** : https://m84patch.vercel.app/changelog · **GitHub** : https://github.com/moslihayoub/M84-Patch · **Product Hunt** : https://www.producthunt.com/posts/m84-patch · **Muzli** : https://me.muz.li/moslih84/m84-patch-open-source-visual-ui-editor-for-ai-coders
-> **Statut** : `v2.3.0` (*Magnetic Snap & Precision Studio*) **déployée en production sur `origin/main` (`6236343`) → Vercel** + Muzli & Product Hunt à jour. Working tree propre.
+> **Statut** : `v2.3.0` (*Magnetic Snap & Precision Studio*) + **9 correctifs UX/Interaction** **déployés en production sur `origin/main` → Vercel** + Muzli & Product Hunt à jour. Working tree propre.
 
 ## Architecture du projet (`standalone_projects/m84-patch`)
 - `src/` : Code modulaire (`styles.js`, `utils.js`, `state.js`, `export.js`, `panel.js`, `app.js`), interface isolée dans un **Shadow DOM fermé (`mode: 'closed'`)**.
@@ -18,6 +18,16 @@
 - Documentation : `README.md`, `HISTORY.md`, `STATUS.md`, `LICENSE` (MIT).
 
 ## Changelog
+- **2026-12-15 (14:48 UTC)** : **Correctifs UX & Interaction (9 retours utilisateur — validés E2E & déployés sur `origin/main` → Vercel)** :
+  1. **Sélection, resize & repositionnement (`src/app.js`)** : résolution des primitives SVG (`path`, `circle`, etc.) vers leur `<svg>` parent ; drag autorisé sur tout élément sélectionné même en cliquant un enfant (`st.sel.contains(t)`) avec garde `justDragged` ; promotion auto `display: inline` → `inline-block` lors du resize/move/flèches ; levée automatique des blocages CSS (`min-width`, `min-height`, `flex-basis`, `box-sizing: border-box`) au resize.
+  2. **Panneau Layers persistant (`src/app.js`)** : `jumpToElement(el, { keepTab: true })` conserve l'onglet `Layers` ouvert lors de la sélection d'un élément dans l'arbre.
+  3. **Édition des commentaires existants (`src/app.js`)** : clic sur un pin ou sur une ligne `Note #N` dans `Session Edits` ouvre le popover `Comment #N` pré-rempli avec le texte et les images existants (`openPinForEdit`, bouton `Save`).
+  4. **Reset All Edits + Ordre des commentaires + Jump depuis Toolbar (`src/state.js`, `src/app.js`)** : `resetAll()` vide `savedPages` (`clearSavedPages()`), `selectedEdits`, et nettoie les `styleDiffs` résiduels même si `undoStack` a été purgé (avec `try/catch` par op dans `withTx`) ; `id` unique par pin (`pinSeq`), renumérotation séquentielle `1, 2, 3…` dans `syncOverlays()` et `Note #N` dans `Session Edits`.
+  5. **Raccourci `Ctrl+Z` fiable (`src/app.js`)** : écouteur `keydown` déplacé sur `window` en phase capture (`true`) et non bloqué par les inputs non-textuels (`range`, `checkbox`, `radio`, `button`).
+  6. **Toggle retour Curseur (`src/app.js`)** : re-cliquer sur un outil actif (`Comment`, `Edit Text`, `Shapes`) ou presser `T`/`C`/`S` désactive l'outil et repasse sur `Select (V)`.
+  7. **Grid View sans doublon (`src/panel.js`)** : la section ouverte (`activeSec`) est filtrée de la grille de tuiles fermées en dessous.
+  8. **Capture PNG de zone (mode Sandbox/Demo) (`src/app.js`)** : `renderFallbackZoneCanvas()` peint désormais tous les éléments visibles intersectant la zone dans l'ordre du DOM (fonds, dégradés, coins arrondis, bordures, `<img>` via `drawImage`, et nœuds texte via `Range.getBoundingClientRect()`) au lieu d'un fond blanc `document.body`.
+  9. **Synchronisation bidirectionnelle UI → Layers (`src/app.js`, `src/panel.js`)** : sélectionner un élément sur la page déplie automatiquement ses ancêtres dans `st.collapsedLayers`, augmente la limite `maxNodes` (`220` → `800`), réinitialise le filtre si besoin et scrolle l'arbre Layers sur `.ax-lrow.act` (`scrollIntoView({ block: 'center' })`).
 - **2026-12-13 (16:42 UTC)** : **Vidéo démo `docs/assets/m84-patch-v23-demo.mp4` refaite via OpenMontage (`remotion-composer`)** :
   - Composition `M84PatchDemo` (`1440×1080`, `4:3`, `30fps`, `32.04s`, `9.5 MB`, `2.37 Mbps`) : Intro + Outro avec logo icône bleu M84 Patch + 4 screenvideos live sur `http://localhost:4173/demo.html` montrant les vrais changements UI (`01 Drag + Dégradé + Pill CTA`, `02 Swift Mode Neo-Brutalism live`, `03 Panneau Layers + Custom Builder +2 CTA`, `04 Export # Visual UI Patch`) + `voiceover.mp3` (`1.15`) + musique `Modern Tech` fortement baissée sous la voix (`0.035`, `0.28` sur Intro/Outro) + sous-titres synchronisés.
   - Validée `ffprobe` + inspection visuelle sur 4 frames d'action (`8.5s`, `13.5s`, `22.5s`, `28.0s`) + `npm run build` OK + `preflight.py` PASS — **poussée en production sur `origin/main` → Vercel**.

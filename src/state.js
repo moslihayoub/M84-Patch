@@ -627,8 +627,8 @@ export function createState() {
       if (ops.length === 1) pushOp(ops[0]);
       else if (ops.length > 1) {
         pushOp({
-          undo: () => { for (let i = ops.length - 1; i >= 0; i--) ops[i].undo(); },
-          redo: () => { for (let i = 0; i < ops.length; i++) ops[i].redo(); }
+          undo: () => { for (let i = ops.length - 1; i >= 0; i--) { try { ops[i].undo(); } catch (_) {} } },
+          redo: () => { for (let i = 0; i < ops.length; i++) { try { ops[i].redo(); } catch (_) {} } }
         });
       }
     }
@@ -2157,11 +2157,17 @@ export function createState() {
       try { op.undo(); } catch (_) {}
     }
     st.redoStack.length = 0;
+    st.selectedEdits.clear();
+    clearSavedPages();
     st.pins.forEach(p => { p.node.remove(); p.frame?.remove(); });
     st.pins.length = 0;
     st.shapes.length = 0;
     st.domMoves.length = 0;
     st.styleRefs.length = 0;
+    st.styleDiffs.forEach((ps, el) => {
+      if (!el || !el.style) return;
+      Object.keys(ps).forEach(p => { try { el.style[p] = ''; } catch (_) {} });
+    });
     st.styleDiffs.clear();
     st.stateDiffs.clear();
     st.darkDiffs.clear();
@@ -2306,8 +2312,8 @@ export function createState() {
     if (st.designMdApplied) {
       pushItem({ type: 'designMd', cat: 'DESIGN.md', label: `${st.designMdApplied.appliedCount} tokens active live`, el: null });
     }
-    st.pins.filter(p => p.active).forEach(p => {
-      pushItem({ type: 'pin', id: p.id, cat: 'Note', label: p.n.slice(0, 40), el: p.el || null });
+    st.pins.filter(p => p.active).forEach((p, idx) => {
+      pushItem({ type: 'pin', id: p.id, cat: `Note #${idx + 1}`, label: p.n.slice(0, 40), el: p.el || null });
     });
     Object.entries(st.savedPages || {}).forEach(([path, entry]) => {
       if (path !== st.pageKey && entry?.body) {
@@ -2408,7 +2414,12 @@ export function createState() {
       const p = st.pins.find(x => x.id === it.id);
       if (p) {
         p.active = false;
-        pushOp({ undo: () => { p.active = true; }, redo: () => { p.active = false; } });
+        if (p.node) p.node.style.display = 'none';
+        if (p.frame) p.frame.style.display = 'none';
+        pushOp({
+          undo: () => { p.active = true; },
+          redo: () => { p.active = false; if (p.node) p.node.style.display = 'none'; if (p.frame) p.frame.style.display = 'none'; }
+        });
       }
     } else if (it.type === 'savedPage') {
       delete st.savedPages[it.id];

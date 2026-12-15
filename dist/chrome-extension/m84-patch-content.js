@@ -2483,8 +2483,8 @@ function createState() {
       if (ops.length === 1) pushOp(ops[0]);
       else if (ops.length > 1) {
         pushOp({
-          undo: () => { for (let i = ops.length - 1; i >= 0; i--) ops[i].undo(); },
-          redo: () => { for (let i = 0; i < ops.length; i++) ops[i].redo(); }
+          undo: () => { for (let i = ops.length - 1; i >= 0; i--) { try { ops[i].undo(); } catch (_) {} } },
+          redo: () => { for (let i = 0; i < ops.length; i++) { try { ops[i].redo(); } catch (_) {} } }
         });
       }
     }
@@ -4013,11 +4013,17 @@ function createState() {
       try { op.undo(); } catch (_) {}
     }
     st.redoStack.length = 0;
+    st.selectedEdits.clear();
+    clearSavedPages();
     st.pins.forEach(p => { p.node.remove(); p.frame?.remove(); });
     st.pins.length = 0;
     st.shapes.length = 0;
     st.domMoves.length = 0;
     st.styleRefs.length = 0;
+    st.styleDiffs.forEach((ps, el) => {
+      if (!el || !el.style) return;
+      Object.keys(ps).forEach(p => { try { el.style[p] = ''; } catch (_) {} });
+    });
     st.styleDiffs.clear();
     st.stateDiffs.clear();
     st.darkDiffs.clear();
@@ -4162,8 +4168,8 @@ function createState() {
     if (st.designMdApplied) {
       pushItem({ type: 'designMd', cat: 'DESIGN.md', label: `${st.designMdApplied.appliedCount} tokens active live`, el: null });
     }
-    st.pins.filter(p => p.active).forEach(p => {
-      pushItem({ type: 'pin', id: p.id, cat: 'Note', label: p.n.slice(0, 40), el: p.el || null });
+    st.pins.filter(p => p.active).forEach((p, idx) => {
+      pushItem({ type: 'pin', id: p.id, cat: `Note #${idx + 1}`, label: p.n.slice(0, 40), el: p.el || null });
     });
     Object.entries(st.savedPages || {}).forEach(([path, entry]) => {
       if (path !== st.pageKey && entry?.body) {
@@ -4264,7 +4270,12 @@ function createState() {
       const p = st.pins.find(x => x.id === it.id);
       if (p) {
         p.active = false;
-        pushOp({ undo: () => { p.active = true; }, redo: () => { p.active = false; } });
+        if (p.node) p.node.style.display = 'none';
+        if (p.frame) p.frame.style.display = 'none';
+        pushOp({
+          undo: () => { p.active = true; },
+          redo: () => { p.active = false; if (p.node) p.node.style.display = 'none'; if (p.frame) p.frame.style.display = 'none'; }
+        });
       }
     } else if (it.type === 'savedPage') {
       delete st.savedPages[it.id];
@@ -5389,7 +5400,7 @@ function renderThemeBody(st) {
 function renderLayersView(st) {
   const rows = [];
   const q = (st.layerFilter || '').trim().toLowerCase();
-  const maxNodes = 220;
+  const maxNodes = 800;
   let seq = 0;
   const nodeMap = [];
 
@@ -5528,12 +5539,12 @@ function renderDesignSections(st, sections, topCardHtml = '') {
   }
 
   const activeSec = filtered.find(([t]) => t === st.activeGridSec) || (q && filtered.length === 1 ? filtered[0] : null);
-  const gridHtml = `<div class="ax-dgrid">${filtered
+  const gridTiles = activeSec ? filtered.filter(([t]) => t !== activeSec[0]) : filtered;
+  const gridHtml = `<div class="ax-dgrid">${gridTiles
     .map(([title]) => {
       const ic = SECTION_ICONS[title] || LUCIDE.sparkles;
       const shortTitle = title === 'Accessibility (WCAG)' ? 'WCAG A11y' : title === 'Theme (Light / Dark)' ? 'Light / Dark' : title;
-      const isAct = activeSec?.[0] === title;
-      return `<button type="button" class="ax-dtile${isAct ? ' act' : ''}" data-gsec="${esc(title)}" data-tip="Open ${esc(title)}">${icon(ic)}<span>${esc(shortTitle)}</span></button>`;
+      return `<button type="button" class="ax-dtile" data-gsec="${esc(title)}" data-tip="Open ${esc(title)}">${icon(ic)}<span>${esc(shortTitle)}</span></button>`;
     })
     .join('')}</div>`;
 
@@ -5710,6 +5721,19 @@ function renderPanel(pan, api) {
 
   if (st.panelTab === 'layers') {
     pan.innerHTML = header + modeSw + renderLayersView(st);
+    if (st._scrollLayerToSel && st.sel) {
+      st._scrollLayerToSel = false;
+      let actRow = pan.querySelector('.ax-lrow.act');
+      if (!actRow && st.layerFilter) {
+        st.layerFilter = '';
+        pan.innerHTML = header + modeSw + renderLayersView(st);
+        actRow = pan.querySelector('.ax-lrow.act');
+      }
+      if (actRow) {
+        actRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
+    }
     pan.scrollTop = scrollTop;
     return;
   }
@@ -6455,6 +6479,8 @@ function bootApexUI() {
   let pendingImgBytes = 0;
   let popDraftSeq = 0;
   let pendingPin = null;
+  let pinSeq = 0;
+  let justDragged = false;
   let lastGeneratedPatch = '';
   let modalDdOpen = null;
   let drag = null;
@@ -6618,7 +6644,11 @@ function bootApexUI() {
   };
 
   const syncOverlays = () => {
-    st.pins.forEach(placePin);
+    let pinNum = 0;
+    st.pins.forEach(p => {
+      if (p.active) p.node.textContent = String(++pinNum);
+      placePin(p);
+    });
     renderShapesOverlay();
     if (!isInteractive() || !st.sel || !document.contains(st.sel)) { box.style.display = 'none'; return; }
     const r = st.sel.getBoundingClientRect();
@@ -6903,9 +6933,15 @@ function bootApexUI() {
     if (document.visibilityState === 'hidden') flushCurrentPagePatch();
   });
 
-  const select = el => {
+  const select = (el, { fromLayers = false } = {}) => {
     api.setLivePreview(null, '');
     st.sel = el;
+    if (el && el.nodeType === 1) {
+      for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+        st.collapsedLayers.delete(p);
+      }
+      if (!fromLayers) st._scrollLayerToSel = true;
+    }
     st.cpop = null;
     st.shPop = false;
     st.spacingHighlight = null;
@@ -6917,14 +6953,14 @@ function bootApexUI() {
     syncPanel();
   };
 
-  const jumpToElement = el => {
+  const jumpToElement = (el, { keepTab = false, fromLayers = false } = {}) => {
     if (!el || !document.contains(el)) return;
     hov.style.display = 'none';
     el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
     el.setAttribute('data-apex-locate', '1');
     setTimeout(() => el.removeAttribute('data-apex-locate'), 900);
-    st.panelTab = 'design';
-    select(el);
+    if (!keepTab) st.panelTab = 'design';
+    select(el, { fromLayers });
     setTimeout(syncOverlays, 120);
     setTimeout(syncOverlays, 360);
     setTimeout(syncOverlays, 640);
@@ -7052,8 +7088,19 @@ function bootApexUI() {
     const row = e.target.closest('[data-ed-idx]');
     if (!row) return;
     const it = (st._editItems || [])[+row.dataset.edIdx];
-    if (it?.el && document.contains(it.el)) {
+    if (!it) return;
+    if (it.type === 'pin') {
+      const pinObj = st.pins.find(p => p.active && p.id === it.id);
+      if (pinObj) {
+        edpop.classList.remove('show');
+        updateToolbar();
+        scrollToPinAndEdit(pinObj);
+      }
+      return;
+    }
+    if (it.el && document.contains(it.el)) {
       edpop.classList.remove('show');
+      updateToolbar();
       jumpToElement(it.el);
     }
   };
@@ -7105,7 +7152,7 @@ function bootApexUI() {
   top.onclick = e => {
     const b = e.target.closest('button,[data-dstyle]');
     if (!b) return;
-    if (b.dataset.m) { setMode(b.dataset.m); return; }
+    if (b.dataset.m) { setMode(b.dataset.m !== 'select' && st.mode === b.dataset.m ? 'select' : b.dataset.m); return; }
     if (b.dataset.bp) {
       api.applyViewport(b.dataset.bp, b.dataset.bp === st.viewport.mode ? st.viewport.landscape : false);
       setTimeout(() => { renderGridOverlay(); syncOverlays(); }, 260);
@@ -7180,6 +7227,11 @@ function bootApexUI() {
       cpopEl.classList.remove('show');
       csFloatEl.classList.remove('show');
       dsModalEl.classList.remove('show');
+      renderGridOverlay();
+      syncOverlays();
+      renderPanel(pan, api);
+      updateToolbar();
+      showToast('All edits reset');
     }
     if (a === 'export') {
       edpop.classList.remove('show');
@@ -8618,7 +8670,7 @@ function bootApexUI() {
     const lrow = e.target.closest('[data-layer-idx]');
     if (lrow) {
       const el = (st._layerNodes || [])[+lrow.dataset.layerIdx];
-      if (el && document.contains(el)) jumpToElement(el);
+      if (el && document.contains(el)) jumpToElement(el, { keepTab: true, fromLayers: true });
       return;
     }
 
@@ -8693,7 +8745,7 @@ function bootApexUI() {
     }
     if (b.dataset.motCat) { st.motionCat = b.dataset.motCat; renderPanel(pan, api); return; }
 
-    if (b.dataset.ptab) { st.panelTab = b.dataset.ptab; st.openDropdown = null; if (st.panelTab !== 'design' && st.cpop) { api.setLivePreview(null, ''); st.cpop = null; renderShapesOverlay(); } syncPanel(); updateToolbar(); return; }
+    if (b.dataset.ptab) { st.panelTab = b.dataset.ptab; if (st.panelTab === 'layers' && st.sel) st._scrollLayerToSel = true; st.openDropdown = null; if (st.panelTab !== 'design' && st.cpop) { api.setLivePreview(null, ''); st.cpop = null; renderShapesOverlay(); } syncPanel(); updateToolbar(); return; }
     if (b.dataset.uimode) {
       st.uiMode = b.dataset.uimode;
       st.openDropdown = null;
@@ -9137,6 +9189,7 @@ function bootApexUI() {
     popDraftSeq++;
     zb.style.display = 'none';
     pop.querySelector('strong').textContent = PIN_TITLE;
+    pop.querySelector('[data-ps]').textContent = 'Add';
     pendingImgs.length = 0;
     pendingImgBytes = 0;
     pop.querySelector('[data-th]').innerHTML = '';
@@ -9145,8 +9198,68 @@ function bootApexUI() {
     pop.classList.remove('show');
   };
 
+  const openPinForEdit = pinObj => {
+    if (!pinObj || !pinObj.active) return;
+    closePop();
+    const activePins = st.pins.filter(p => p.active);
+    const num = Math.max(1, activePins.indexOf(pinObj) + 1);
+    pendingPin = { editPin: pinObj };
+    pop.querySelector('strong').textContent = `Comment #${num}${pinObj.zoneBox || pinObj.group ? ' · Zone' : ''}`;
+    pop.querySelector('[data-ps]').textContent = 'Save';
+    pop.querySelector('textarea').value = pinObj.n === '(image)' ? '' : (pinObj.n || '');
+    const th = pop.querySelector('[data-th]');
+    (pinObj.imgs || []).forEach(src => {
+      pendingImgs.push(src);
+      const img = document.createElement('img');
+      img.className = 'ax-th';
+      img.src = src;
+      th.appendChild(img);
+    });
+    if (pinObj.zoneBox) {
+      Object.assign(zb.style, {
+        display: 'block',
+        left: (pinObj.zoneBox.x - window.scrollX) + 'px',
+        top: (pinObj.zoneBox.y - window.scrollY) + 'px',
+        width: pinObj.zoneBox.w + 'px',
+        height: pinObj.zoneBox.h + 'px'
+      });
+    }
+    const r = pinObj.node.getBoundingClientRect();
+    placePop(r.left + 16, r.top + 16);
+    const ta = pop.querySelector('textarea');
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  };
+
+  const scrollToPinAndEdit = pinObj => {
+    if (!pinObj || !pinObj.active) return;
+    if (pinObj.zoneBox) {
+      window.scrollTo({ top: Math.max(0, pinObj.zoneBox.y - window.innerHeight * 0.35), behavior: 'smooth' });
+    } else if (pinObj.el && document.contains(pinObj.el)) {
+      pinObj.el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+      pinObj.el.setAttribute('data-apex-locate', '1');
+      setTimeout(() => pinObj.el?.removeAttribute('data-apex-locate'), 900);
+    }
+    setTimeout(() => {
+      syncOverlays();
+      openPinForEdit(pinObj);
+    }, 260);
+  };
+
   const savePop = () => {
     const note = pop.querySelector('textarea').value.trim();
+    if (pendingPin && pendingPin.editPin) {
+      const p = pendingPin.editPin;
+      if (note || pendingImgs.length) {
+        p.n = note || '(image)';
+        p.imgs = pendingImgs.splice(0);
+        p.node.setAttribute('data-tip', p.n);
+        st.onChange();
+        showToast('Comment updated');
+      }
+      closePop();
+      return;
+    }
     if (pendingPin && pendingPin.isShape) {
       pendingPin.shape.label = note;
       api.addShape(pendingPin.shape);
@@ -9163,17 +9276,14 @@ function bootApexUI() {
       const frame = (group || zoneBox) ? mk('div', 'ax-frame') : null;
       if (frame) root.appendChild(frame);
       const pinObj = {
+        id: ++pinSeq,
         s: pendingPin.s, el: group ? group[0] : pendingPin.el,
         dx: pendingPin.dx || 0, dy: pendingPin.dy || 0,
         group, zoneBox, frame, n: note || '(image)', imgs: pendingImgs.splice(0), node
       };
       node.onclick = ev => {
         ev.stopPropagation();
-        if (pinObj.el && document.contains(pinObj.el)) {
-          pinObj.el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-          setTimeout(syncOverlays, 180);
-        }
-        showToast(`#${activeCount}: ${pinObj.n.slice(0, 60)}`);
+        scrollToPinAndEdit(pinObj);
       };
       api.addPin(pinObj);
     }
@@ -9362,14 +9472,28 @@ function bootApexUI() {
       w: r.width, h: r.height, ratio: r.width / (r.height || 1),
       ml: parseFloat(cs.marginLeft) || 0, mt: parseFloat(cs.marginTop) || 0,
       prevW: st.sel.style.width, prevH: st.sel.style.height,
-      prevML: st.sel.style.marginLeft, prevMT: st.sel.style.marginTop
+      prevML: st.sel.style.marginLeft, prevMT: st.sel.style.marginTop,
+      prevDisplay: st.sel.style.display, prevMinW: st.sel.style.minWidth, prevMinH: st.sel.style.minHeight,
+      prevMaxW: st.sel.style.maxWidth, prevBoxSizing: st.sel.style.boxSizing, prevFlexBasis: st.sel.style.flexBasis,
+      csDisplay: cs.display, csMinW: parseFloat(cs.minWidth) || 0, csMinH: parseFloat(cs.minHeight) || 0,
+      csFlexBasis: cs.flexBasis
     };
   });
+
+  const SVG_CHILD_RE = /^(path|circle|rect|line|polyline|polygon|ellipse|use|g|text|tspan)$/i;
+  const resolvePickTarget = t => {
+    if (!t || isApexNode(t)) return null;
+    if (SVG_CHILD_RE.test(t.tagName)) {
+      const svg = t.closest('svg');
+      if (svg && !isApexNode(svg)) return svg;
+    }
+    return t;
+  };
 
   const targetFromEvent = e => {
     const path = e.composedPath?.() || [];
     if (path.includes(host)) return null;
-    return e.target;
+    return resolvePickTarget(e.target);
   };
 
   document.addEventListener(
@@ -9417,14 +9541,19 @@ function bootApexUI() {
         shapeDrag = { x1: e.clientX, y1: e.clientY, x2: e.clientX, y2: e.clientY, target: t };
         return;
       }
-      if (st.mode === 'select' && e.button === 0 && st.sel && st.sel === t) {
+      if (st.mode === 'select' && e.button === 0 && st.sel && (st.sel === t || st.sel.contains(t))) {
         e.preventDefault();
         if (st.dragReparent || e.altKey) {
           drag = { k: 'reparent', el: st.sel, x: e.clientX, y: e.clientY, dropTarget: null, refNode: null, posLabel: '' };
           return;
         }
         const m = (st.sel.style.transform || '').match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
-        drag = { k: 'move', el: st.sel, x: e.clientX, y: e.clientY, tx: m ? +m[1] : 0, ty: m ? +m[2] : 0, prevTransform: st.sel.style.transform, startRect: st.sel.getBoundingClientRect() };
+        drag = {
+          k: 'move', el: st.sel, x: e.clientX, y: e.clientY,
+          tx: m ? +m[1] : 0, ty: m ? +m[2] : 0,
+          prevTransform: st.sel.style.transform, prevDisplay: st.sel.style.display,
+          startRect: st.sel.getBoundingClientRect()
+        };
       }
     },
     true
@@ -9754,8 +9883,15 @@ function bootApexUI() {
           if (gx !== null) { snapXLine.style.display = 'block'; snapXLine.style.left = Math.round(gx) + 'px'; } else snapXLine.style.display = 'none';
           if (gy !== null) { snapYLine.style.display = 'block'; snapYLine.style.top = Math.round(gy) + 'px'; } else snapYLine.style.display = 'none';
         }
+        if (drag.csDisplay === 'inline') {
+          drag.el.style.display = 'inline-block';
+          drag.promoteInline = true;
+        }
         drag.el.style.boxSizing = 'border-box';
         drag.el.style.maxWidth = '100%';
+        if (hasX && drag.csMinW > w) { drag.el.style.minWidth = '0px'; drag.clearMinW = true; }
+        if (hasY && drag.csMinH > h) { drag.el.style.minHeight = '0px'; drag.clearMinH = true; }
+        if (hasX && drag.csFlexBasis && drag.csFlexBasis !== 'auto') { drag.el.style.flexBasis = 'auto'; drag.clearFlexBasis = true; }
         if (hasX) {
           drag.el.style.width = Math.round(w) + 'px';
           drag.finalW = Math.round(w) + 'px';
@@ -9777,6 +9913,10 @@ function bootApexUI() {
         syncOverlays();
       } else if (drag.moved || Math.abs(dx) + Math.abs(dy) > 4) {
         drag.moved = true;
+        if (getComputedStyle(drag.el).display === 'inline') {
+          drag.el.style.display = 'inline-block';
+          drag.promoteInline = true;
+        }
         let sx = 0, sy = 0;
         if (st.magneticSnap && st.magneticSnap !== 'off' && drag.startRect) {
           const candR = {
@@ -9796,7 +9936,7 @@ function bootApexUI() {
       }
       return;
     }
-    const t = document.elementFromPoint(e.clientX, e.clientY);
+    const t = resolvePickTarget(document.elementFromPoint(e.clientX, e.clientY));
     if (!t || isApexNode(t) || t === st.sel) { hov.style.display = 'none'; return; }
     const r = t.getBoundingClientRect();
     Object.assign(hov.style, { display: 'block', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
@@ -9860,6 +10000,8 @@ function bootApexUI() {
       drag = null;
       clearSnapLines();
       if (d.moved) {
+        justDragged = true;
+        setTimeout(() => { justDragged = false; }, 60);
         if (d.k === 'reparent') {
           dropOv.style.display = 'none';
           dropLine.style.display = 'none';
@@ -9874,7 +10016,16 @@ function bootApexUI() {
         } else if (d.k === 'resize') {
           d.el.style.width = d.prevW; d.el.style.height = d.prevH;
           d.el.style.marginLeft = d.prevML; d.el.style.marginTop = d.prevMT;
+          d.el.style.display = d.prevDisplay;
+          d.el.style.minWidth = d.prevMinW; d.el.style.minHeight = d.prevMinH;
+          d.el.style.maxWidth = d.prevMaxW; d.el.style.boxSizing = d.prevBoxSizing;
+          d.el.style.flexBasis = d.prevFlexBasis;
           api.withTx(() => {
+            if (d.promoteInline) api.setStyle(d.el, 'display', 'inline-block');
+            api.setStyle(d.el, 'boxSizing', 'border-box');
+            if (d.clearMinW) api.setStyle(d.el, 'minWidth', '0px');
+            if (d.clearMinH) api.setStyle(d.el, 'minHeight', '0px');
+            if (d.clearFlexBasis) api.setStyle(d.el, 'flexBasis', 'auto');
             if (d.finalW) api.setStyle(d.el, 'width', d.finalW);
             if (d.finalH) api.setStyle(d.el, 'height', d.finalH);
             if (d.finalML !== undefined) api.setStyle(d.el, 'marginLeft', d.finalML);
@@ -9882,7 +10033,11 @@ function bootApexUI() {
           });
         } else if (d.k === 'move') {
           d.el.style.transform = d.prevTransform;
-          api.setStyle(d.el, 'transform', d.finalTransform);
+          if (d.promoteInline) d.el.style.display = d.prevDisplay;
+          api.withTx(() => {
+            if (d.promoteInline) api.setStyle(d.el, 'display', 'inline-block');
+            api.setStyle(d.el, 'transform', d.finalTransform);
+          });
         }
       }
     }
@@ -9974,29 +10129,113 @@ function bootApexUI() {
           const c = document.createElement('canvas');
           c.width = cw; c.height = ch;
           const ctx = c.getContext('2d');
-          const bodyBg = getComputedStyle(document.body).backgroundColor;
-          ctx.fillStyle = (bodyBg && bodyBg !== 'rgba(0, 0, 0, 0)' && bodyBg !== 'transparent') ? bodyBg : '#0f172a';
+          const isOpaque = col => col && col !== 'transparent' && !/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0(?:\.0+)?\s*\)$/.test(col);
+          const roundRectPath = (x, y, w, h, rad) => {
+            const rr = Math.max(0, Math.min(rad, w / 2, h / 2));
+            ctx.beginPath();
+            if (rr <= 0.5) { ctx.rect(x, y, w, h); return; }
+            ctx.moveTo(x + rr, y);
+            ctx.arcTo(x + w, y, x + w, y + h, rr);
+            ctx.arcTo(x + w, y + h, x, y + h, rr);
+            ctx.arcTo(x, y + h, x, y, rr);
+            ctx.arcTo(x, y, x + w, y, rr);
+            ctx.closePath();
+          };
+          const fillBg = (cs, x, y, w, h, rad) => {
+            const bgImg = cs.backgroundImage || '';
+            const bgCol = cs.backgroundColor || '';
+            let painted = false;
+            if (isOpaque(bgCol)) {
+              roundRectPath(x, y, w, h, rad);
+              ctx.fillStyle = bgCol;
+              ctx.fill();
+              painted = true;
+            }
+            if (/gradient\(/i.test(bgImg)) {
+              const stops = bgImg.match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}\b/gi);
+              if (stops && stops.length >= 2) {
+                const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+                stops.forEach((col, i) => grad.addColorStop(i / (stops.length - 1), col));
+                roundRectPath(x, y, w, h, rad);
+                ctx.fillStyle = grad;
+                ctx.fill();
+                painted = true;
+              }
+            }
+            return painted;
+          };
+
+          // Base page background
+          const bodyCs = getComputedStyle(document.body);
+          const htmlCs = getComputedStyle(document.documentElement);
+          ctx.fillStyle = isOpaque(bodyCs.backgroundColor) ? bodyCs.backgroundColor : isOpaque(htmlCs.backgroundColor) ? htmlCs.backgroundColor : '#0f172a';
           ctx.fillRect(0, 0, cw, ch);
-          g.forEach(el => {
+
+          // Paint all visible intersecting elements in DOM order (ancestors first, then children)
+          const visibleEls = [...document.body.querySelectorAll('*')].filter(el => {
+            if (isApexNode(el) || /^(SCRIPT|STYLE|LINK|META|NOSCRIPT|BR|HEAD)$/i.test(el.tagName)) return false;
+            const b = el.getBoundingClientRect();
+            if (b.width <= 0 || b.height <= 0) return false;
+            if (b.right <= r.l || b.left >= r.r || b.bottom <= r.t || b.top >= r.b) return false;
+            const cs = getComputedStyle(el);
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0;
+          });
+
+          visibleEls.forEach(el => {
             const b = el.getBoundingClientRect();
             const cs = getComputedStyle(el);
             const x = (b.left - r.l) * scale, y = (b.top - r.t) * scale;
             const w = b.width * scale, h = b.height * scale;
-            const bg = cs.backgroundColor;
-            if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
-              ctx.fillStyle = bg;
-              ctx.fillRect(x, y, w, h);
+            const rad = (parseFloat(cs.borderTopLeftRadius) || 0) * scale;
+            const op = parseFloat(cs.opacity || '1');
+
+            ctx.save();
+            ctx.globalAlpha = Number.isFinite(op) ? op : 1;
+            fillBg(cs, x, y, w, h, rad);
+
+            if (el.tagName === 'IMG' && el.complete && el.naturalWidth > 0) {
+              try {
+                ctx.save();
+                roundRectPath(x, y, w, h, rad);
+                ctx.clip();
+                ctx.drawImage(el, x, y, w, h);
+                ctx.restore();
+              } catch (_) {}
             }
-            ctx.strokeStyle = (cs.borderColor && cs.borderWidth !== '0px') ? cs.borderColor : 'rgba(148,163,184,0.35)';
-            ctx.lineWidth = Math.max(1, scale);
-            ctx.strokeRect(x, y, w, h);
-            const txt = (el.innerText || el.tagName || '').trim().replace(/\s+/g, ' ').slice(0, 48);
-            if (txt) {
-              ctx.fillStyle = cs.color || '#f8fafc';
-              ctx.font = `600 ${Math.max(11, Math.round(13 * scale))}px system-ui, sans-serif`;
-              ctx.fillText(txt, x + 8 * scale, y + 20 * scale, Math.max(20, w - 16 * scale));
+
+            const bw = parseFloat(cs.borderTopWidth) || 0;
+            if (bw > 0 && cs.borderTopStyle !== 'none' && isOpaque(cs.borderTopColor)) {
+              roundRectPath(x, y, w, h, rad);
+              ctx.strokeStyle = cs.borderTopColor;
+              ctx.lineWidth = Math.max(1, bw * scale);
+              ctx.stroke();
             }
+
+            // Paint direct text nodes at their exact Range bounding rects
+            const fSize = Math.max(8, (parseFloat(cs.fontSize) || 14) * scale);
+            const fWeight = cs.fontWeight || '400';
+            const fFam = cs.fontFamily || 'system-ui, sans-serif';
+            ctx.font = `${fWeight} ${Math.round(fSize)}px ${fFam}`;
+            ctx.fillStyle = cs.color || '#f8fafc';
+            ctx.textBaseline = 'middle';
+            for (const node of el.childNodes) {
+              if (node.nodeType !== 3) continue;
+              const txt = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
+              if (!txt) continue;
+              try {
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                const tr = range.getBoundingClientRect();
+                if (tr.width <= 0 || tr.height <= 0) continue;
+                if (tr.right < r.l || tr.left > r.r || tr.bottom < r.t || tr.top > r.b) continue;
+                const tx = (tr.left - r.l) * scale;
+                const ty = (tr.top - r.t + tr.height / 2) * scale;
+                ctx.fillText(txt, tx, ty, Math.max(10, tr.width * scale + 8));
+              } catch (_) {}
+            }
+            ctx.restore();
           });
+
           ctx.strokeStyle = '#0d99ff';
           ctx.lineWidth = Math.max(2, 2 * scale);
           ctx.setLineDash([6 * scale, 4 * scale]);
@@ -10049,6 +10288,7 @@ function bootApexUI() {
     'click',
     e => {
       if (!isInteractive()) return;
+      if (justDragged) { justDragged = false; e.preventDefault(); e.stopPropagation(); return; }
       const t = targetFromEvent(e);
       if (!t || isApexNode(t)) return;
       e.preventDefault();
@@ -10073,11 +10313,16 @@ function bootApexUI() {
     true
   );
 
-  // Keyboard shortcuts
-  document.addEventListener('keydown', e => {
+  // Keyboard shortcuts (capture phase so host page listeners cannot swallow Ctrl+Z)
+  window.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     const active = shadow.activeElement || document.activeElement;
-    const typing = active && (/INPUT|TEXTAREA|SELECT/.test(active.tagName) || active.isContentEditable);
+    const isTextInput = active && (
+      active.tagName === 'TEXTAREA' ||
+      active.tagName === 'SELECT' ||
+      active.isContentEditable ||
+      (active.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|reset|file|color)$/i.test(active.type || 'text'))
+    );
     if ((e.altKey && e.shiftKey && k === 'm') || (e.altKey && !e.shiftKey && k === 'e')) { e.preventDefault(); toggle(); return; }
     if (!st.on) return;
     if (k === 'escape' && st.openDropdown) { st.openDropdown = null; renderPanel(pan, api); return; }
@@ -10089,8 +10334,9 @@ function bootApexUI() {
     if (k === 'escape' && st.cpop) { api.setLivePreview(null, ''); st.cpop = null; renderShapesOverlay(); syncPanel(); return; }
     if (st.mode === 'pen' && k === 'enter') { e.preventDefault(); finishPenPolygon(); return; }
     if (st.mode === 'pen' && k === 'escape') { setMode('select'); renderPanel(pan, api); return; }
-    if (typing) return;
-    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? api.redo() : api.undo(); return; }
+    if (isTextInput) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && k === 'z') { e.preventDefault(); e.stopPropagation(); e.shiftKey ? api.redo() : api.undo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === ' ' && !spacePreview) { e.preventDefault(); spacePreview = true; hov.style.display = 'none'; updateToolbar(); syncOverlays(); return; }
     if (k === 'v') setMode('select');
     if (k === 'm') {
@@ -10101,9 +10347,9 @@ function bootApexUI() {
       renderPanel(pan, api);
       showToast(nxt === 'off' ? 'Magnetic Snap OFF' : `Magnetic Snap: ${nxt === 'both' ? 'Grid & Blocks' : nxt === 'grid' ? 'Grid' : 'Blocks'}`);
     }
-    if (k === 't') setMode('text');
-    if (k === 'c' || k === 'z') setMode('pin');
-    if (k === 's') setMode('shape');
+    if (k === 't') setMode(st.mode === 'text' ? 'select' : 'text');
+    if (k === 'c') setMode(st.mode === 'pin' ? 'select' : 'pin');
+    if (k === 's') setMode(st.mode === 'shape' ? 'select' : 'shape');
     if (k === 'g') { st.grid.on = !st.grid.on; renderGridOverlay(); updateToolbar(); }
     if (k === 'd') { api.toggleDarkMode(); }
     if (k === 'h') { st.hideOutline = !st.hideOutline; syncOverlays(); renderPanel(pan, api); }
@@ -10120,9 +10366,12 @@ function bootApexUI() {
       if (k === 'arrowright') x += step;
       if (k === 'arrowup') y -= step;
       if (k === 'arrowdown') y += step;
-      api.setStyle(st.sel, 'transform', composeTranslate(st.sel.style.transform, x, y));
+      api.withTx(() => {
+        if (getComputedStyle(st.sel).display === 'inline') api.setStyle(st.sel, 'display', 'inline-block');
+        api.setStyle(st.sel, 'transform', composeTranslate(st.sel.style.transform, x, y));
+      });
     }
-  });
+  }, true);
 
   document.addEventListener('keyup', e => {
     if (e.key === ' ' && spacePreview) { spacePreview = false; updateToolbar(); syncOverlays(); }
