@@ -731,6 +731,7 @@
             <a class="btn btn-secondary btn-sm" href="./m84-patch.js" download="m84-patch.js" data-i18n="i3_dl">⬇ Download m84-patch.js</a>
             <a class="btn btn-secondary btn-sm" href="javascript:(()=>{if(window.__apexuiToggle){window.__apexuiToggle();return;}const s=document.createElement('script');s.src='https://m84patch.vercel.app/m84-patch.js';s.onload=()=>window.__apexuiToggle&&window.__apexuiToggle(true);document.head.appendChild(s);})();" title="Drag me to your Bookmarks Bar" data-i18n="i3_bm">★ M84 Patch (Drag to Bookmarks)</a>
           </div>
+          <p style="margin:12px 0 0;font-size:12.5px;color:#fbbf24;line-height:1.5" data-i18n="i3_csp"><strong>Note:</strong> Some sites with a strict CSP block external scripts — in that case, the <strong>Chrome MV3 Extension</strong> remains the solution.</p>
         </div>
         <div class="card">
           <span class="tag" style="background:var(--brand-soft);color:#7dd3fc" data-i18n="i4_tag">NEW · Terminal · CLI</span>
@@ -778,30 +779,54 @@ npx github:moslihayoub/M84-Patch remove</div>
       </div>
 
       <div class="install-visual-head">
-        <h3 data-i18n="iv0_title">Visual Quick-Start Guide (1-Line Script &amp; npx CLI)</h3>
-        <p data-i18n="iv0_sub">Two new developer-friendly ways to launch M84 Patch in 10 seconds alongside the Chrome Extension. Click any visual to zoom.</p>
+        <h3 data-i18n="iv0_title">Visual Quick-Start Guide (1-Line Script, Bookmarklet &amp; npx CLI)</h3>
+        <p data-i18n="iv0_sub">Follow these visual steps to add the 1-line script to your site or launch via npx CLI alongside the Chrome Extension. Click any visual to zoom.</p>
       </div>
       <div class="install-steps-grid" style="margin-bottom:32px">
         <article class="install-step-card">
           <div class="install-step-shot">
-            <img src="assets/install-cdn-script.svg" alt="Zero-extension Option 1: 1-Line CDN Script and Bookmarklet" loading="lazy" data-zoom>
+            <img src="assets/install-script-1-copy.svg" alt="Step 1: Copy the 1-line CDN script or drag the Bookmarklet" loading="lazy" data-zoom>
           </div>
           <div class="install-step-body">
             <div class="install-step-top">
-              <span class="install-step-badge">A</span>
-              <h4 data-i18n="iv0a_t">1-Line CDN &lt;script&gt; or Bookmarklet</h4>
+              <span class="install-step-badge">1</span>
+              <h4 data-i18n="iv01_t">Copy the <code>&lt;script&gt;</code> or drag Bookmarklet</h4>
             </div>
-            <p data-i18n="iv0a_d">Paste the single <code>&lt;script&gt;</code> tag in your dev page or drag the Bookmarklet to your bookmarks bar, then press <code>Alt+E</code>.</p>
+            <p data-i18n="iv01_d">Click <strong>Copy 1-Line Script</strong> (or download <code>m84-patch.js</code>), or drag <strong>★ M84 Patch</strong> into your Chrome bookmarks bar.</p>
           </div>
         </article>
         <article class="install-step-card">
           <div class="install-step-shot">
-            <img src="assets/install-npx-cli.svg" alt="Zero-extension Option 2: npx m84-patch CLI init, serve and remove" loading="lazy" data-zoom>
+            <img src="assets/install-script-2-paste.svg" alt="Step 2: Paste the script before closing body tag in HTML or Next.js" loading="lazy" data-zoom>
           </div>
           <div class="install-step-body">
             <div class="install-step-top">
-              <span class="install-step-badge">B</span>
-              <h4 data-i18n="iv0b_t">Run <code>npx</code> CLI (<code>init</code> / <code>serve</code> / <code>remove</code>)</h4>
+              <span class="install-step-badge">2</span>
+              <h4 data-i18n="iv02_t">Paste before <code>&lt;/body&gt;</code> in your dev app</h4>
+            </div>
+            <p data-i18n="iv02_d">Drop the tag inside <code>index.html</code> (HTML/Vite) or <code>app/layout.tsx</code> (Next.js dev-only) — or skip editing and use the Bookmarklet.</p>
+          </div>
+        </article>
+        <article class="install-step-card">
+          <div class="install-step-shot">
+            <img src="assets/install-script-3-launch.svg" alt="Step 3: Open localhost and press Alt+E to launch M84 Patch" loading="lazy" data-zoom>
+          </div>
+          <div class="install-step-body">
+            <div class="install-step-top">
+              <span class="install-step-badge">3</span>
+              <h4 data-i18n="iv03_t">Open <code>localhost</code> &amp; press <code>Alt+E</code></h4>
+            </div>
+            <p data-i18n="iv03_d">Reload your site and press <code>Alt+E</code> (or click the right-edge M84 tab) to start visual editing. For strict-CSP sites, use the Chrome Extension below.</p>
+          </div>
+        </article>
+        <article class="install-step-card">
+          <div class="install-step-shot">
+            <img src="assets/install-npx-cli.svg" alt="Step 4: Or run npx CLI init, serve and remove" loading="lazy" data-zoom>
+          </div>
+          <div class="install-step-body">
+            <div class="install-step-top">
+              <span class="install-step-badge">4</span>
+              <h4 data-i18n="iv0b_t">Or run <code>npx</code> CLI (<code>init</code> / <code>serve</code> / <code>remove</code>)</h4>
             </div>
             <p data-i18n="iv0b_d">Run <code>npx github:moslihayoub/M84-Patch</code> to inject dev-only mode automatically, or <code>serve .</code> to preview any static folder instantly.</p>
           </div>
@@ -982,15 +1007,20 @@ npx github:moslihayoub/M84-Patch remove</div>
       i3_cp: 'نسخ سطر السكريبت',
       i3_dl: '⬇ تحميل m84-patch.js',
       i3_bm: '★ M84 Patch (جر للمفضلة)',
+      i3_csp: '<strong>ملاحظة:</strong> بعض المواقع عندها حماية <span class="ltr">CSP</span> مشددة كتبلوكي السكريبتات الخارجية — فهاد الحالة <strong>إضافة Chrome MV3</strong> هي الحل.',
       i4_tag: 'جديد · Terminal · CLI',
       i4_t: 'أداة CLI (<span class="ltr">npx — Init, Serve &amp; Remove</span>)',
       i4_d: 'ركّب M84 Patch فوضع التطوير أوتوماتيكياً فـ Next.js / Vite / HTML، أولا شغّل سيرفر محلي بلا ما تعدل حتى ملف.',
       i4_cp: 'نسخ أمر npx',
-      iv0_title: 'دليل التشغيل السريع بالصور (Script &amp; npx CLI)',
-      iv0_sub: 'جوج طرق جداد باش تشغّل <span class="ltr">M84 Patch</span> فـ 10 ثواني بجانب إضافة Chrome. كليكي على أي صورة باش تكبرها.',
-      iv0a_t: 'سكريبت سطر واحد CDN أولا Bookmarklet',
-      iv0a_d: 'لصق وسم <code>&lt;script&gt;</code> واحد فمشروعك أولا جر الـ Bookmarklet للمفضلة وورك على <code>Alt+E</code>.',
-      iv0b_t: 'شغّل <span class="ltr">npx CLI</span> (<code>init</code> / <code>serve</code> / <code>remove</code>)',
+      iv0_title: 'دليل التشغيل السريع بالصور (Script, Bookmarklet &amp; npx CLI)',
+      iv0_sub: 'تبع هاد المراحل بالصور باش تزيد السكريبت فموقعك أو تخدم بـ <span class="ltr">npx CLI</span> بجانب إضافة Chrome. كليكي على أي صورة باش تكبرها.',
+      iv01_t: 'نسخ سطر <code>&lt;script&gt;</code> أولا جر الـ Bookmarklet',
+      iv01_d: 'كليكي على <strong>نسخ سطر السكريبت</strong> (أو حمل <code>m84-patch.js</code>)، أولا جر <strong>★ M84 Patch</strong> لشريط المفضلة فـ Chrome.',
+      iv02_t: 'لصقو قبل <code>&lt;/body&gt;</code> فمشروعك',
+      iv02_d: 'حط السطر فـ <code>index.html</code> (HTML/Vite) أولا <code>app/layout.tsx</code> (Next.js فـ dev) — أولا استعمل Bookmarklet بلا تعديل الكود.',
+      iv03_t: 'حل <code>localhost</code> وورك على <code>Alt+E</code>',
+      iv03_d: 'عاود حل الصفحة وورك على <code>Alt+E</code> باش تبدا التعديل البصري. للمواقع اللي فيها حماية CSP مشددة، استعمل إضافة Chrome لتحت.',
+      iv0b_t: 'أولا شغّل <span class="ltr">npx CLI</span> (<code>init</code> / <code>serve</code> / <code>remove</code>)',
       iv0b_d: 'كتب <code>npx github:moslihayoub/M84-Patch</code> للإدماج الأوتوماتيكي أولا <code>serve .</code> للمعاينة الفورية.',
       i1_tag: 'القوة الكاملة · localhost والمواقع اللايف',
       i1_t: 'إضافة Chrome <span class="ltr">(Manifest V3)</span>',

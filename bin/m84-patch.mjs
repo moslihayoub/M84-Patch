@@ -113,8 +113,8 @@ function cmdRemove(args) {
   const rel = path.relative(process.cwd(), target);
   const raw = fs.readFileSync(target, 'utf8');
   const next = raw
-    .replace(/^[ \t]*\{process\.env\.NODE_ENV === 'development' && <script[^>]*data-m84-patch-cdn[^>]*\/>\}\r?\n?/gm, '')
-    .replace(/^[ \t]*<script[^>]*data-m84-patch-cdn[^>]*><\/script>\r?\n?/gm, '');
+    .replace(/[ \t]*\{process\.env\.NODE_ENV === 'development' && <script[^>]*data-m84-patch-cdn[^>]*\/>\}\r?\n?/g, '')
+    .replace(/[ \t]*<script[^>]*data-m84-patch-cdn[^>]*><\/script>\r?\n?/g, '');
   if (next === raw) {
     console.log(`No M84 Patch CDN script found in ${rel}.`);
     return;

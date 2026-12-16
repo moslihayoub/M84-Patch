@@ -3633,29 +3633,29 @@ export function bootApexUI() {
           if (gy !== null) { snapYLine.style.display = 'block'; snapYLine.style.top = Math.round(gy) + 'px'; } else snapYLine.style.display = 'none';
         }
         if (drag.csDisplay === 'inline') {
-          drag.el.style.display = 'inline-block';
+          drag.el.style.setProperty('display', 'inline-block', 'important');
           drag.promoteInline = true;
         }
-        drag.el.style.boxSizing = 'border-box';
-        drag.el.style.maxWidth = '100%';
-        if (hasX && drag.csMinW > w) { drag.el.style.minWidth = '0px'; drag.clearMinW = true; }
-        if (hasY && drag.csMinH > h) { drag.el.style.minHeight = '0px'; drag.clearMinH = true; }
-        if (hasX && drag.csFlexBasis && drag.csFlexBasis !== 'auto') { drag.el.style.flexBasis = 'auto'; drag.clearFlexBasis = true; }
+        drag.el.style.setProperty('box-sizing', 'border-box', 'important');
+        drag.el.style.setProperty('max-width', '100%', 'important');
+        if (hasX && drag.csMinW > w) { drag.el.style.setProperty('min-width', '0px', 'important'); drag.clearMinW = true; }
+        if (hasY && drag.csMinH > h) { drag.el.style.setProperty('min-height', '0px', 'important'); drag.clearMinH = true; }
+        if (hasX && drag.csFlexBasis && drag.csFlexBasis !== 'auto') { drag.el.style.setProperty('flex-basis', 'auto', 'important'); drag.clearFlexBasis = true; }
         if (hasX) {
-          drag.el.style.width = Math.round(w) + 'px';
+          drag.el.style.setProperty('width', Math.round(w) + 'px', 'important');
           drag.finalW = Math.round(w) + 'px';
           if (drag.c.includes('w')) {
             const newML = Math.max(0, Math.round(drag.ml + (drag.w - w)));
-            drag.el.style.marginLeft = newML + 'px';
+            drag.el.style.setProperty('margin-left', newML + 'px', 'important');
             drag.finalML = newML + 'px';
           }
         }
         if (hasY || ((e.shiftKey || st.lock) && hasX)) {
-          drag.el.style.height = Math.round(h) + 'px';
+          drag.el.style.setProperty('height', Math.round(h) + 'px', 'important');
           drag.finalH = Math.round(h) + 'px';
           if (drag.c.includes('n')) {
             const newMT = Math.max(0, Math.round(drag.mt + (drag.h - h)));
-            drag.el.style.marginTop = newMT + 'px';
+            drag.el.style.setProperty('margin-top', newMT + 'px', 'important');
             drag.finalMT = newMT + 'px';
           }
         }
@@ -3680,7 +3680,7 @@ export function bootApexUI() {
           sx = sn.dx; sy = sn.dy;
         }
         drag.finalTransform = composeTranslate(drag.prevTransform, Math.round(drag.tx + dx + sx), Math.round(drag.ty + dy + sy));
-        drag.el.style.transform = drag.finalTransform;
+        drag.el.style.setProperty('transform', drag.finalTransform, 'important');
         syncOverlays();
       }
       return;

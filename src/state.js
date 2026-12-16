@@ -334,6 +334,7 @@ export function createState() {
       chunks.push('html, body, body *:not(#apexui-host):not(#apexui-host *) { cursor: default !important; }');
       chunks.push('body *:not(#apexui-host):not(#apexui-host *) { animation-play-state: paused !important; }');
       chunks.push('body [class*="cursor"]:not(#apexui-host):not(#apexui-host *), body [id*="cursor"]:not(#apexui-host):not(#apexui-host *) { pointer-events: none !important; opacity: 0 !important; }');
+      chunks.push('body img:not(#apexui-host *):not([aria-hidden="true"]), body picture:not(#apexui-host *):not([aria-hidden="true"]), body [class*="media"]:not(#apexui-host *):not([aria-hidden="true"]), body [class*="badge"]:not(#apexui-host *):not([aria-hidden="true"]) { pointer-events: auto !important; }');
     }
 
     // 0. Mirror EXISTING stylesheet :hover / :focus rules live when inspecting a state (PJ 6!)
@@ -718,7 +719,9 @@ export function createState() {
     if (!st.styleDiffs.has(el)) st.styleDiffs.set(el, {});
     const rec = st.styleDiffs.get(el);
     if (!rec[prop]) rec[prop] = { b: getComputedStyle(el)[prop] };
-    el.style[prop] = val;
+    const cssProp = prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+    if (val === '') el.style.removeProperty(cssProp);
+    else el.style.setProperty(cssProp, val, 'important');
     const displayVal = label
       ? `var(${label}) (${val})`
       : /feTurbulence/.test(val)
