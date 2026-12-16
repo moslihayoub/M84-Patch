@@ -31,13 +31,13 @@
   <text x="82" y="197" fill="#7dd3fc" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="700">&lt;script src="https://m84patch.vercel.app/m84-patch.js" defer&gt;&lt;/script&gt;</text>
   <text x="68" y="242" fill="#71717a" font-family="ui-monospace,Menlo,monospace" font-size="13">&lt;/body&gt;</text>
 
-  <!-- Bottom 2 cards: Bookmarklet + Instant Alt+E -->
+  <!-- Bottom 2 cards: Local JS + Instant Alt+E -->
   <rect x="44" y="290" width="344" height="126" rx="14" fill="#14141a" stroke="#27272f"/>
-  <rect x="66" y="312" width="136" height="28" rx="8" fill="url(#bluec)"/>
-  <text x="134" y="330" text-anchor="middle" fill="#ffffff" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="700">★ M84 Patch</text>
-  <text x="66" y="366" fill="#f4f4f5" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700">Or Drag Bookmarklet</text>
-  <text x="66" y="388" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">Drop into Chrome bookmarks bar to run</text>
-  <text x="66" y="404" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">on any live page with 1 click.</text>
+  <rect x="66" y="312" width="160" height="28" rx="8" fill="url(#bluec)"/>
+  <text x="146" y="330" text-anchor="middle" fill="#ffffff" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="700">⬇ m84-patch.js</text>
+  <text x="66" y="366" fill="#f4f4f5" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700">Or Self-Host Local JS</text>
+  <text x="66" y="388" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">Download m84-patch.js and include</text>
+  <text x="66" y="404" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">locally in any dev project.</text>
 
   <rect x="412" y="290" width="344" height="126" rx="14" fill="#14141a" stroke="#10b981" stroke-width="1.5"/>
   <rect x="434" y="312" width="76" height="28" rx="8" fill="rgba(16,185,129,0.16)" stroke="rgba(16,185,129,0.45)"/>

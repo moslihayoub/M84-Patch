@@ -1,6 +1,6 @@
 # M84 Patch — Project Status
 
-> **Dernière mise à jour** : 2026-12-16 09:53 UTC
+> **Dernière mise à jour** : 2026-12-16 10:10 UTC
 > **Version** : `v2.4` (*4 Ways to Launch: Chrome MV3, 1-Line Script, npx CLI & AI Skill* · Open Source · Licence MIT)
 > **Règle de Versioning Officielle** : `v<Big>.<Small>` — Small update : `.1` → `.9` (après `.9` passe automatiquement à `v<Big+1>.1`) ; Big update sur demande : passe directement à `v<Big+1>.1`.
 > **Auteur** : [Moslih84](https://moslih84.vercel.app)
@@ -23,7 +23,7 @@
   - `syncLiveCss()` active `pointer-events: auto !important` sur `img`, `picture`, `[class*="media"]`, `[class*="badge"]` (hors curseurs/aria-hidden) pour pouvoir sélectionner et bouger les images/badges décoratifs.
   - Fix regex `cmdRemove` dans `bin/m84-patch.mjs` pour retirer `<script ... data-m84-patch-cdn>` même sur une ligne déjà occupée (`<body>...<script...>`).
   - Validé E2E via `node bin/m84-patch.mjs serve` sur `Camleasing-v2/pages/our-services.html` (`localhost:8092`) + `https://m84patch.vercel.app/m84-patch.js` HTTP 200.
-  - **Guide visuel Script/Bookmarklet + mention CSP (`docs/index.html`, `docs/assets/install-script-1-copy.svg` → `install-script-3-launch.svg`)** : ajout de la note CSP (EN + الدارجة) et de 3 étapes visuelles pour intégrer le script 1-ligne / Bookmarklet, puis déploiement sur `origin/main` → Vercel.
+  - **Guide visuel Script + mention CSP (`docs/index.html`, `docs/changelog.html`, `docs/assets/install-script-1-copy.svg` → `install-script-3-launch.svg`, `install-cdn-script.svg`)** : retrait complet du Bookmarklet (conservation des 4 modes propres : **1-Line CDN `<script>` / `m84-patch.js`**, **`npx` CLI**, **Chrome MV3 Extension**, **AI Skill**) + déploiement sur `origin/main` → Vercel.
 - **2026-12-15 (16:01 UTC)** : **Release `v2.4.0` (*4 Ways to Launch*) — buildée, validée E2E & déployée sur `origin/main` → Vercel** :
   - **Option 1 — Script CDN 1-ligne & Bookmarklet** (`build.mjs`, `vercel.json`, `docs/m84-patch.js`) : bundle généré dans `docs/m84-patch.js` (`539.9 KB`, CORS `Access-Control-Allow-Origin: *` dans `vercel.json`) + bouton copie 1-clic & Bookmarklet `★ M84 Patch` sur `docs/index.html`.
   - **Option 2 — CLI `npx` zéro-dépendance** (`bin/m84-patch.mjs`, `package.json`) : `npx github:moslihayoub/M84-Patch` (`init` auto-détecte Next.js/Vite/HTML en mode dev-only, `serve [dir]` injecte à la volée sans modifier de fichier, `remove` nettoie en 1 commande).

@@ -16,27 +16,24 @@
   <circle cx="24" cy="22" r="6" fill="#ef4444"/>
   <circle cx="44" cy="22" r="6" fill="#f59e0b"/>
   <circle cx="64" cy="22" r="6" fill="#10b981"/>
-  <text x="92" y="27" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600">m84patch.vercel.app — Copy Script or Bookmarklet</text>
+  <text x="92" y="27" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600">m84patch.vercel.app — Copy 1-Line Script or Download JS</text>
   <rect x="688" y="10" width="92" height="24" rx="12" fill="rgba(13,153,255,0.16)" stroke="rgba(13,153,255,0.45)"/>
   <text x="734" y="26" text-anchor="middle" fill="#7dd3fc" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="700">STEP 01</text>
 
   <!-- Card A: Copy Script -->
-  <rect x="44" y="76" width="712" height="162" rx="14" fill="#14141a" stroke="#27272f"/>
+  <rect x="44" y="76" width="712" height="168" rx="14" fill="#14141a" stroke="#0d99ff" stroke-width="1.5"/>
   <text x="70" y="108" fill="#f4f4f5" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700">Option A — Copy the 1-Line CDN &lt;script&gt;</text>
-  <rect x="70" y="124" width="660" height="44" rx="10" fill="#0d0d12" stroke="#0d99ff" stroke-width="1.5"/>
+  <rect x="70" y="124" width="660" height="44" rx="10" fill="#0d0d12" stroke="#27272f"/>
   <text x="88" y="151" fill="#7dd3fc" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="700">&lt;script src="https://m84patch.vercel.app/m84-patch.js" defer&gt;&lt;/script&gt;</text>
-  <rect x="70" y="182" width="158" height="36" rx="9" fill="url(#blues1)"/>
-  <text x="149" y="205" text-anchor="middle" fill="#ffffff" font-family="Inter,system-ui,sans-serif" font-size="12.5" font-weight="700">Copy 1-Line Script</text>
-  <rect x="242" y="182" width="196" height="36" rx="9" fill="#1b1b22" stroke="#2e2e3a"/>
-  <text x="340" y="205" text-anchor="middle" fill="#e4e4e7" font-family="Inter,system-ui,sans-serif" font-size="12.5" font-weight="600">⬇ Download m84-patch.js</text>
+  <rect x="70" y="184" width="158" height="36" rx="9" fill="url(#blues1)"/>
+  <text x="149" y="207" text-anchor="middle" fill="#ffffff" font-family="Inter,system-ui,sans-serif" font-size="12.5" font-weight="700">Copy 1-Line Script</text>
+  <text x="248" y="207" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">Always up-to-date via Vercel CDN</text>
 
-  <!-- Card B: Drag Bookmarklet -->
-  <rect x="44" y="260" width="712" height="156" rx="14" fill="#14141a" stroke="#10b981" stroke-width="1.5"/>
-  <text x="70" y="294" fill="#f4f4f5" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700">Option B — Drag Bookmarklet to Chrome Bookmarks Bar (Ctrl+Shift+B)</text>
-  <rect x="70" y="314" width="660" height="40" rx="8" fill="#1b1b22" stroke="#27272f"/>
-  <text x="88" y="339" fill="#71717a" font-family="Inter,system-ui,sans-serif" font-size="12">Bookmarks Bar:</text>
-  <rect x="196" y="320" width="164" height="28" rx="7" fill="url(#blues1)"/>
-  <text x="278" y="338" text-anchor="middle" fill="#ffffff" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="700">★ M84 Patch</text>
-  <text x="380" y="339" fill="#6ee7b7" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600">← Drop here once, click on any tab</text>
-  <text x="70" y="392" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="12">Strict CSP sites block external scripts — use Chrome MV3 Extension on those.</text>
+  <!-- Card B: Download standalone m84-patch.js -->
+  <rect x="44" y="264" width="712" height="152" rx="14" fill="#14141a" stroke="#27272f"/>
+  <text x="70" y="298" fill="#f4f4f5" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700">Option B — Download standalone m84-patch.js (Offline / Local)</text>
+  <rect x="70" y="318" width="210" height="36" rx="9" fill="#1b1b22" stroke="#10b981"/>
+  <text x="175" y="341" text-anchor="middle" fill="#6ee7b7" font-family="Inter,system-ui,sans-serif" font-size="12.5" font-weight="700">⬇ Download m84-patch.js</text>
+  <text x="298" y="341" fill="#a1a1aa" font-family="ui-monospace,Menlo,monospace" font-size="12.5">&lt;script src="./m84-patch.js" defer&gt;&lt;/script&gt;</text>
+  <text x="70" y="392" fill="#fbbf24" font-family="Inter,system-ui,sans-serif" font-size="12">Note: Strict CSP sites block external scripts — use the Chrome MV3 Extension on those.</text>
 </svg>
