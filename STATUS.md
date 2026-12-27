@@ -1,5 +1,11 @@
 # M84 Patch — Project Status
 
+## Point de situation — 2026-12-27 (Claude Code)
+- **État :** branche `main`, synchronisée avec GitHub, dernier commit le 16/12. Version `v2.4.0`.
+- **Ouvert :** rien de nouveau relevé.
+- **Lancer :** `npm run serve` (http://localhost:4173), aucune dépendance à installer.
+- **Nouveau PC :** copier le dossier suffit.
+
 > **Dernière mise à jour** : 2026-12-16 10:10 UTC
 > **Version** : `v2.4` (*4 Ways to Launch: Chrome MV3, 1-Line Script, npx CLI & AI Skill* · Open Source · Licence MIT)
 > **Règle de Versioning Officielle** : `v<Big>.<Small>` — Small update : `.1` → `.9` (après `.9` passe automatiquement à `v<Big+1>.1`) ; Big update sur demande : passe directement à `v<Big+1>.1`.
