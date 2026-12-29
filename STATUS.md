@@ -1,5 +1,10 @@
 # M84 Patch — Project Status
 
+## Point de situation — 2026-12-29 (Claude Code)
+- **État :** `main`, 1 commit local d'avance (notes), non poussé.
+- **Ouvert :** les 9 fichiers suivis de `dist/` sont absents du disque (suppression non commitée) ; à régénérer avec `node build.mjs` ou restaurer par Git, à confirmer.
+- **Suite :** travailler ce projet dans sa session « M84 Patch » de la barre latérale.
+
 ## Point de situation — 2026-12-27 (Claude Code)
 - **État :** branche `main`, synchronisée avec GitHub, dernier commit le 16/12. Version `v2.4.0`.
 - **Ouvert :** rien de nouveau relevé.
