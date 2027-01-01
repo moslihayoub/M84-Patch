@@ -1,5 +1,11 @@
 # M84 Patch — Project Status
 
+## En local, non poussé — 2027-01-01 19:24 (Claude Code) : relecture du code
+- Lus : app.js, state.js, export.js, panel.js en entier ; utils.js pour sa logique. Non relus ligne à ligne : styles.js (CSS) et les listes de données d utils.js.
+- Corrigé : suppression d une retouche de texte qui vidait l élément ; mauvaise entrée d ordre supprimée ; DESIGN.md impossible à retirer après un blocage CORS ; double édition d un texte (Ctrl+Z en trop) ; nom et icône de forme enregistrée exécutables depuis le localStorage.
+- Testé sur localhost : texte (suppression, double édition), formes enregistrées. Non testés en navigateur : entrée d ordre, cas CORS. Extension Chrome non testée.
+- Suite : accord pour pousser.
+
 ## En ligne — 2027-01-01 (Claude Code)
 - Z et Ctrl+Y poussés avec accord (34e4e7f) : GitHub Actions et Vercel OK. Reste : tester l extension dans Chrome ; relecture complète du code non faite.
 
