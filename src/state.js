@@ -1137,7 +1137,16 @@ export function createState() {
     } catch (_) {
       const md = `# Design System — ${host}\nSource URL: ${url}\n# (Browser CORS prevented direct CSS read — your AI coder will clone tokens from this URL when you paste the Patch, or paste CSS/hex tokens below)`;
       st.refDraft.designMd = md;
-      st.designMdApplied = { raw: md, parsed: { vars: [], hexes: [], semantic: {}, font: '', radius: '' }, appliedCount: 1 };
+      const prev = st.designMdApplied;
+      st.designMdApplied = {
+        raw: md,
+        parsed: { vars: [], hexes: [], semantic: {}, font: '', radius: '' },
+        varWrites: prev?.varWrites || new Map(),
+        prevVars: prev?.prevVars || new Map(),
+        prevFont: prev ? prev.prevFont : document.body.style.fontFamily,
+        cssText: prev?.cssText || '',
+        appliedCount: 1
+      };
       st.onChange();
       const syncCustomSectionLive = el => {
     if (!el || !st.blockSwaps.get(el)?.isCustom) return false;
@@ -1325,11 +1334,12 @@ export function createState() {
     const prevEntry = st.textDiffs.get(el) ? { ...st.textDiffs.get(el) } : null;
     const bSnap = beforeNodes ? cloneChildNodes(beforeNodes) : null;
     const aSnap = afterNodes ? cloneChildNodes(afterNodes) : null;
+    const origNodes = st.textDiffs.get(el)?.bNodes ?? bSnap;
     const applyT = (val, snap) => {
       if (snap) el.replaceChildren(...cloneChildNodes(snap));
       else el.textContent = val;
       if (val === origBefore) st.textDiffs.delete(el);
-      else st.textDiffs.set(el, { b: origBefore, a: val });
+      else st.textDiffs.set(el, { b: origBefore, a: val, bNodes: origNodes });
     };
     applyT(after, aSnap);
     pushOp({
@@ -2289,7 +2299,7 @@ export function createState() {
       pushItem({ type: 'text', cat: 'Copy', label: `${getFriendlyName(el)} → "${d.a.slice(0, 28)}"`, el });
     });
     st.domMoves.filter(m => m.active).forEach(m => {
-      pushItem({ type: 'move', id: m.id, cat: 'Order', label: m.desc.replace(/`/g, ''), el: m.el || null });
+      pushItem({ type: 'move', move: m, cat: 'Order', label: m.desc.replace(/`/g, ''), el: m.el || null });
     });
     st.masks.forEach((m, el) => {
       pushItem({ type: 'mask', cat: 'Mask', label: `${m.name}${m.round ? ` (${m.round}% round)` : ''} on ${getFriendlyName(el)}`, el });
@@ -2377,10 +2387,9 @@ export function createState() {
       st.a11yIncludeInPatch = false;
     } else if (it.type === 'text' && it.el) {
       const d = st.textDiffs.get(it.el);
-      if (d) setText(it.el, d.b);
+      if (d) setText(it.el, it.el.textContent, d.b, [...it.el.childNodes], d.bNodes);
     } else if (it.type === 'move') {
-      const m = st.domMoves.find(x => x.id === it.id);
-      if (m) m.active = false;
+      if (it.move) it.move.active = false;
     } else if (it.type === 'mask' && it.el) {
       applyMask(it.el, null);
     } else if (it.type === 'bgMedia' && it.el) {
