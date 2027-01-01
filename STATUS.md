@@ -1,5 +1,12 @@
 # M84 Patch — Project Status
 
+## Point de situation — 2027-01-01 (Claude Code)
+- **v2.5.0 prête en local, non poussée** (donc pas encore sur GitHub ni Vercel).
+- Version unique dans `package.json` ; build normalisé en LF ; `npm run check` ; workflow `.github/workflows/build.yml` ; `serve` (CLI) ne plante plus sur une URL mal formée et reste dans son dossier ; README et site à jour.
+- Vérifié : `npm run check`, localhost:4173 (ouverture, déplacement, export, pages EN/darija). Non vérifié : extension chargée dans Chrome, workflow sur GitHub.
+- Constat avant travaux : Vercel et `npx github:` fonctionnaient ; le défaut était l affichage des versions (v2.1 / v2.4 / v3.0 mélangées).
+- **Suite :** accord pour `git push` (déploie sur Vercel).
+
 ## Point de situation — 2026-12-29 (Claude Code)
 - **État :** `main`, 1 commit local d'avance (notes), non poussé.
 - **Ouvert :** les 9 fichiers suivis de `dist/` sont absents du disque (suppression non commitée) ; à régénérer avec `node build.mjs` ou restaurer par Git, à confirmer.

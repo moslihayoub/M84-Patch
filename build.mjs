@@ -11,6 +11,12 @@ const SKILLS_PARENT = path.join(os.homedir(), '.gemini', 'config', 'skills');
 const GLOBAL_SKILL = SYNC_GLOBAL_SKILL && fs.existsSync(SKILLS_PARENT) ? path.join(SKILLS_PARENT, 'm84-patch') : null;
 const DEMO_DIR = path.join(ROOT, 'demo');
 
+// package.json is the single source of truth for the version.
+const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const SHORT_VERSION = VERSION.replace(/\.0$/, '');
+// LF everywhere so Windows and Linux (Vercel, GitHub) builds are byte-identical.
+const readText = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+
 const MODULE_ORDER = [
   'src/styles.js',
   'src/utils.js',
@@ -26,7 +32,7 @@ function ensureDir(dir) {
 
 function bundleModules({ autoOpen = false } = {}) {
   const parts = MODULE_ORDER.map(rel => {
-    const raw = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    const raw = readText(path.join(ROOT, rel)).replaceAll('__M84_VERSION__', SHORT_VERSION);
     // Strip ES import/export statements cleanly
     const cleaned = raw
       .replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '')
@@ -150,8 +156,8 @@ function buildDemoHtml(scriptBlock) {
   <meta property="og:description" content="Live sandbox to test M84 Patch (Shadow DOM Visual UI Editor) and export clean # Visual UI Patch prompts for any AI tool.">
   <meta property="og:image" content="https://m84patch.vercel.app/assets/social-linkedin-v21.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="M84 Patch v2.1 — Interactive Visual Playground">
-  <meta name="twitter:description" content="Test M84 Patch v2.1 live: Swift & Master modes, Smart Radius, Breakpoints 12/8/4, Mask Shadows & clean # Visual UI Patch export.">
+  <meta name="twitter:title" content="M84 Patch v${SHORT_VERSION} — Interactive Visual Playground">
+  <meta name="twitter:description" content="Test M84 Patch v${SHORT_VERSION} live: Swift & Master modes, Smart Radius, Breakpoints 12/8/4, Mask Shadows & clean # Visual UI Patch export.">
   <meta name="twitter:image" content="https://m84patch.vercel.app/assets/social-linkedin-v21.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -434,7 +440,7 @@ function buildDemoHtml(scriptBlock) {
 
   <footer>
     <div class="container foot-row">
-      <span><strong>M84 Patch</strong> — Interactive Visual Playground (v3.0.0)</span>
+      <span><strong>M84 Patch</strong> — Interactive Visual Playground (v${SHORT_VERSION})</span>
       <span>Created by <a href="https://moslih84.vercel.app" target="_blank" rel="noopener noreferrer" style="color:var(--brand-600);font-weight:600">Moslih84</a> · MIT License</span>
     </div>
   </footer>
@@ -517,8 +523,10 @@ function main() {
 
   // 1. Build Chrome Extension MV3
   const extCode = bundleModules({ autoOpen: true });
-  const manifestBuf = fs.readFileSync(path.join(ROOT, 'chrome-ext', 'manifest.json'));
-  const bgBuf = fs.readFileSync(path.join(ROOT, 'chrome-ext', 'background.js'));
+  const manifest = JSON.parse(readText(path.join(ROOT, 'chrome-ext', 'manifest.json')));
+  manifest.version = VERSION;
+  const manifestBuf = Buffer.from(JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  const bgBuf = Buffer.from(readText(path.join(ROOT, 'chrome-ext', 'background.js')), 'utf8');
   fs.writeFileSync(path.join(DIST_EXT, 'm84-patch-content.js'), extCode, 'utf8');
   fs.writeFileSync(path.join(DIST_EXT, 'manifest.json'), manifestBuf);
   fs.writeFileSync(path.join(DIST_EXT, 'background.js'), bgBuf);
@@ -537,7 +545,7 @@ function main() {
   // 2. Build Standalone HTML Skill + cross-platform .zip
   const htmlCode = bundleModules({ autoOpen: false });
   const scriptBlock = `<script data-m84-patch>\n${htmlCode}</script>\n`;
-  const skillMd = fs.readFileSync(path.join(ROOT, 'skill', 'SKILL.md'), 'utf8');
+  const skillMd = readText(path.join(ROOT, 'skill', 'SKILL.md'));
   fs.writeFileSync(path.join(DIST_SKILL, 'm84-patch.html'), scriptBlock, 'utf8');
   fs.writeFileSync(path.join(DIST_SKILL, 'SKILL.md'), skillMd, 'utf8');
 

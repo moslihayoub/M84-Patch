@@ -12,14 +12,14 @@ Self-contained visual UI editor (100% **Shadow DOM**, zero external dependencies
 1. **Chrome Extension MV3 (recommended for `localhost`, Next.js, Vite, React & live sites)**
    - Load unpacked folder: `dist/chrome-extension` (after `npm run build`).
    - Open `chrome://extensions` → enable *Developer mode* → *Load unpacked* → select `dist/chrome-extension`.
-   - Click the **M84 Patch** icon or press `Alt+E` on any tab. Zero Git pollution.
+   - Click the **M84 Patch** icon or press `Alt+Shift+M` on any tab. Zero Git pollution.
 
 2. **Standalone HTML Snippet (Claude.ai artifacts / single-file prototypes)**
    - Insert `m84-patch.html` (`<script data-m84-patch>...</script>`) before `</body>`.
    - Declare page colors as CSS custom properties on `:root` (`--brand-600: #0d99ff`…) so they appear automatically as clickable swatches.
    - Omit only when asked for a "final / production / editor-free" build.
 
-## Key Features (v3.0)
+## Key Features
 
 - **Closed Shadow DOM isolation**: zero CSS leaks and isolated draft state.
 - **Figma-like Layers Tree + Interactive States (`Default | :hover | :focus`)**: readable layer names, searchable DOM tree, live `:hover` / `:focus` preview & export.

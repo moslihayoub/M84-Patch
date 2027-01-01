@@ -26,7 +26,7 @@ Describing visual UI tweaks in plain text to an LLM (*"nudge this button up, add
 
 ---
 
-## Key Features (v2.1 — Swift & Master Studio)
+## Key Features
 
 | Category | Capabilities |
 | :--- | :--- |
@@ -49,23 +49,41 @@ Describing visual UI tweaks in plain text to an LLM (*"nudge this button up, add
 
 ---
 
-## Installation
+## Installation — 4 ways to launch
 
-### 1. Chrome Extension Manifest V3 (`localhost` + live/staging sites)
-1. Download **[m84-patch-chrome-extension.zip](https://m84patch.vercel.app/downloads/m84-patch-chrome-extension.zip)** and unzip it (or use `dist/chrome-extension/` from this repo).
+### 1. One-line script (no install)
+Add this to any dev page (HTML, Next.js, Vite), then press **`Alt+E`**:
+```html
+<script src="https://m84patch.vercel.app/m84-patch.js" defer></script>
+```
+If your site sends a strict Content-Security-Policy, use the Chrome extension instead.
+
+### 2. CLI (npx, zero dependencies)
+```bash
+npx github:moslihayoub/M84-Patch          # add the dev script to your project
+npx github:moslihayoub/M84-Patch serve .  # preview a folder without editing files
+npx github:moslihayoub/M84-Patch remove   # remove the script
+```
+
+### 3. Chrome Extension Manifest V3 (`localhost` + live/staging sites)
+1. Download **[m84-patch-chrome-extension.zip](https://m84patch.vercel.app/downloads/m84-patch-chrome-extension.zip)** and unzip it (or run `npm run build` and use `dist/chrome-extension/`).
 2. Open `chrome://extensions` in Chrome / Brave / Edge / Arc.
 3. Enable **Developer mode** (top right) → click **Load unpacked** → select the unzipped folder.
-4. Press **`Alt+E`** or click the **M84 Patch** toolbar icon on any tab.
+4. Press **`Alt+Shift+M`** or click the **M84 Patch** toolbar icon on any tab.
+5. To update: download the new zip, replace the folder, then click **Reload** on the extension card.
 
-### 2. Claude.ai / Antigravity Skill (HTML artifacts)
+### 4. Claude.ai / Antigravity Skill (HTML artifacts)
 - **Direct download**: **[m84-patch-skill.zip](https://m84patch.vercel.app/downloads/m84-patch-skill.zip)** (`SKILL.md` + `m84-patch.html`).
 - **Claude.ai**: upload `m84-patch-skill.zip` in Skills.
-- **Antigravity**: the build script automatically syncs `~/.gemini/config/skills/m84-patch/SKILL.md`.
+- **Antigravity**: run `npm run sync-skill`.
 
-### 3. Local Build (zero npm dependencies)
+## Development (zero npm dependencies)
 ```bash
-npm run build
+npm run build   # regenerate dist/, demo/ and docs/
+npm run check   # build + syntax check + CLI check (also run by GitHub Actions)
+npm run serve   # http://localhost:4173
 ```
+The version number lives in `package.json`.
 
 ---
 

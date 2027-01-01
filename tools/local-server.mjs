@@ -38,7 +38,8 @@ const server = http.createServer((req, res) => {
     }
 
     // Never serve outside the project root.
-    if (!filePath.startsWith(ROOT)) {
+    const inside = path.relative(ROOT, filePath);
+    if (inside === '..' || inside.startsWith('..' + path.sep) || path.isAbsolute(inside)) {
       res.writeHead(403);
       res.end('Forbidden');
       return;

@@ -6,18 +6,18 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <meta name="theme-color" content="#09090b">
-  <title>M84 Patch Changelog — What’s New in v2.4 (1-Line Script, npx CLI &amp; Studio Precision) | Moslih84</title>
+  <title>M84 Patch Changelog — What’s New in v2.5 (1-Line Script, npx CLI &amp; Studio Precision) | Moslih84</title>
   <meta name="description" content="Explore every M84 Patch release: v2.4 (1-Line CDN Script, npx CLI alongside Chrome MV3 & AI Skill + 9 UX/Interaction fixes), v2.3 Magnetic Snap, and earlier updates.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://m84patch.vercel.app/changelog">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="M84 Patch">
   <meta property="og:url" content="https://m84patch.vercel.app/changelog">
-  <meta property="og:title" content="M84 Patch Changelog — What’s New in v2.4 (1-Line Script, npx CLI &amp; Chrome MV3)">
+  <meta property="og:title" content="M84 Patch Changelog — What’s New in v2.5 (1-Line Script, npx CLI &amp; Chrome MV3)">
   <meta property="og:description" content="Full release notes, pain points solved, and live screenshots for M84 Patch v2.4, v2.3, v2.2, v2.1, v1.4, v1.3, v1.2, and v1.1.">
   <meta property="og:image" content="https://m84patch.vercel.app/assets/social-linkedin-v24.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="M84 Patch Changelog — What’s New in v2.4">
+  <meta name="twitter:title" content="M84 Patch Changelog — What’s New in v2.5">
   <meta name="twitter:description" content="M84 Patch v2.4: 1-Line CDN Script, npx CLI (init/serve/remove) & 9 Studio UX fixes.">
   <meta name="twitter:image" content="https://m84patch.vercel.app/assets/social-linkedin-v24.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -208,7 +208,7 @@
           <button type="button" data-lang="ar-MA">الدارجة</button>
         </div>
         <a class="btn btn-secondary" href="./index.html" data-i18n="nav_back">← <span class="nav-home-lbl">Home</span></a>
-        <a class="btn btn-primary" href="./demo.html" data-i18n="nav_play">Try v2.4</a>
+        <a class="btn btn-primary" href="./demo.html" data-i18n="nav_play">Try v2.5</a>
       </div>
     </div>
   </header>
@@ -222,10 +222,22 @@
   </section>
 
   <main class="container timeline">
+    <!-- v2.5 -->
+    <article class="release" id="v2-5">
+      <div class="rel-meta">
+        <span class="ver-badge latest">v2.5 · Latest</span>
+        <span class="rel-date">2027-01-01</span>
+      </div>
+      <div class="rel-body">
+        <h2 data-i18n="v25_title">M84 Patch v2.5 — Reliability &amp; Build Checks</h2>
+        <p class="rel-lead" data-i18n="v25_lead">One version number across the extension, CLI, playground and exports; identical builds on Windows and Linux; every push to GitHub is built and verified; <code>npx … serve</code> no longer crashes on malformed URLs or reads outside its folder.</p>
+      </div>
+    </article>
+
     <!-- v2.4 -->
     <article class="release" id="v2-4">
       <div class="rel-meta">
-        <span class="ver-badge latest">v2.4 · Latest</span>
+        <span class="ver-badge">v2.4</span>
         <span class="rel-date">2026-12-15</span>
       </div>
       <div class="rel-body">
@@ -514,7 +526,7 @@
 
   <footer>
     <div class="container foot-inner">
-      <span><strong class="ltr">M84 Patch</strong> v2.4 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
+      <span><strong class="ltr">M84 Patch</strong> v2.5 · <span data-i18n="ft_mit">Open Source (MIT)</span></span>
       <span data-i18n="ft_right">Created by <a href="https://moslih84.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#5cb8ff;font-weight:600">Moslih84</a> · <a href="./index.html" style="color:var(--text)">Home</a> · <a href="https://github.com/moslihayoub/M84-Patch" target="_blank" rel="noopener noreferrer" style="color:var(--text)">GitHub</a> · <a href="./demo.html" style="color:var(--text)">Live Playground</a></span>
     </div>
   </footer>
@@ -523,10 +535,12 @@
   <script>
     const DARIJA = {
       nav_back: '← <span class="nav-home-lbl">الرئيسية</span>',
-      nav_play: 'جرب v2.4',
+      nav_play: 'جرب v2.5',
       cl_eyebrow: 'سجل التحديثات · Changelog',
       cl_title: 'شنو الجديد فـ M84 Patch',
       cl_sub: 'كاع التحديثات، المميزات الجديدة، إصلاحات الأمان والصور الحقيقية لكل نسخة باش تبقى ديما عارف شنو تزاد فالأداة.',
+      v25_title: 'تحديث v2.5 — الاستقرار والتحقق من الـ Build',
+      v25_lead: 'رقم نسخة واحد فالإضافة و CLI و Playground والتصدير؛ نفس الـ build فـ Windows و Linux؛ كل push فـ GitHub كيتبنى ويتحقق منو؛ و <code>npx … serve</code> ما بقاش كيطيح ولا كيقرا برا الدوسي ديالو.',
       v24_title: 'تحديث v2.4 — 4 طرق للتشغيل (سكريبت CDN سطر واحد، npx CLI، إضافة Chrome MV3 و AI Skill) + 9 إصلاحات دقة الستوديو',
       v24_lead: 'النسخة v2.4 كتخليك تخدم بـ M84 Patch بالطريقة اللي كتناسبك: كمل بـ <strong>إضافة Chrome MV3</strong> و <strong>AI Skill</strong>، أولا شغلو مباشرة عبر <strong>سكريبت سطر واحد</strong> (<code>m84patch.vercel.app/m84-patch.js</code>) أولا أداة <strong><code>npx</code> CLI</strong> (<code>init</code>، <code>serve</code>، <code>remove</code>). وزدنا <strong>9 إصلاحات UX مهمة</strong>: تزامن الصفحة ↔ Layers، تصوير حقيقي لمنطقة التعليق، تحديد وتكبير عناصر inline/SVG، تعديل وترتيب التعليقات، <code>Ctrl+Z</code> و <code>Reset All</code> مضبوطين.',
       v24_s1_pill: '01 · سكريبت سطر واحد CDN وملف JS مستقل',

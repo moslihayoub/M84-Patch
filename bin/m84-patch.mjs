@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 
-const VERSION = '2.4.0';
+const VERSION = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', 'package.json'), 'utf8')).version;
 const CDN_URL = 'https://m84patch.vercel.app/m84-patch.js';
 const HTML_TAG = `<script src="${CDN_URL}" defer data-m84-patch-cdn></script>`;
 const JSX_SNIPPET = `{process.env.NODE_ENV === 'development' && <script src="${CDN_URL}" defer data-m84-patch-cdn />}`;
@@ -131,14 +131,20 @@ function cmdServe(args) {
   const hasLocalBundle = fs.existsSync(localBundle);
 
   const server = http.createServer((req, res) => {
-    const reqPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    let reqPath;
+    try {
+      reqPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    } catch {
+      res.writeHead(400); res.end('Bad request'); return;
+    }
     if (reqPath === '/__m84-patch.js' && hasLocalBundle) {
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       fs.createReadStream(localBundle).pipe(res);
       return;
     }
     let filePath = path.resolve(rootDir, '.' + (reqPath.endsWith('/') ? reqPath + 'index.html' : reqPath));
-    if (!filePath.startsWith(rootDir)) {
+    const inside = path.relative(rootDir, filePath);
+    if (inside === '..' || inside.startsWith('..' + path.sep) || path.isAbsolute(inside)) {
       res.writeHead(403); res.end('Forbidden'); return;
     }
     if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {

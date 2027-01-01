@@ -26,7 +26,8 @@ html.apexui-on[data-apexm="text"] body *:not(#apexui-host):not(#apexui-host *){c
 .ax-prog-bar{width:42%;height:100%;border-radius:999px;background:linear-gradient(90deg,#0d99ff,#38bdf8);animation:ax-prog 1.3s ease-in-out infinite}
 html.ax-bp-active{background:#0b0b0f!important;overflow:hidden!important}
 html.ax-bp-active body{margin:60px auto 16px!important;width:var(--ax-bp-w,390px)!important;max-width:var(--ax-bp-w,390px)!important;height:min(var(--ax-bp-h,844px),calc(100vh - 80px))!important;max-height:calc(100vh - 80px)!important;overflow-y:auto!important;overflow-x:hidden!important;box-shadow:0 0 0 1px rgba(13,153,255,.45),0 24px 72px rgba(0,0,0,.75)!important;border-radius:16px!important;transition:width .22s cubic-bezier(.22,1,.36,1),height .22s cubic-bezier(.22,1,.36,1)}
-`;const SHADOW_CSS = `
+`;
+const SHADOW_CSS = `
 :host{all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;font:12px/1.4 'Funnel Display',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4f4f5}
 *,*::before,*::after{box-sizing:border-box;font-family:'Funnel Display',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -3062,7 +3063,7 @@ function createState() {
     });
     return JSON.stringify({
       type: 'm84-style-preset',
-      version: '2.4',
+      version: '2.5',
       exportedAt: new Date().toISOString(),
       themeTarget: st.themeTarget,
       darkMode: st.darkMode,
@@ -4455,7 +4456,8 @@ const inferLayoutIntent = (el) => {
     }
     return out;
   } catch (_) { return []; }
-};function generatePatchPrompt(st, freeNote = '', opts = {}) {
+};
+function generatePatchPrompt(st, freeNote = '', opts = {}) {
   const { omitOriginalText = false } = opts;
   const rawTitle = omitOriginalText
     ? '<redacted>'
