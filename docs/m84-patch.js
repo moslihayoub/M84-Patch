@@ -10342,6 +10342,7 @@ function bootApexUI() {
     if (st.mode === 'pen' && k === 'escape') { setMode('select'); renderPanel(pan, api); return; }
     if (isTextInput) return;
     if ((e.ctrlKey || e.metaKey) && !e.altKey && k === 'z') { e.preventDefault(); e.stopPropagation(); e.shiftKey ? api.redo() : api.undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && k === 'y') { e.preventDefault(); e.stopPropagation(); api.redo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === ' ' && !spacePreview) { e.preventDefault(); spacePreview = true; hov.style.display = 'none'; updateToolbar(); syncOverlays(); return; }
     if (k === 'v') setMode('select');
@@ -10354,7 +10355,8 @@ function bootApexUI() {
       showToast(nxt === 'off' ? 'Magnetic Snap OFF' : `Magnetic Snap: ${nxt === 'both' ? 'Grid & Blocks' : nxt === 'grid' ? 'Grid' : 'Blocks'}`);
     }
     if (k === 't') setMode(st.mode === 'text' ? 'select' : 'text');
-    if (k === 'c') setMode(st.mode === 'pin' ? 'select' : 'pin');
+    // Comment tool: click = pin, drag = zone, so Z opens the same mode as C
+    if (k === 'c' || k === 'z') setMode(st.mode === 'pin' ? 'select' : 'pin');
     if (k === 's') setMode(st.mode === 'shape' ? 'select' : 'shape');
     if (k === 'g') { st.grid.on = !st.grid.on; renderGridOverlay(); updateToolbar(); }
     if (k === 'd') { api.toggleDarkMode(); }

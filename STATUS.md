@@ -1,5 +1,9 @@
 # M84 Patch — Project Status
 
+## En local, non poussé — 2027-01-01 (Claude Code)
+- Ajouté : raccourci Z (annoncé mais absent) et Ctrl+Y (rétablir). Testés sur localhost. Scan statique : aucun appel api manquant.
+- Suite : accord pour pousser.
+
 ## En ligne — 2027-01-01 (Claude Code)
 - v2.5.0 poussée avec accord (2b6ad69). GitHub Actions build : succès. Vercel : déployé ; accueil, démo, changelog et script vérifiés en ligne.
 - Reste : extension non testée dans Chrome ; textes alternatifs des captures encore en v2.1 ; cette note en commit local.
