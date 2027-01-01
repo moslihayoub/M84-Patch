@@ -1238,7 +1238,7 @@ export function renderPanel(pan, api) {
   const maskBtnHtml = m => {
     const isFav = st.favMasks.includes(m.id);
     const isAct = curMask?.preset === m.id;
-    return `<div class="ax-mbtn${isAct ? ' act' : ''}" data-mask="${esc(m.id)}" role="button" tabindex="0" data-tip="${isAct ? 'Click again to remove mask' : 'Apply ' + m.name + ' mask'}">
+    return `<div class="ax-mbtn${isAct ? ' act' : ''}" data-mask="${esc(m.id)}" role="button" tabindex="0" data-tip="${isAct ? 'Click again to remove mask' : 'Apply ' + esc(m.name) + ' mask'}">
       <button type="button" class="ax-fav${isFav ? ' on' : ''}" data-fav-mask="${esc(m.id)}" data-tip="${isFav ? 'Unpin favorite' : 'Pin favorite (max 5)'}">${icon(LUCIDE.star)}</button>
       <svg class="ax-msvg" viewBox="0 0 28 20">${m.svg}</svg>
       <span>${esc(m.name)}</span>

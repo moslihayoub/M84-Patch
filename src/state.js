@@ -22,6 +22,8 @@ const SKIP_TAGS = /^(SCRIPT|STYLE|LINK)$/;
 const SAFE_COLOR_NAME = /^--[a-z0-9-]+$/i;
 const SAFE_COLOR_VAL = /^(#[0-9a-f]{3,8}|rgba?\([^;{}<>]+\)|hsla?\([^;{}<>]+\)|(linear|radial|conic)-gradient\([^;{}<>]+\))$/i;
 const SAFE_CLIP_POLY = /^polygon\(\s*[0-9.% ,-]+\s*\)$/i;
+// Saved shape icons come from localStorage: accept only the markup the pen tool generates
+const SAFE_SHAPE_SVG = /^<polygon points="[0-9., ]{1,4000}" fill="currentColor" opacity="\.82"\/>$/;
 const SAFE_MEDIA_URL = /^(https?:\/\/[^\s"'<>`]+|blob:[^\s"'<>`]+|data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+)$/i;
 
 export function createState() {
@@ -55,7 +57,7 @@ export function createState() {
     if (Array.isArray(saved)) {
       saved.slice(0, 24).forEach(s => {
         if (s && typeof s.id === 'string' && typeof s.name === 'string' && typeof s.clipPath === 'string' && SAFE_CLIP_POLY.test(s.clipPath)) {
-          customShapes.push({ id: s.id.slice(0, 40), name: s.name.slice(0, 24), clipPath: s.clipPath, svg: typeof s.svg === 'string' ? s.svg.slice(0, 400) : '' });
+          customShapes.push({ id: s.id.slice(0, 40), name: s.name.slice(0, 24), clipPath: s.clipPath, svg: typeof s.svg === 'string' && SAFE_SHAPE_SVG.test(s.svg) ? s.svg : '' });
         }
       });
     }
