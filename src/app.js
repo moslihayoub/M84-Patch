@@ -4064,8 +4064,9 @@ export function bootApexUI() {
 
   // Keyboard shortcuts (capture phase so host page listeners cannot swallow Ctrl+Z)
   window.addEventListener('keydown', e => {
-    const k = e.key.toLowerCase();
-    const active = shadow.activeElement || document.activeElement;
+    const k = (e.key || '').toLowerCase();
+    // composedPath() reaches inputs inside the host page's own shadow roots (web components).
+    const active = shadow.activeElement || e.composedPath()[0] || document.activeElement;
     const isTextInput = active && (
       active.tagName === 'TEXTAREA' ||
       active.tagName === 'SELECT' ||
@@ -4122,9 +4123,13 @@ export function bootApexUI() {
     }
   }, true);
 
-  document.addEventListener('keyup', e => {
-    if (e.key === ' ' && spacePreview) { spacePreview = false; updateToolbar(); syncOverlays(); }
-  });
+  const endSpacePreview = () => {
+    if (!spacePreview) return;
+    spacePreview = false; updateToolbar(); syncOverlays();
+  };
+  document.addEventListener('keyup', e => { if (e.key === ' ') endSpacePreview(); });
+  // keyup never arrives if the window loses focus while Space is held
+  window.addEventListener('blur', endSpacePreview);
 
   const onWindowScroll = () => {
     hov.style.display = 'none';

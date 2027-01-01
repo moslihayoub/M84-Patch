@@ -4,6 +4,7 @@
 - **v2.5.0 prête en local, non poussée** (donc pas encore sur GitHub ni Vercel).
 - Version unique dans `package.json` ; build normalisé en LF ; `npm run check` ; workflow `.github/workflows/build.yml` ; `serve` (CLI) ne plante plus sur une URL mal formée et reste dans son dossier ; README et site à jour.
 - Vérifié : `npm run check`, localhost:4173 (ouverture, déplacement, export, pages EN/darija). Non vérifié : extension chargée dans Chrome, workflow sur GitHub.
+- Relecture ciblée (clavier, échappement HTML, import de presets) : corrigé la saisie dans les web components, l’aperçu Espace bloqué et la touche sans nom. Relecture non exhaustive (10 500 lignes).
 - Constat avant travaux : Vercel et `npx github:` fonctionnaient ; le défaut était l affichage des versions (v2.1 / v2.4 / v3.0 mélangées).
 - **Suite :** accord pour `git push` (déploie sur Vercel).
 
