@@ -1,5 +1,9 @@
 # M84 Patch — Project Status
 
+## En ligne — 2027-01-01 (Claude Code)
+- v2.5.0 poussée avec accord (2b6ad69). GitHub Actions build : succès. Vercel : déployé ; accueil, démo, changelog et script vérifiés en ligne.
+- Reste : extension non testée dans Chrome ; textes alternatifs des captures encore en v2.1 ; cette note en commit local.
+
 ## Point de situation — 2027-01-01 (Claude Code)
 - **v2.5.0 prête en local, non poussée** (donc pas encore sur GitHub ni Vercel).
 - Version unique dans `package.json` ; build normalisé en LF ; `npm run check` ; workflow `.github/workflows/build.yml` ; `serve` (CLI) ne plante plus sur une URL mal formée et reste dans son dossier ; README et site à jour.
