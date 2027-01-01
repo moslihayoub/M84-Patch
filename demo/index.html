@@ -9710,13 +9710,20 @@ function bootApexUI() {
   mod.querySelector('[data-priv]').addEventListener('change', updateModalExport);
 
   // Inline text edit
+  const editingEls = new WeakSet();
   const editText = el => {
+    // A second click/double-click while typing must not open a second edit (extra undo steps)
+    if (editingEls.has(el)) return;
+    editingEls.add(el);
+    const prevEditable = el.getAttribute('contenteditable');
     const before = el.textContent.trim();
     const beforeNodes = [...el.childNodes].map(n => n.cloneNode(true));
     el.contentEditable = 'true';
     el.focus();
     const done = () => {
-      el.contentEditable = 'false';
+      editingEls.delete(el);
+      if (prevEditable === null) el.removeAttribute('contenteditable');
+      else el.setAttribute('contenteditable', prevEditable);
       const after = el.textContent.trim();
       const afterNodes = [...el.childNodes].map(n => n.cloneNode(true));
       if (after !== before) api.setText(el, before, after, beforeNodes, afterNodes);
