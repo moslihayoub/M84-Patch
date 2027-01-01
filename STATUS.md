@@ -1,5 +1,8 @@
 # M84 Patch — Project Status
 
+## En ligne — 2027-01-01 (Claude Code)
+- Z et Ctrl+Y poussés avec accord (34e4e7f) : GitHub Actions et Vercel OK. Reste : tester l extension dans Chrome ; relecture complète du code non faite.
+
 ## En local, non poussé — 2027-01-01 (Claude Code)
 - Ajouté : raccourci Z (annoncé mais absent) et Ctrl+Y (rétablir). Testés sur localhost. Scan statique : aucun appel api manquant.
 - Suite : accord pour pousser.
