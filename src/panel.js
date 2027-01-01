@@ -470,7 +470,7 @@ function renderCustomSectionBuilder(st, sel, inFloat = false) {
         <button type="button" class="ax-cs-acchd" data-cs-acc-lay>
           <span>1. Layout &amp; Visual</span>
           <em>${esc(laySummary)}</em>
-          ${icon(cs.openLayout ? LUCIDE.chevDown : LUCIDE.chevRight)}
+          ${icon(cs.openLayout ? LUCIDE.chevronDown : LUCIDE.chevronRight)}
         </button>
         ${cs.openLayout ? `
         <div class="ax-cs-accbody">

@@ -1,7 +1,8 @@
 # M84 Patch — Project Status
 
 ## En local, non poussé — 2027-01-01 19:24 (Claude Code) : relecture du code
-- Lus : app.js, state.js, export.js, panel.js en entier ; utils.js pour sa logique. Non relus ligne à ligne : styles.js (CSS) et les listes de données d utils.js.
+- Relecture terminée : app.js, state.js, export.js, panel.js, styles.js lus ; logique d utils.js lue ; ses listes de données contrôlées par script (catégories, animations, masques, icônes), pas lues ligne à ligne.
+- Corrigé aussi : trois icônes inexistantes (boutons sans dessin).
 - Corrigé : suppression d une retouche de texte qui vidait l élément ; mauvaise entrée d ordre supprimée ; DESIGN.md impossible à retirer après un blocage CORS ; double édition d un texte (Ctrl+Z en trop) ; nom et icône de forme enregistrée exécutables depuis le localStorage.
 - Testé sur localhost : texte (suppression, double édition), formes enregistrées. Non testés en navigateur : entrée d ordre, cas CORS. Extension Chrome non testée.
 - Suite : accord pour pousser.
