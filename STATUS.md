@@ -1,5 +1,9 @@
 # M84 Patch — Project Status
 
+## En ligne — 2027-01-01 19:33 (Claude Code)
+- Correctifs de la relecture poussés avec accord (4ebc9e6). GitHub Actions build : succès. Vercel : déployé ; accueil et script identiques au dépôt.
+- Reste : extension non testée dans Chrome ; captures du site encore en v2.1 ; entrée d ordre et cas CORS non testés en navigateur.
+
 ## En local, non poussé — 2027-01-01 19:24 (Claude Code) : relecture du code
 - Relecture terminée : app.js, state.js, export.js, panel.js, styles.js lus ; logique d utils.js lue ; ses listes de données contrôlées par script (catégories, animations, masques, icônes), pas lues ligne à ligne.
 - Corrigé aussi : trois icônes inexistantes (boutons sans dessin).
