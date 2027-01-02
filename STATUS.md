@@ -1,5 +1,11 @@
 # M84 Patch — Project Status
 
+## Vidéo démo — 2027-01-02 14:02 (Claude Code)
+- Créée : `AI Video Editor/Exports/m84-patch-demo-linkedin.mp4` (1080p, 60 i/s, 53,5 s, voix anglaise ElevenLabs) et un aperçu 540p. Dossier ignoré par Git.
+- Source : `AI Video Editor/Travail/m84-demo/` (`film.html`, `render.cjs`, `mix.py`).
+- Contrôlé : images, raccords, transcription de la voix, -16 LUFS. Son non écouté.
+- Suite : avis de l'utilisateur, puis publication LinkedIn par lui.
+
 ## En ligne — 2027-01-01 19:33 (Claude Code)
 - Correctifs de la relecture poussés avec accord (4ebc9e6). GitHub Actions build : succès. Vercel : déployé ; accueil et script identiques au dépôt.
 - Reste : extension non testée dans Chrome ; captures du site encore en v2.1 ; entrée d ordre et cas CORS non testés en navigateur.
