@@ -1,5 +1,12 @@
 # M84 Patch — Project Status
 
+## En local, non commité — 2027-01-02 14:21 (Claude Code) : vidéo démo sur l'accueil
+- `docs/index.html` : la nouvelle vidéo remplace l'ancienne (lecture auto muette, en boucle, boutons pause et son, EN/darija). Fichiers : `docs/assets/m84-patch-demo.webm` (3,7 Mo), `.mp4` de secours, `-poster.jpg`.
+- Testé dans Chrome sur localhost:4173 : ordinateur, mobile, darija, mouvement réduit, boucle. Safari et Firefox non testés.
+- WebM volontairement en 1536x864 sans colonnes : en 1600x900, le décodeur matériel affichait une ligne rose.
+- `m84-patch-v23-demo.mp4` n'est plus utilisé, conservé.
+- Suite : accord de l'utilisateur, puis commit et push.
+
 ## Vidéo démo — 2027-01-02 14:02 (Claude Code)
 - Créée : `AI Video Editor/Exports/m84-patch-demo-linkedin.mp4` (1080p, 60 i/s, 53,5 s, voix anglaise ElevenLabs) et un aperçu 540p. Dossier ignoré par Git.
 - Source : `AI Video Editor/Travail/m84-demo/` (`film.html`, `render.cjs`, `mix.py`).

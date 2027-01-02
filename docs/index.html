@@ -248,6 +248,23 @@
     }
     .browser-bar .btn { flex-shrink: 0; }
     .browser-frame img { width: 100%; display: block; cursor: zoom-in; }
+    .hero-video { position: relative; max-width: 960px; margin-inline: auto; background: #fafafc; }
+    .hero-video video { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; object-fit: cover; }
+    .hv-bar { position: absolute; inset: auto 14px 14px; display: flex; justify-content: space-between; pointer-events: none; }
+    .hv-btn {
+      pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+      font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; color: #fff;
+      background: rgba(9, 9, 11, .74); border: 1px solid rgba(255, 255, 255, .18);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+      transition: background .2s ease;
+    }
+    .hv-btn:hover { background: rgba(9, 9, 11, .92); }
+    .hv-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+    .hv-btn svg { width: 20px; height: 20px; flex: none; }
+    .hv-icon { width: 44px; padding: 0; }
+    .hv-btn.on .if-off, .hv-btn:not(.on) .if-on { display: none; }
+    .hv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
     /* Sections */
     .section { padding: 80px 0; border-top: 1px solid var(--border); }
@@ -523,10 +540,22 @@
         </div>
       </div>
 
-      <div class="browser-frame" style="background:#09090b;max-width:760px;margin-inline:auto">
-        <video controls playsinline preload="metadata" poster="assets/hero-v21-studio.jpg" style="width:100%;aspect-ratio:4/3;display:block;background:#09090b">
-          <source src="assets/m84-patch-v23-demo.mp4" type="video/mp4">
+      <div class="browser-frame hero-video" id="hero-video">
+        <video id="hv" muted loop playsinline preload="metadata" poster="assets/m84-patch-demo-poster.jpg" width="1536" height="864" aria-label="M84 Patch demo: click an element, change its style, copy the patch and paste it into your AI">
+          <source src="assets/m84-patch-demo.webm" type="video/webm">
+          <source src="assets/m84-patch-demo.mp4" type="video/mp4">
         </video>
+        <div class="hv-bar">
+          <button type="button" class="hv-btn hv-icon" id="hv-play">
+            <svg class="if-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+            <svg class="if-off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>
+            <span class="if-on hv-sr" data-i18n="hv_pause">Pause video</span><span class="if-off hv-sr" data-i18n="hv_play">Play video</span>
+          </button>
+          <button type="button" class="hv-btn" id="hv-sound">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="if-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="if-off" d="m16 9.5 5 5m0-5-5 5"/></svg>
+            <span class="if-off" data-i18n="hv_on">Turn sound on</span><span class="if-on" data-i18n="hv_off">Mute</span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -954,6 +983,10 @@ npx github:moslihayoub/M84-Patch remove</div>
       cta_play: 'جرب Playground التفاعلي',
       cta_gh: 'الكود Open Source فـ GitHub ↗',
       cta_ext: 'تثبيت إضافة Chrome',
+      hv_on: 'شعل الصوت',
+      hv_off: 'طفي الصوت',
+      hv_play: 'شغل الفيديو',
+      hv_pause: 'وقف الفيديو',
       hero_meta: '<span><strong>100%</strong> عزل Shadow DOM</span><span><strong>0</strong> اعتماديات خارجية</span><span>خدام مع <strong class="ltr">GPT · Claude · Antigravity · Cursor · Windsurf · Gemini · Copilot</strong></span>',
       why_kicker: 'المشكل اللي كتحلو الأداة',
       why_title: 'باراكا من 15 برومبت غير باش تطلع بوطون أولا تقوس الهيرو.',
@@ -1128,6 +1161,29 @@ npx github:moslihayoub/M84-Patch remove</div>
         hideToast();
       }
     });
+
+    // Hero demo: plays muted while visible; sound only on request (then restarts so the voice-over makes sense)
+    (function heroVideo() {
+      const v = document.getElementById('hv');
+      const playBtn = document.getElementById('hv-play'), soundBtn = document.getElementById('hv-sound');
+      let wanted = !window.matchMedia('(prefers-reduced-motion: reduce)').matches, visible = false;
+      const sync = () => {
+        if (wanted && visible) v.play().catch(() => {});
+        else v.pause();
+      };
+      const paint = () => {
+        playBtn.classList.toggle('on', !v.paused);
+        soundBtn.classList.toggle('on', !v.muted);
+      };
+      ['play', 'pause', 'volumechange'].forEach(n => v.addEventListener(n, paint));
+      playBtn.addEventListener('click', () => { wanted = v.paused; sync(); });
+      soundBtn.addEventListener('click', () => {
+        v.muted = !v.muted;
+        if (!v.muted) { v.volume = 1; v.currentTime = 0; wanted = true; sync(); }
+      });
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.25 }).observe(v);
+      paint();
+    })();
 
     // Desktop-only guard for Interactive Playground on mobile devices
     const toast = document.getElementById('m84-toast');
